@@ -192,3 +192,26 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Toda escrita local deve passar por saveData()/manualSaveSilent() para disparar Sync.schedulePush(); aplicar base remota NUNCA deve disparar push (flag Sync.applyingRemote).
 • Não guardar senha, service_role ou PIN em texto puro em lugar nenhum.
 • Novos campos do appData continuam entrando em migrateData() — eles sincronizam automaticamente por irem dentro do JSON da casa.
+
+───
+
+📖 ADENDO — VERSÃO 3.3: PIN POR PESSOA (2026-12-18)
+
+Pedido do Fábio: cada pessoa com o seu PIN, tela "Quem está acessando?" na abertura, opção de lembrar a última pessoa, trocar de pessoa, e tudo alterável depois em Configurações → Pessoas e PINs. O login e-mail/senha (v3.2) continua sendo o que sincroniza e protege a base; o PIN identifica QUEM está usando o aparelho.
+
+COMO FUNCIONA:
+• Cadastro local de pessoas em localStorage `inv_people` = [{name, pinHash, salt}] (hash SHA-256 com salt, nunca texto puro). Fábio e Bruna vêm sugeridos (chips "+ Fábio" / "+ Bruna"); dá para adicionar outras pessoas.
+• Preferências em `inv_people_prefs` = {rememberLast, lastPerson}. Pessoa desbloqueada na sessão do navegador: sessionStorage `inv_person_unlocked`.
+• Abertura com conta conectada e pessoas cadastradas: tela "Quem está acessando?" → tocar no nome pede o PIN daquela pessoa → entra com currentUser = essa pessoa (logs e movimentações registram esse nome, sobrescrevendo o nome do login durante a sessão). Com "lembrar a última pessoa" ligado, pula a escolha e pede só o PIN dela; "Trocar de pessoa" fica na tela do PIN, no menu do perfil e nas Configurações.
+• Configurações → Pessoas e PINs: listar pessoas (com selo "você agora"), adicionar (nome + PIN + confirmação, com olhinho), alterar PIN, remover pessoa, ligar/desligar "lembrar a última pessoa", trocar de pessoa agora. Olhinho (toggleShowPassword) também no PIN da abertura e no modal de entrada (promptDialog) quando o campo é senha/PIN.
+• Segurança: alterar/remover o PIN de outra pessoa exige o PIN atual dela; a própria pessoa já desbloqueada na sessão, ou quem acabou de entrar com e-mail e senha (sessionStorage `inv_fresh_login`, recuperação), pode redefinir sem o PIN atual. Limite de tentativas persistido em `inv_pin_attempts`: 5 erros = espera de 30s, dobrando a cada novo ciclo de 5 (60s, 120s...); acerto ou login completo reseta. Erro é genérico ("PIN incorreto"), sem revelar o que errou.
+• "Esqueci o PIN" leva ao login e-mail/senha SEM apagar as pessoas cadastradas; após o login completo, redefine-se os PINs nas Configurações. Ninguém fica trancado fora.
+• "Sair da conta" limpa sessão, PIN único antigo, pessoas/PINs, preferências e tentativas deste aparelho (como na v3.2, o PIN era do aparelho). Base local e modo local clássico intactos.
+
+MIGRAÇÃO SUAVE DO PIN ÚNICO (v3.2, `inv_sync_pin`):
+• Quem tinha só o PIN da casa continua abrindo com ele; após desbloquear (ou após login completo, ou pelo aviso nas Configurações), o app oferece transformar esse PIN no PIN da pessoa da conta, com caminho "Definir depois" sempre disponível. Ao migrar/cadastrar a primeira pessoa, o PIN único antigo é apagado.
+• Funções legadas pinEnabled/pinSet/pinCheck/pinClear/pinSetupFlow/pinRemoveFlow/maybeOfferPin foram mantidas (reaproveitadas para o novo fluxo) — nenhum ID ou função removido na v3.3; sw.js VERSION v3.3.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• PIN de pessoa nunca em texto puro; sempre hash com salt via pinHash(). Não sincronizar inv_people para a nuvem: PIN é do aparelho (cada celular cadastra os seus).
+• Quem registra log/movimentação é currentUser; ao trocar de pessoa, atualizar via setCurrentPerson().

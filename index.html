@@ -49,6 +49,8 @@
         #toastContainer { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: .5rem; align-items: center; width: min(92vw, 28rem); pointer-events: none; }
         .toast { pointer-events: auto; width: 100%; padding: .75rem 1rem; border-radius: .75rem; box-shadow: 0 10px 25px rgba(0,0,0,.25); font-size: .875rem; font-weight: 600; color: #fff; background: #374151; animation: fadeIn .2s ease-in-out; }
         .toast-success { background: #059669; } .toast-error { background: #dc2626; } .toast-warning { background: #d97706; } .toast-info { background: #2563eb; }
+        /* Item de menu que aparece só com pessoas cadastradas (v3.3) */
+        #menuSwitchPerson:not(.hidden) { display: block; }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 dark:bg-darkbg dark:text-gray-100 min-h-screen flex flex-col font-sans">
@@ -73,15 +75,25 @@
                 <button onclick="showLoginPanel('local')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Continuar sem conta (modo local, sem sincronização)</button>
             </div>
 
-            <!-- PIN da casa (v3.2) -->
+            <!-- Quem está acessando? PIN por pessoa (v3.3) -->
+            <div id="peoplePanel" class="hidden">
+                <p class="text-sm font-bold mb-1">Quem está acessando?</p>
+                <p class="text-xs text-gray-500 mb-4">Toque no seu nome e digite o seu PIN. As alterações ficam registradas no nome de quem entrou.</p>
+                <div id="peopleList" class="flex flex-col gap-2 mb-4"></div>
+                <label class="flex items-center justify-center gap-2 cursor-pointer mb-2"><input type="checkbox" id="rememberLastLogin" onchange="toggleRememberLast(this.checked)" class="w-4 h-4 text-primary rounded"><span class="text-xs text-gray-500">Lembrar a última pessoa neste aparelho</span></label>
+                <button onclick="pinForgot()" class="mt-2 text-xs text-gray-500 hover:text-primary underline font-medium">Entrar com e-mail e senha</button>
+            </div>
+
+            <!-- PIN por pessoa / PIN da casa legado (v3.3) -->
             <div id="pinPanel" class="hidden">
-                <p class="text-xs text-gray-500 mb-6">Digite o PIN da casa para abrir o app neste aparelho</p>
+                <p id="pinPanelTitle" class="text-xs text-gray-500 mb-6">Digite o PIN da casa para abrir o app neste aparelho</p>
                 <form onsubmit="event.preventDefault(); pinUnlock(); return false;">
-                    <label for="pinInput" class="sr-only">PIN de 4 dígitos</label><input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-bold text-2xl tracking-[0.5em]">
+                    <label for="pinInput" class="sr-only">PIN de 4 dígitos</label><div class="relative mb-3"><input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required class="w-full p-3 pr-11 border rounded-lg dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-bold text-2xl tracking-[0.5em]"><button type="button" onclick="toggleShowPassword('pinInput', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
                     <p id="pinError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
-                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Desbloquear <i class="fa-solid fa-lock-open ml-1"></i></button>
+                    <button type="submit" id="btnPinUnlock" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Desbloquear <i class="fa-solid fa-lock-open ml-1"></i></button>
                 </form>
-                <button onclick="pinForgot()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci o PIN — entrar com e-mail e senha</button>
+                <button id="btnSwitchPersonLogin" onclick="showPeoplePanel()" class="hidden mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Trocar de pessoa</button>
+                <button onclick="pinForgot()" class="mt-4 ml-3 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci o PIN — entrar com e-mail e senha</button>
             </div>
 
             <!-- Modo local clássico (sem conta) -->
@@ -118,6 +130,7 @@
                     <!-- Dropdown Perfil -->
                     <div id="profileMenu" class="absolute right-0 mt-2 w-56 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-xl shadow-lg hidden transition-all z-50">
                         <a href="#" onclick="openModal('settingsModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-t-xl text-sm border-b dark:border-gray-700"><i class="fa-solid fa-gear w-5 text-gray-400"></i> Configurações</a>
+                        <a href="#" id="menuSwitchPerson" onclick="toggleDropdown('profileMenu'); switchPersonFlow()" class="hidden px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-user-group w-5 text-gray-400"></i> Trocar de pessoa</a>
                         <a href="#" onclick="openModal('logsModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-history w-5 text-gray-400"></i> Histórico</a>
                         <a href="#" onclick="openReceipts(); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-receipt w-5 text-gray-400"></i> Cupons Fiscais</a>
                         <a href="#" onclick="openMovements(); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-arrow-right-arrow-left w-5 text-gray-400"></i> Movimentações</a>
@@ -338,11 +351,31 @@
                     <div class="flex flex-wrap gap-2">
                         <button id="btnSyncLogin" onclick="closeModal('settingsModal'); showLoginScreen('auth')" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold">Entrar na conta</button>
                         <button id="btnSyncNow" onclick="Sync.syncNow(true)" class="hidden px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold">Sincronizar agora</button>
-                        <button id="btnPinSet" onclick="pinSetupFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Definir/alterar PIN</button>
-                        <button id="btnPinRemove" onclick="pinRemoveFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Remover PIN</button>
+                        <button id="btnPinSet" onclick="pinSetupFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Definir meu PIN</button>
+                        <button id="btnPinRemove" onclick="pinRemoveFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Remover PIN antigo da casa</button>
                         <button id="btnSyncLogout" onclick="logout()" class="hidden px-3 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-sm font-medium">Sair da conta</button>
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-2">Com a conta conectada, a base sincroniza automaticamente entre os aparelhos. Exportar/importar JSON e CSV continua disponível como rede de segurança.</p>
+                    <p class="text-[11px] text-gray-500 mt-2">Com a conta conectada, a base sincroniza automaticamente entre os aparelhos. Exportar/importar JSON e CSV continua disponível como rede de segurança. Sair da conta apaga a sessão e os PINs deste aparelho.</p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
+                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e PINs</h3>
+                    <p class="text-[11px] text-gray-500 mb-3">Cada pessoa tem o seu PIN de 4 dígitos neste aparelho. Na abertura, o app pergunta “Quem está acessando?” e registra as alterações no nome de quem entrou. O login com e-mail e senha continua sendo o que sincroniza e protege a base.</p>
+                    <div id="legacyPinMigration" class="hidden mb-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-900/20">
+                        <p class="text-xs text-amber-700 dark:text-amber-300 mb-2 font-medium">Este aparelho ainda usa o PIN único antigo da casa. Quer transformar ele no PIN da pessoa da conta?</p>
+                        <button onclick="migrateLegacyPinFlow()" class="px-3 py-2 bg-amber-500 text-white rounded-lg text-sm font-bold">Transformar em PIN por pessoa</button>
+                    </div>
+                    <div id="peopleListSettings" class="flex flex-col gap-2 mb-3"></div>
+                    <div id="peopleSuggestions" class="flex flex-wrap gap-2 mb-3"></div>
+                    <label for="newPersonName" class="text-xs text-gray-500 uppercase block mb-1">Adicionar pessoa</label>
+                    <input type="text" id="newPersonName" autocomplete="off" placeholder="Nome (Ex: Fábio, Bruna)" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-2">
+                    <div class="flex gap-2">
+                        <div class="relative w-1/2"><label for="newPersonPin" class="sr-only">PIN de 4 dígitos</label><input type="password" id="newPersonPin" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="PIN (4 dígitos)" class="w-full p-2 pr-9 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"><button type="button" onclick="toggleShowPassword('newPersonPin', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
+                        <div class="relative w-1/2"><label for="newPersonPinConfirm" class="sr-only">Repita o PIN</label><input type="password" id="newPersonPinConfirm" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="Repita o PIN" class="w-full p-2 pr-9 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"><button type="button" onclick="toggleShowPassword('newPersonPinConfirm', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
+                    </div>
+                    <button onclick="addPersonFromSettings()" class="mt-2 px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold"><i class="fa-solid fa-user-plus mr-1"></i> Adicionar pessoa</button>
+                    <label class="flex items-center gap-2 cursor-pointer mt-3"><input type="checkbox" id="rememberLastPerson" onchange="toggleRememberLast(this.checked)" class="w-4 h-4 text-primary rounded"><span class="text-sm">Lembrar a última pessoa neste aparelho</span></label>
+                    <p class="text-[11px] text-gray-500 mt-1">Com isso ligado, a abertura pula a escolha e pede só o PIN da última pessoa. Dá para trocar de pessoa no menu do perfil.</p>
+                    <button id="btnSwitchPersonSettings" onclick="closeModal('settingsModal'); switchPersonFlow()" class="hidden mt-3 px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium"><i class="fa-solid fa-user-group mr-1"></i> Trocar de pessoa agora</button>
                 </div>
             </div>
             <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button></div>
@@ -431,7 +464,7 @@
         <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl">
             <h2 id="promptTitle" class="text-lg font-bold mb-3">Informe</h2>
             <label for="promptInput" class="sr-only">Valor</label>
-            <input type="text" id="promptInput" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary mb-5">
+            <div class="relative mb-5"><input type="text" id="promptInput" class="w-full p-2 pr-10 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"><button type="button" id="promptEyeBtn" onclick="toggleShowPassword('promptInput', this)" aria-label="Mostrar valor" aria-pressed="false" class="hidden absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
             <div class="flex justify-end gap-2">
                 <button id="promptCancelBtn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Cancelar</button>
                 <button id="promptOkBtn" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold">OK</button>
@@ -630,6 +663,7 @@
                 show('btnPinSet', !!this.session);
                 show('btnPinRemove', !!this.session && pinEnabled());
                 show('btnSyncLogout', !!this.session);
+                if(typeof renderPeopleSettings === 'function') renderPeopleSettings();
             },
             headers(auth) {
                 const h = { 'apikey': this.config.publishableKey, 'Content-Type': 'application/json' };
@@ -841,10 +875,32 @@
             renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
         }
 
-        // ---- PIN da casa (hash local com salt; nunca texto puro) ----
-        function pinEnabled() {
-            try { const p = JSON.parse(localStorage.getItem('inv_sync_pin') || 'null'); return !!(p && p.hash); } catch(e) { return false; }
+        // ---- PIN por pessoa (v3.3) + PIN único legado da casa (v3.2) ----
+        // Pessoas: localStorage inv_people = [{name, pinHash, salt}] (hash, nunca texto puro).
+        // Preferências: inv_people_prefs = {rememberLast, lastPerson}.
+        // O login e-mail/senha (Sync) continua sendo o que sincroniza/protege a base;
+        // o PIN identifica QUEM está usando o aparelho (logs/movimentações).
+        let selectedPersonName = '';
+        function makeSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); }
+        function loadPeople() {
+            try {
+                const list = JSON.parse(localStorage.getItem('inv_people') || '[]');
+                return Array.isArray(list) ? list.filter(p => p && p.name && p.pinHash && p.salt) : [];
+            } catch(e) { return []; }
         }
+        function savePeople(list) { try { localStorage.setItem('inv_people', JSON.stringify(list)); } catch(e) {} }
+        function peopleEnabled() { return loadPeople().length > 0; }
+        function findPerson(name) {
+            const n = String(name || '').trim().toLowerCase();
+            return loadPeople().find(p => p.name.trim().toLowerCase() === n) || null;
+        }
+        function loadPeoplePrefs() {
+            try { const p = JSON.parse(localStorage.getItem('inv_people_prefs') || '{}'); return { rememberLast: !!p.rememberLast, lastPerson: p.lastPerson || '' }; }
+            catch(e) { return { rememberLast: false, lastPerson: '' }; }
+        }
+        function savePeoplePrefs(prefs) { try { localStorage.setItem('inv_people_prefs', JSON.stringify(prefs)); } catch(e) {} }
+        function currentPersonName() { try { return sessionStorage.getItem('inv_person_unlocked') || ''; } catch(e) { return ''; } }
+        function freshLoginActive() { try { return sessionStorage.getItem('inv_fresh_login') === 'true'; } catch(e) { return false; } }
         async function pinHash(pin, salt) {
             const text = salt + ':' + pin;
             try {
@@ -857,8 +913,86 @@
             for(let i = 0; i < text.length; i++) { h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0; h2 = Math.imul(h2 + text.charCodeAt(i), 31) >>> 0; }
             return 'fnv' + h1.toString(16) + h2.toString(16);
         }
+        async function addPerson(name, pin) {
+            name = String(name || '').trim(); pin = String(pin || '').trim();
+            if(!name) throw new Error('Informe o nome da pessoa.');
+            if(!/^\d{4}$/.test(pin)) throw new Error('O PIN precisa ter exatamente 4 dígitos.');
+            if(findPerson(name)) throw new Error('Já existe uma pessoa com esse nome neste aparelho.');
+            const salt = makeSalt();
+            const person = { name, pinHash: await pinHash(pin, salt), salt };
+            const list = loadPeople(); list.push(person); savePeople(list);
+            return person;
+        }
+        async function setPersonPin(name, pin) {
+            pin = String(pin || '').trim();
+            if(!/^\d{4}$/.test(pin)) throw new Error('O PIN precisa ter exatamente 4 dígitos.');
+            const list = loadPeople();
+            const person = list.find(p => p.name.trim().toLowerCase() === String(name || '').trim().toLowerCase());
+            if(!person) return addPerson(name, pin);
+            person.salt = makeSalt();
+            person.pinHash = await pinHash(pin, person.salt);
+            savePeople(list);
+            return person;
+        }
+        async function verifyPersonPin(name, pin) {
+            const person = findPerson(name);
+            if(!person) return false;
+            return (await pinHash(String(pin || '').trim(), person.salt)) === person.pinHash;
+        }
+        function removePerson(name) {
+            const n = String(name || '').trim().toLowerCase();
+            const list = loadPeople().filter(p => p.name.trim().toLowerCase() !== n);
+            savePeople(list);
+            const prefs = loadPeoplePrefs();
+            if(prefs.lastPerson && prefs.lastPerson.trim().toLowerCase() === n) { prefs.lastPerson = ''; savePeoplePrefs(prefs); }
+            if(currentPersonName().trim().toLowerCase() === n) {
+                try { sessionStorage.removeItem('inv_person_unlocked'); } catch(e) {}
+            }
+            return list;
+        }
+        // Limite de tentativas: 5 erros = espera de 30s, dobrando a cada novo ciclo.
+        function pinAttemptState() {
+            try { const s = JSON.parse(localStorage.getItem('inv_pin_attempts') || '{}'); return { fails: s.fails || 0, lockedUntil: s.lockedUntil || 0 }; }
+            catch(e) { return { fails: 0, lockedUntil: 0 }; }
+        }
+        function pinLockRemainingMs(now) {
+            const s = pinAttemptState();
+            return Math.max(0, (s.lockedUntil || 0) - (now || Date.now()));
+        }
+        function registerPinFailure(now) {
+            now = now || Date.now();
+            const s = pinAttemptState();
+            s.fails = (s.fails || 0) + 1;
+            if(s.fails >= 5 && s.fails % 5 === 0) {
+                const cycles = Math.floor(s.fails / 5); // 5->30s, 10->60s, 15->120s...
+                s.lockedUntil = now + 30000 * Math.pow(2, cycles - 1);
+            }
+            try { localStorage.setItem('inv_pin_attempts', JSON.stringify(s)); } catch(e) {}
+            return s;
+        }
+        function resetPinAttempts() { try { localStorage.removeItem('inv_pin_attempts'); } catch(e) {} }
+        function setCurrentPerson(name) {
+            currentUser = name;
+            try {
+                localStorage.setItem('inv_user', name);
+                sessionStorage.setItem('inv_person_unlocked', name);
+                sessionStorage.setItem('inv_pin_unlocked', 'true');
+            } catch(e) {}
+            const prefs = loadPeoplePrefs(); prefs.lastPerson = name; savePeoplePrefs(prefs);
+            const nameEl = document.getElementById('displayUserName');
+            if(nameEl) nameEl.innerText = name;
+            renderPeopleSettings();
+        }
+        function toggleRememberLast(on) {
+            const prefs = loadPeoplePrefs(); prefs.rememberLast = !!on; savePeoplePrefs(prefs);
+            ['rememberLastPerson','rememberLastLogin'].forEach(id => { const el = document.getElementById(id); if(el) el.checked = !!on; });
+        }
+        // ---- PIN único legado (v3.2, inv_sync_pin) ----
+        function pinEnabled() {
+            try { const p = JSON.parse(localStorage.getItem('inv_sync_pin') || 'null'); return !!(p && p.hash); } catch(e) { return false; }
+        }
         async function pinSet(pin) {
-            const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            const salt = makeSalt();
             const hash = await pinHash(pin, salt);
             localStorage.setItem('inv_sync_pin', JSON.stringify({ salt, hash }));
             sessionStorage.setItem('inv_pin_unlocked', 'true');
@@ -875,39 +1009,232 @@
             try { localStorage.removeItem('inv_sync_pin'); } catch(e) {}
             sessionStorage.removeItem('inv_pin_unlocked');
         }
+        function peopleClearAll() {
+            try {
+                localStorage.removeItem('inv_people');
+                localStorage.removeItem('inv_people_prefs');
+                localStorage.removeItem('inv_pin_attempts');
+                sessionStorage.removeItem('inv_person_unlocked');
+                sessionStorage.removeItem('inv_fresh_login');
+            } catch(e) {}
+            selectedPersonName = '';
+        }
+        // Quem pode alterar/remover o PIN de alguém sem digitar o PIN atual dela:
+        // a própria pessoa já desbloqueada nesta sessão, ou quem acabou de entrar
+        // com e-mail e senha (recuperação). Nos demais casos, exige o PIN atual.
+        function canManagePersonWithoutPin(name) {
+            if(freshLoginActive()) return true;
+            const cur = currentPersonName();
+            return !!cur && cur.trim().toLowerCase() === String(name || '').trim().toLowerCase();
+        }
+        async function askNewPinFlow(title) {
+            const pin = await promptDialog(title, '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+            if(pin === null) return null;
+            if(!/^\d{4}$/.test(pin.trim())) { toast('O PIN precisa ter exatamente 4 dígitos.', 'warning'); return null; }
+            const again = await promptDialog('Repita o PIN para confirmar:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+            if(again === null) return null;
+            if(again.trim() !== pin.trim()) { toast('Os PINs não conferem. Nada foi alterado.', 'warning'); return null; }
+            return pin.trim();
+        }
         async function pinSetupFlow() {
             if(!Sync.session) { toast('Entre na conta antes de definir o PIN.', 'warning'); return; }
-            const pin = await promptDialog('Defina um PIN de 4 dígitos para abrir o app neste aparelho:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
-            if(pin === null) return;
-            if(!/^\d{4}$/.test(pin.trim())) { toast('O PIN precisa ter exatamente 4 dígitos.', 'warning'); return; }
-            const again = await promptDialog('Repita o PIN para confirmar:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
-            if(again === null) return;
-            if(again.trim() !== pin.trim()) { toast('Os PINs não conferem. Nada foi alterado.', 'warning'); return; }
-            await pinSet(pin.trim());
-            toast('PIN da casa definido neste aparelho.', 'success');
+            const name = currentPersonName() || Sync.displayName || currentUser;
+            if(!name) { toast('Entre na conta antes de definir o PIN.', 'warning'); return; }
+            await personPinChangeFlow(name);
+        }
+        async function personPinChangeFlow(encodedName) {
+            const name = decArg(encodedName);
+            const exists = !!findPerson(name);
+            if(exists && !canManagePersonWithoutPin(name)) {
+                const remaining = pinLockRemainingMs();
+                if(remaining > 0) { toast(`Muitas tentativas. Aguarde ${Math.ceil(remaining/1000)}s e tente de novo.`, 'warning'); return; }
+                const current = await promptDialog(`Digite o PIN atual de ${name} para alterar:`, '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+                if(current === null) return;
+                if(!(await verifyPersonPin(name, current))) {
+                    registerPinFailure();
+                    toast('PIN incorreto. Nada foi alterado.', 'error');
+                    return;
+                }
+                resetPinAttempts();
+            }
+            const pin = await askNewPinFlow(exists ? `Novo PIN de 4 dígitos para ${name}:` : `Defina um PIN de 4 dígitos para ${name}:`);
+            if(!pin) return;
+            try {
+                await setPersonPin(name, pin);
+                if(pinEnabled()) pinClear(); // PIN por pessoa substitui o PIN único antigo
+                if(!currentPersonName()) setCurrentPerson(name);
+                renderPeopleSettings(); Sync.setStatus(Sync.status);
+                toast(`PIN de ${name} ${exists ? 'alterado' : 'definido'} neste aparelho.`, 'success');
+            } catch(e) { toast(e.message || String(e), 'error'); }
+        }
+        async function personRemoveFlow(encodedName) {
+            const name = decArg(encodedName);
+            if(!canManagePersonWithoutPin(name)) {
+                const remaining = pinLockRemainingMs();
+                if(remaining > 0) { toast(`Muitas tentativas. Aguarde ${Math.ceil(remaining/1000)}s e tente de novo.`, 'warning'); return; }
+                const current = await promptDialog(`Digite o PIN de ${name} para remover esta pessoa:`, '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+                if(current === null) return;
+                if(!(await verifyPersonPin(name, current))) {
+                    registerPinFailure();
+                    toast('PIN incorreto. Nada foi alterado.', 'error');
+                    return;
+                }
+                resetPinAttempts();
+            }
+            if(!(await confirmDialog(`Remover ${name} das pessoas com PIN neste aparelho?`, { title: 'Pessoas e PINs', okLabel: 'Remover', danger: true }))) return;
+            const wasCurrent = currentPersonName().trim().toLowerCase() === name.trim().toLowerCase();
+            removePerson(name);
+            renderPeopleSettings(); Sync.setStatus(Sync.status);
+            toast(`${name} removido(a) das pessoas com PIN.`, 'success');
+            if(wasCurrent && peopleEnabled()) switchPersonFlow();
+        }
+        async function addPersonFromSettings() {
+            const nameEl = document.getElementById('newPersonName');
+            const pinEl = document.getElementById('newPersonPin');
+            const confirmEl = document.getElementById('newPersonPinConfirm');
+            const name = nameEl.value.trim(), pin = pinEl.value.trim(), again = confirmEl.value.trim();
+            if(!name) { toast('Informe o nome da pessoa.', 'warning'); nameEl.focus(); return; }
+            if(!/^\d{4}$/.test(pin)) { toast('O PIN precisa ter exatamente 4 dígitos.', 'warning'); pinEl.focus(); return; }
+            if(pin !== again) { toast('Os PINs não conferem. Nada foi alterado.', 'warning'); confirmEl.focus(); return; }
+            try {
+                await addPerson(name, pin);
+                if(pinEnabled()) pinClear();
+                nameEl.value = ''; pinEl.value = ''; confirmEl.value = '';
+                renderPeopleSettings(); Sync.setStatus(Sync.status);
+                toast(`${name} cadastrado(a) com PIN próprio neste aparelho.`, 'success');
+            } catch(e) { toast(e.message || String(e), 'error'); }
+        }
+        function suggestPerson(name) {
+            const nameEl = document.getElementById('newPersonName');
+            if(nameEl) { nameEl.value = name; const pinEl = document.getElementById('newPersonPin'); if(pinEl) pinEl.focus(); }
         }
         async function pinRemoveFlow() {
-            if(!pinEnabled()) { toast('Nenhum PIN definido neste aparelho.', 'info'); return; }
-            if(await confirmDialog('Remover o PIN deste aparelho? O app abrirá direto, sem pedir código.', { title: 'PIN da casa', okLabel: 'Remover PIN' })) {
-                pinClear(); Sync.setStatus(Sync.status);
-                toast('PIN removido deste aparelho.', 'success');
+            if(!pinEnabled()) { toast('Nenhum PIN antigo da casa neste aparelho.', 'info'); return; }
+            if(await confirmDialog('Remover o PIN antigo da casa deste aparelho? Os PINs por pessoa, se houver, continuam valendo.', { title: 'PIN da casa', okLabel: 'Remover PIN antigo' })) {
+                pinClear(); renderPeopleSettings(); Sync.setStatus(Sync.status);
+                toast('PIN antigo da casa removido deste aparelho.', 'success');
             }
+        }
+        // Migração suave do PIN único (v3.2) para PIN da pessoa da conta.
+        async function migrateLegacyPinWithPin(legacyPin) {
+            const name = Sync.displayName || currentUser;
+            if(!name) return false;
+            if(findPerson(name)) { pinClear(); return true; }
+            await addPerson(name, legacyPin);
+            pinClear();
+            setCurrentPerson(name);
+            renderPeopleSettings(); Sync.setStatus(Sync.status);
+            toast(`Pronto! Esse PIN agora é o PIN de ${name}. Cadastre a outra pessoa em Configurações → Pessoas e PINs.`, 'success');
+            return true;
+        }
+        async function migrateLegacyPinFlow() {
+            if(!pinEnabled()) { toast('Nenhum PIN antigo da casa neste aparelho.', 'info'); return; }
+            const remaining = pinLockRemainingMs();
+            if(remaining > 0) { toast(`Muitas tentativas. Aguarde ${Math.ceil(remaining/1000)}s e tente de novo.`, 'warning'); return; }
+            const legacyPin = await promptDialog('Digite o PIN antigo da casa para transformar no PIN da pessoa da conta:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+            if(legacyPin === null) return;
+            if(!(await pinCheck(legacyPin.trim()))) {
+                registerPinFailure();
+                toast('PIN incorreto. Nada foi alterado.', 'error');
+                return;
+            }
+            resetPinAttempts();
+            await migrateLegacyPinWithPin(legacyPin.trim());
         }
         async function maybeOfferPin() {
-            if(pinEnabled()) { sessionStorage.setItem('inv_pin_unlocked', 'true'); return; }
-            if(await confirmDialog('Quer definir um PIN de 4 dígitos para abrir o app nas próximas vezes, sem digitar a senha?', { title: 'PIN da casa', okLabel: 'Definir PIN', cancelLabel: 'Agora não' })) {
-                await pinSetupFlow();
+            // Após login completo: oferece PIN por pessoa / migração, sem travar.
+            if(pinEnabled() && !peopleEnabled()) {
+                if(await confirmDialog('Este aparelho usa o PIN único antigo da casa. Quer transformar ele no PIN da sua pessoa? Você pode definir depois em Configurações → Pessoas e PINs.', { title: 'Pessoas e PINs', okLabel: 'Transformar agora', cancelLabel: 'Definir depois' })) {
+                    await migrateLegacyPinFlow();
+                }
+                return;
+            }
+            const name = Sync.displayName || currentUser;
+            if(name && !findPerson(name)) {
+                if(await confirmDialog(`Quer definir um PIN de 4 dígitos para ${name} abrir o app nas próximas vezes, sem digitar a senha? Depois dá para cadastrar a outra pessoa em Configurações → Pessoas e PINs.`, { title: 'Pessoas e PINs', okLabel: 'Definir meu PIN', cancelLabel: 'Agora não' })) {
+                    await personPinChangeFlow(name);
+                }
             }
         }
+        function renderPeopleSettings() {
+            const list = loadPeople();
+            const prefs = loadPeoplePrefs();
+            const cur = currentPersonName();
+            const box = document.getElementById('peopleListSettings');
+            if(box) {
+                box.innerHTML = list.length ? list.map(p => {
+                    const isCur = cur && cur.trim().toLowerCase() === p.name.trim().toLowerCase();
+                    return `<div class="flex items-center justify-between gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2">
+                        <span class="text-sm font-medium"><i class="fa-regular fa-circle-user text-primary mr-1"></i>${esc(p.name)}${isCur ? ' <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você agora</span>' : ''}</span>
+                        <span class="flex gap-1">
+                            <button onclick="personPinChangeFlow('${encArg(p.name)}')" class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded-lg text-xs font-medium">Alterar PIN</button>
+                            <button onclick="personRemoveFlow('${encArg(p.name)}')" class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-xs font-medium">Remover</button>
+                        </span>
+                    </div>`;
+                }).join('') : '<p class="text-xs text-gray-500">Nenhuma pessoa com PIN neste aparelho ainda. Cadastre abaixo — Fábio e Bruna já vêm sugeridos.</p>';
+            }
+            const sug = document.getElementById('peopleSuggestions');
+            if(sug) {
+                const missing = ['Fábio','Bruna'].filter(n => !findPerson(n));
+                sug.innerHTML = missing.map(n => `<button onclick="suggestPerson('${encArg(n)}')" class="px-3 py-1 rounded-full text-xs font-bold border bg-white dark:bg-gray-800 text-primary border-indigo-200 dark:border-indigo-800">+ ${esc(n)}</button>`).join('');
+            }
+            const legacy = document.getElementById('legacyPinMigration');
+            if(legacy) legacy.classList.toggle('hidden', !pinEnabled());
+            ['rememberLastPerson','rememberLastLogin'].forEach(id => { const el = document.getElementById(id); if(el) el.checked = !!prefs.rememberLast; });
+            const switchBtn = document.getElementById('btnSwitchPersonSettings');
+            if(switchBtn) switchBtn.classList.toggle('hidden', !list.length);
+            const menu = document.getElementById('menuSwitchPerson');
+            if(menu) menu.classList.toggle('hidden', !list.length);
+        }
+        function renderPeoplePanel() {
+            const box = document.getElementById('peopleList');
+            if(box) {
+                box.innerHTML = loadPeople().map(p =>
+                    `<button onclick="selectPerson('${encArg(p.name)}')" class="w-full p-3 bg-gray-100 dark:bg-gray-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 rounded-lg font-bold text-lg transition"><i class="fa-regular fa-circle-user text-primary mr-2"></i>${esc(p.name)}</button>`
+                ).join('');
+            }
+            const prefs = loadPeoplePrefs();
+            const chk = document.getElementById('rememberLastLogin');
+            if(chk) chk.checked = !!prefs.rememberLast;
+        }
+        function showPeoplePanel() {
+            selectedPersonName = '';
+            renderPeoplePanel();
+            showLoginScreen('people');
+        }
+        function selectPerson(encodedName) {
+            selectedPersonName = decArg(encodedName);
+            showPinPanelFor(selectedPersonName);
+        }
+        function showPinPanelFor(name) {
+            selectedPersonName = name || '';
+            const title = document.getElementById('pinPanelTitle');
+            if(title) title.textContent = name ? `Olá, ${name}! Digite o seu PIN de 4 dígitos` : 'Digite o PIN da casa para abrir o app neste aparelho';
+            const err = document.getElementById('pinError');
+            if(err) err.classList.add('hidden');
+            const inp = document.getElementById('pinInput');
+            if(inp) inp.value = '';
+            const switchBtn = document.getElementById('btnSwitchPersonLogin');
+            if(switchBtn) switchBtn.classList.toggle('hidden', !peopleEnabled());
+            showLoginScreen('pin');
+        }
+        function switchPersonFlow() {
+            if(!peopleEnabled()) { toast('Nenhuma pessoa com PIN neste aparelho. Cadastre em Configurações → Pessoas e PINs.', 'info'); return; }
+            try {
+                sessionStorage.removeItem('inv_person_unlocked');
+                sessionStorage.removeItem('inv_pin_unlocked');
+            } catch(e) {}
+            showPeoplePanel();
+        }
 
-        // ---- Telas de entrada (conta / PIN / local) ----
+        // ---- Telas de entrada (conta / pessoas / PIN / local) ----
         function showLoginPanel(panel) {
-            ['authPanel','pinPanel','localPanel'].forEach(id => {
+            ['authPanel','peoplePanel','pinPanel','localPanel'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.classList.toggle('hidden', id !== panel + 'Panel');
             });
-            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'pin' ? 'pinInput' : 'loginName');
-            setTimeout(() => { const f = document.getElementById(focusId); if(f) f.focus(); }, 50);
+            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'pin' ? 'pinInput' : (panel === 'local' ? 'loginName' : ''));
+            if(focusId) setTimeout(() => { const f = document.getElementById(focusId); if(f) f.focus(); }, 50);
         }
         function showLoginScreen(panel) {
             const ls = document.getElementById('loginScreen');
@@ -936,8 +1263,12 @@
             btn.disabled = true; btn.textContent = 'Entrando…';
             try {
                 await Sync.signIn(email, password);
+                resetPinAttempts();
+                try { sessionStorage.setItem('inv_fresh_login', 'true'); } catch(e) {}
                 currentUser = Sync.displayName || displayNameFromEmail(email);
                 localStorage.setItem('inv_user', currentUser);
+                if(findPerson(currentUser)) setCurrentPerson(findPerson(currentUser).name);
+                else { try { sessionStorage.setItem('inv_pin_unlocked', 'true'); } catch(e) {} }
                 document.getElementById('loginPassword').value = '';
                 iniciarInterfacePrincipal();
                 toast(`Bem-vindo(a), ${currentUser}! Sincronizando a base da casa…`, 'success');
@@ -956,25 +1287,61 @@
             const inp = document.getElementById('pinInput');
             const err = document.getElementById('pinError');
             err.classList.add('hidden');
-            if(await pinCheck(inp.value.trim())) {
+            const remaining = pinLockRemainingMs();
+            if(remaining > 0) {
+                err.textContent = `Muitas tentativas. Aguarde ${Math.ceil(remaining/1000)}s e tente de novo.`;
+                err.classList.remove('hidden');
+                return;
+            }
+            const pin = inp.value.trim();
+            const person = selectedPersonName ? findPerson(selectedPersonName) : null;
+            if(person) {
+                if(await verifyPersonPin(person.name, pin)) {
+                    inp.value = '';
+                    resetPinAttempts();
+                    setCurrentPerson(person.name);
+                    iniciarInterfacePrincipal();
+                    Sync.initialSync(); Sync.startPolling();
+                } else {
+                    registerPinFailure();
+                    const left = pinLockRemainingMs();
+                    err.textContent = left > 0 ? `PIN incorreto. Aguarde ${Math.ceil(left/1000)}s e tente de novo.` : 'PIN incorreto. Tente de novo.';
+                    err.classList.remove('hidden');
+                    inp.select();
+                }
+                return;
+            }
+            // PIN único legado da casa (v3.2)
+            if(await pinCheck(pin)) {
                 inp.value = '';
-                sessionStorage.setItem('inv_pin_unlocked', 'true');
+                resetPinAttempts();
+                try { sessionStorage.setItem('inv_pin_unlocked', 'true'); } catch(e) {}
                 currentUser = Sync.displayName || localStorage.getItem('inv_user') || currentUser;
                 iniciarInterfacePrincipal();
                 Sync.initialSync(); Sync.startPolling();
+                if(await confirmDialog(`Quer transformar esse PIN no PIN de ${currentUser}? Depois dá para cadastrar a outra pessoa com o PIN dela em Configurações → Pessoas e PINs.`, { title: 'Pessoas e PINs', okLabel: 'Transformar', cancelLabel: 'Definir depois' })) {
+                    await migrateLegacyPinWithPin(pin);
+                }
             } else {
-                err.textContent = 'PIN incorreto. Tente de novo.';
+                registerPinFailure();
+                const left = pinLockRemainingMs();
+                err.textContent = left > 0 ? `PIN incorreto. Aguarde ${Math.ceil(left/1000)}s e tente de novo.` : 'PIN incorreto. Tente de novo.';
                 err.classList.remove('hidden');
                 inp.select();
             }
         }
         function pinForgot() {
-            // Sem o PIN, volta para e-mail/senha; após entrar, pode definir outro.
-            pinClear();
+            // Sem o PIN, volta para e-mail/senha. Os PINs por pessoa NÃO são
+            // apagados: após o login completo, dá para redefinir nas Configurações.
+            // O PIN único legado é limpo, como na v3.2.
+            if(!peopleEnabled()) pinClear();
+            try {
+                sessionStorage.removeItem('inv_person_unlocked');
+                sessionStorage.removeItem('inv_pin_unlocked');
+            } catch(e) {}
             showLoginPanel('auth');
-            toast('Entre com e-mail e senha. Depois você pode definir um novo PIN nas Configurações.', 'info');
+            toast('Entre com e-mail e senha. Depois você pode redefinir os PINs em Configurações → Pessoas e PINs.', 'info');
         }
-
 
         // ================= UTILIDADES / SEGURANÇA (v3.0) =================
         function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -1017,6 +1384,8 @@
                 document.getElementById('promptTitle').textContent = title;
                 const inp = document.getElementById('promptInput'); inp.value = defaultValue || '';
                 inp.type = opts.inputType || 'text';
+                const eye = document.getElementById('promptEyeBtn');
+                if(eye) { eye.classList.toggle('hidden', inp.type !== 'password'); eye.setAttribute('aria-pressed','false'); eye.innerHTML = '<i class="fa-solid fa-eye"></i>'; }
                 if(opts.inputMode) inp.setAttribute('inputmode', opts.inputMode); else inp.removeAttribute('inputmode');
                 if(opts.maxLength) inp.maxLength = opts.maxLength; else inp.removeAttribute('maxlength');
                 openModal('promptModal'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
@@ -1427,10 +1796,21 @@
             Sync.init();
 
             if (Sync.session) {
-                // Conta conectada neste aparelho: PIN (se definido) ou direto.
+                // Conta conectada neste aparelho (v3.3): PIN por pessoa, PIN
+                // único legado, ou direto quando não há PIN definido.
                 currentUser = Sync.displayName || currentUser || displayNameFromEmail(Sync.session.user ? Sync.session.user.email : '');
-                if (pinEnabled() && !sessionStorage.getItem('inv_pin_unlocked')) {
-                    showLoginScreen('pin');
+                const unlockedPerson = currentPersonName();
+                if (peopleEnabled() && !(unlockedPerson && findPerson(unlockedPerson))) {
+                    const prefs = loadPeoplePrefs();
+                    const last = prefs.rememberLast && prefs.lastPerson ? findPerson(prefs.lastPerson) : null;
+                    if (last) showPinPanelFor(last.name);
+                    else showPeoplePanel();
+                } else if (peopleEnabled() && unlockedPerson && findPerson(unlockedPerson)) {
+                    currentUser = findPerson(unlockedPerson).name;
+                    iniciarInterfacePrincipal();
+                    Sync.initialSync(); Sync.startPolling();
+                } else if (pinEnabled() && !sessionStorage.getItem('inv_pin_unlocked')) {
+                    showPinPanelFor('');
                 } else {
                     iniciarInterfacePrincipal();
                     Sync.initialSync(); Sync.startPolling();
@@ -1449,10 +1829,11 @@
         // ================= LOGIN & UI BASICS =================
         function login() { const inp = document.getElementById('loginName'); if(!inp.value.trim()) return; inp.blur(); currentUser = inp.value.trim(); localStorage.setItem("inv_user", currentUser); Sync.setStatus('local'); iniciarInterfacePrincipal(); openModal('startupModal'); }
         async function logout() {
-            // Sair limpa sessão da conta e PIN deste aparelho.
+            // Sair limpa sessão da conta, PIN antigo e PINs por pessoa deste aparelho.
             // A base local continua no aparelho (modo local segue disponível).
             await Sync.signOut();
             pinClear();
+            peopleClearAll();
             localStorage.removeItem("inv_user");
             location.reload();
         }
