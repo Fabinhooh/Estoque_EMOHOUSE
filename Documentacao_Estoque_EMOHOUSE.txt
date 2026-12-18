@@ -236,3 +236,22 @@ CONFIGURAÇÃO NECESSÁRIA NO PAINEL DO SUPABASE (feita pelo Fábio, uma vez):
 REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Token de recuperação nunca é persistido (só em memória, descartado após uso/cancelamento) e nunca aparece na URL depois da abertura.
 • Fluxo de recuperação não apaga inv_people nem inv_data; só a sessão antiga (inv_sync_session) é limpa após trocar a senha.
+
+───
+
+📖 ADENDO — VERSÃO 3.3.2: FECHAMENTO PADRONIZADO DE MODAIS (2026-12-18)
+
+Pedido do Fábio (print do modal Cupons Fiscais: "Fechar" no meio da tela, antes de CSV/JSON/Novo Cupom, e nenhum X): X no canto E botão "Fechar" escrito, em tudo que for conveniente.
+
+PADRÃO APLICADO AOS 17 MODAIS:
+• X no canto superior direito de todos os modais (classe .modal-x, alvo de toque 44×44px, aria-label "Fechar", dark mode), sempre visível sem rolar.
+• Modais de conteúdo/navegação têm também botão "Fechar" escrito no rodapé (classe .btn-fechar, altura mínima 44px), como última ação: Lista de Compras, Configurações, Importar/Exportar, Relatórios, Área Administrativa, Tags, Dicionário, Categorias, Histórico (que só tinha X e ganhou o Fechar), Cupons Fiscais e Movimentações.
+• Cupons Fiscais, Movimentações e Lista de Compras: o "Fechar" saiu da frente e foi para depois das ações (CSV/JSON/Novo Cupom; CSV/JSON; Copiar/Enviar) — no celular fica embaixo de tudo, no desktop à direita.
+• Formulários com Salvar/Adicionar (Item, Cupom, Cadastro Rápido): X + "Cancelar" no rodapé ao lado de Salvar (sem duplicar "Fechar" e "Cancelar").
+• Exceções documentadas: Confirmação e Entrada de texto (confirmModal/promptModal) mantêm Cancelar/Confirmar(OK); o X equivale a Cancelar (closeConfirm(false)/closePrompt(null)), sem ambiguidade. Startup (importação inicial) mantém a decisão Sim/Não; o X equivale a "Não, Continuar com os Dados Atuais" (fechar sem decidir é seguro: só marca skipStartupModal na sessão). Nesses três, sem botão "Fechar" duplicado.
+• Clique fora (backdrop, via mousedown no fundo) e tecla Esc fecham os modais de conteúdo, respeitando a pilha de modais (modalStack em openModal/closeModal): Esc fecha só o modal de cima (ex.: Cupom sobre Cupons). Exceções ao backdrop: startup (não decide por você), confirm/prompt (não cancela por acidente durante ação crítica; Esc neles continua cancelando pelo handler próprio). Fechar nunca salva edição em andamento nem apaga dados já salvos.
+• sw.js VERSION v3.3.2.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Modal novo nasce com X (.modal-x) + "Fechar" (.btn-fechar) no rodapé como última ação; formulário com Salvar usa X + "Cancelar". Só fugir disso com exceção documentada aqui.
+• Não remover modalStack/MODALS_SEM_BACKDROP/bindModalDismiss; modal de decisão/confirmação nova entra em MODALS_SEM_BACKDROP.

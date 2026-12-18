@@ -49,6 +49,16 @@
         #toastContainer { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: .5rem; align-items: center; width: min(92vw, 28rem); pointer-events: none; }
         .toast { pointer-events: auto; width: 100%; padding: .75rem 1rem; border-radius: .75rem; box-shadow: 0 10px 25px rgba(0,0,0,.25); font-size: .875rem; font-weight: 600; color: #fff; background: #374151; animation: fadeIn .2s ease-in-out; }
         .toast-success { background: #059669; } .toast-error { background: #dc2626; } .toast-warning { background: #d97706; } .toast-info { background: #2563eb; }
+        /* Fechamento padronizado de modais (v3.3.2): X no canto + Fechar/Cancelar no rodapé */
+        button.modal-x { position: absolute; top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: .75rem; color: #6b7280; font-size: 1.25rem; line-height: 1; transition: background-color .15s, color .15s; z-index: 5; }
+        button.modal-x:hover { background: #f3f4f6; color: #111827; }
+        .dark button.modal-x { color: #d1d5db; }
+        .dark button.modal-x:hover { background: #374151; color: #fff; }
+        button.btn-fechar { min-height: 2.75rem; padding: .5rem 1rem; background: #e5e7eb; color: #1f2937; border-radius: .5rem; font-size: .875rem; font-weight: 600; transition: background-color .15s; }
+        button.btn-fechar:hover { background: #d1d5db; }
+        .dark button.btn-fechar { background: #374151; color: #f3f4f6; }
+        .dark button.btn-fechar:hover { background: #4b5563; }
+        div[id$="Modal"] > div:not(.text-center) > h2 { padding-right: 2.75rem; }
         /* Item de menu que aparece só com pessoas cadastradas (v3.3) */
         #menuSwitchPerson:not(.hidden) { display: block; }
     </style>
@@ -236,7 +246,7 @@
     
     <!-- Modal Startup: Importação inicial -->
     <div id="startupModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade backdrop-blur-sm">
-        <div class="bg-white dark:bg-darkcard p-8 rounded-2xl w-full max-w-md shadow-2xl text-center border border-gray-100 dark:border-gray-700">
+        <div class="relative bg-white dark:bg-darkcard p-8 rounded-2xl w-full max-w-md shadow-2xl text-center border border-gray-100 dark:border-gray-700"><button type="button" onclick="closeModal('startupModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <i class="fa-solid fa-file-import text-5xl text-primary mb-4"></i>
             <h2 class="text-2xl font-bold mb-2">Atualização de Base de Dados</h2>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
@@ -255,7 +265,7 @@
 
     <!-- Modal Item -->
     <div id="itemModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-full overflow-y-auto">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-full overflow-y-auto"><button type="button" onclick="closeModal('itemModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4" id="itemModalTitle">Novo Item</h2>
             <input type="hidden" id="itemId">
             <div class="space-y-3">
@@ -295,7 +305,7 @@
                 <div class="col-extra col-price hidden"><label for="itemPrice" class="text-xs text-gray-500 dark:text-gray-400 uppercase">Preço (R$)</label><input type="number" step="0.01" id="itemPrice" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></div>
             </div>
             <div class="flex justify-end gap-2 mt-6">
-                <button onclick="closeModal('itemModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg font-medium text-sm">Cancelar</button>
+                <button onclick="closeModal('itemModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg font-medium text-sm btn-fechar">Cancelar</button>
                 <button onclick="saveItem()" class="px-4 py-2 bg-primary text-white rounded-lg font-medium text-sm">Salvar</button>
             </div>
         </div>
@@ -303,7 +313,7 @@
 
     <!-- Modal Lista Compras (Avançado com Filtros) -->
     <div id="shoppingListModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]"><button type="button" onclick="closeModal('shoppingListModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-cart-arrow-down text-orange-500 mr-2"></i> Lista de Compras</h2>
             
             <div class="mb-3 space-y-2">
@@ -324,19 +334,19 @@
             <div id="shoppingListContainer" class="flex-grow overflow-y-auto space-y-1 border border-gray-100 dark:border-gray-700 p-2 rounded-lg mb-4 bg-gray-50 dark:bg-gray-900/30"></div>
             <textarea id="shoppingTextOutput" rows="3" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-xs sm:text-sm mb-4 hidden focus:outline-none bg-gray-50 dark:bg-gray-900"></textarea>
 
-            <div class="flex flex-col sm:flex-row justify-between gap-2">
-                <button onclick="closeModal('shoppingListModal')" class="w-full sm:w-auto px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium order-3 sm:order-1">Fechar</button>
-                <div class="flex gap-2 w-full sm:w-auto order-1 sm:order-2">
-                    <button onclick="copyShoppingList()" class="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm hover:bg-gray-200 transition"><i class="fa-solid fa-copy"></i> Copiar</button>
-                    <button onclick="shareWhatsApp()" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition"><i class="fa-brands fa-whatsapp"></i> Enviar</button>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-2">
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="copyShoppingList()" class="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm hover:bg-gray-200 transition min-h-[2.75rem]"><i class="fa-solid fa-copy"></i> Copiar</button>
+                    <button onclick="shareWhatsApp()" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition min-h-[2.75rem]"><i class="fa-brands fa-whatsapp"></i> Enviar</button>
                 </div>
+                <button onclick="closeModal('shoppingListModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Configurações -->
     <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[90vh] overflow-y-auto"><button type="button" onclick="closeModal('settingsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4"><i class="fa-solid fa-gear text-primary mr-2"></i> Configurações</h2>
             <div class="space-y-4">
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
@@ -393,13 +403,13 @@
                     <button id="btnSwitchPersonSettings" onclick="closeModal('settingsModal'); switchPersonFlow()" class="hidden mt-3 px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium"><i class="fa-solid fa-user-group mr-1"></i> Trocar de pessoa agora</button>
                 </div>
             </div>
-            <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button></div>
+            <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button></div>
         </div>
     </div>
 
     <!-- Modal IMPORTAR / EXPORTAR JSON OFICIAL -->
     <div id="importExportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('importExportModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4">Importar / Exportar</h2>
             
             <div class="mb-4 p-4 border border-blue-200 dark:border-blue-900 rounded-xl bg-blue-50 dark:bg-blue-900/20">
@@ -413,26 +423,26 @@
                 <button onclick="exportJSONInteractive(false)" class="w-full p-3 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition shadow-sm"><i class="fa-solid fa-database mr-1"></i> Exportar JSON</button>
             </div>
             
-            <button onclick="closeModal('importExportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium mt-2">Fechar</button>
+            <button onclick="closeModal('importExportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium mt-2 btn-fechar">Fechar</button>
         </div>
     </div>
 
     <!-- Modal RELATÓRIOS SIMPLES -->
     <div id="reportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('reportModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4">Relatórios</h2>
             <p class="text-xs text-gray-500 mb-4">Baixe uma versão simplificada para impressão ou leitura externa.</p>
             <div class="grid grid-cols-2 gap-3 mb-6">
                 <button onclick="exportReport('pdf')" class="p-4 bg-red-100 text-red-600 dark:bg-red-900/30 rounded-xl text-sm font-bold hover:bg-red-200 transition"><i class="fa-solid fa-file-pdf block text-2xl mb-2"></i> PDF</button>
                 <button onclick="exportReport('csv')" class="p-4 bg-green-100 text-green-600 dark:bg-green-900/30 rounded-xl text-sm font-bold hover:bg-green-200 transition"><i class="fa-solid fa-file-csv block text-2xl mb-2"></i> Planilha Simples</button>
             </div>
-            <button onclick="closeModal('reportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button>
+            <button onclick="closeModal('reportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button>
         </div>
     </div>
 
     <!-- Modal ADMIN: BASE LOTE CSV -->
     <div id="batchCsvModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md border dark:border-gray-700 shadow-2xl text-center">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('batchCsvModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-2"><i class="fa-solid fa-screwdriver-wrench text-red-500 mr-2"></i> Área Administrativa</h2>
             <p class="text-xs text-gray-500 mb-6 font-medium text-left bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
                 ⚠️ <b>Atenção:</b> Área crítica para manipulação de dados do sistema (CSV). Só altere se souber o que estiver fazendo. Para importar ou exportar backups com a Bruna, use a aba <a href="#" onclick="closeModal('batchCsvModal'); openModal('importExportModal')" class="text-blue-500 underline">Importar/Exportar</a>.
@@ -449,26 +459,26 @@
                 <button onclick="clearDatabase()" class="w-full p-3 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition shadow-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Zerar Base de Dados</button>
             </div>
             
-            <button onclick="closeModal('batchCsvModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button>
+            <button onclick="closeModal('batchCsvModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button>
         </div>
     </div>
 
     <!-- Modais Genéricos Simples (Com Lápis de Edição) -->
-    <div id="tagsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><h2 class="text-xl font-bold mb-4">Gerenciar Tags</h2><div class="flex gap-2 mb-4"><label for="newTagName" class="sr-only">Nova tag</label><input type="text" id="newTagName" placeholder="Nova tag" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addTag()" aria-label="Adicionar tag" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="tagsList" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('tagsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold">Fechar</button></div></div></div>
-    <div id="compendiumModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><h2 class="text-xl font-bold mb-4">Dicionário</h2><div class="flex gap-2 mb-4"><label for="newCompName" class="sr-only">Novo nome no dicionário</label><input type="text" id="newCompName" placeholder="Novo nome" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCompendium()" aria-label="Adicionar ao dicionário" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="compendiumListUI" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('compendiumModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold">Fechar</button></div></div></div>
-    <div id="categoryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md"><h2 class="text-xl font-bold mb-4">Categorias</h2><div class="flex gap-2 mb-4"><label for="newCatName" class="sr-only">Nova categoria</label><input type="text" id="newCatName" placeholder="Nova categoria" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCategory()" aria-label="Adicionar categoria" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="categoriesList" class="max-h-60 overflow-y-auto space-y-2 p-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('categoryModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold">Fechar</button></div></div></div>
-    <div id="logsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-xl"><div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold">Histórico</h2><button onclick="closeModal('logsModal')" aria-label="Fechar histórico"><i class="fa-solid fa-xmark text-xl"></i></button></div><div id="logsContainer" class="max-h-[60vh] overflow-y-auto space-y-3 p-2 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-900"></div></div></div>
+    <div id="tagsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><button type="button" onclick="closeModal('tagsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Gerenciar Tags</h2><div class="flex gap-2 mb-4"><label for="newTagName" class="sr-only">Nova tag</label><input type="text" id="newTagName" placeholder="Nova tag" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addTag()" aria-label="Adicionar tag" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="tagsList" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('tagsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
+    <div id="compendiumModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><button type="button" onclick="closeModal('compendiumModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Dicionário</h2><div class="flex gap-2 mb-4"><label for="newCompName" class="sr-only">Novo nome no dicionário</label><input type="text" id="newCompName" placeholder="Novo nome" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCompendium()" aria-label="Adicionar ao dicionário" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="compendiumListUI" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('compendiumModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
+    <div id="categoryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md"><button type="button" onclick="closeModal('categoryModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Categorias</h2><div class="flex gap-2 mb-4"><label for="newCatName" class="sr-only">Nova categoria</label><input type="text" id="newCatName" placeholder="Nova categoria" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCategory()" aria-label="Adicionar categoria" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="categoriesList" class="max-h-60 overflow-y-auto space-y-2 p-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('categoryModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
+    <div id="logsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-xl"><button type="button" onclick="closeModal('logsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Histórico</h2><div id="logsContainer" class="max-h-[60vh] overflow-y-auto space-y-3 p-2 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-900"></div><div class="flex justify-end mt-4"><button onclick="closeModal('logsModal')" class="btn-fechar">Fechar</button></div></div></div>
 
     <!-- Toasts -->
     <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
     <!-- Modal de Confirmação próprio -->
     <div id="confirmModal" class="fixed inset-0 bg-black/50 z-[60] hidden items-center justify-center backdrop-blur-sm p-4 animate-fade" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl"><button type="button" onclick="closeConfirm(false)" aria-label="Fechar (cancelar)" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 id="confirmTitle" class="text-lg font-bold mb-2">Confirmar</h2>
             <p id="confirmMessage" class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line mb-5"></p>
             <div class="flex justify-end gap-2">
-                <button id="confirmCancelBtn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Cancelar</button>
+                <button id="confirmCancelBtn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
                 <button id="confirmOkBtn" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold">Confirmar</button>
             </div>
         </div>
@@ -476,12 +486,12 @@
 
     <!-- Modal de Entrada de texto próprio (substitui prompt) -->
     <div id="promptModal" class="fixed inset-0 bg-black/50 z-[60] hidden items-center justify-center backdrop-blur-sm p-4 animate-fade" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl"><button type="button" onclick="closePrompt(null)" aria-label="Fechar (cancelar)" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 id="promptTitle" class="text-lg font-bold mb-3">Informe</h2>
             <label for="promptInput" class="sr-only">Valor</label>
             <div class="relative mb-5"><input type="text" id="promptInput" class="w-full p-2 pr-10 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"><button type="button" id="promptEyeBtn" onclick="toggleShowPassword('promptInput', this)" aria-label="Mostrar valor" aria-pressed="false" class="hidden absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
             <div class="flex justify-end gap-2">
-                <button id="promptCancelBtn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Cancelar</button>
+                <button id="promptCancelBtn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
                 <button id="promptOkBtn" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold">OK</button>
             </div>
         </div>
@@ -489,7 +499,7 @@
 
     <!-- Modal Cadastro Rápido -->
     <div id="quickAddModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('quickAddModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-bolt text-emerald-500 mr-2"></i>Cadastro Rápido</h2>
             <p class="text-xs text-gray-500 mb-3">Só <b>nome e quantidade</b> são obrigatórios. Um item por linha, do jeito mais simples:<br><code>Arroz 5 kg</code> · <code>Detergente 2</code> · <code>Castanha de caju 1 kg</code><br>Se o item já existir, a quantidade é <b>somada</b> ao estoque. Unidade e categoria são inferidas quando possível.</p>
             <label for="quickAddText" class="text-xs text-gray-500 uppercase block mb-1">Itens (um por linha)</label>
@@ -497,7 +507,7 @@
             <label for="quickAddCat" class="text-xs text-gray-500 uppercase block mb-1">Categoria padrão (opcional)</label>
             <select id="quickAddCat" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-4"></select>
             <div class="flex justify-end gap-2">
-                <button onclick="closeModal('quickAddModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Cancelar</button>
+                <button onclick="closeModal('quickAddModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
                 <button onclick="saveQuickAdd()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold"><i class="fa-solid fa-check mr-1"></i> Adicionar</button>
             </div>
         </div>
@@ -505,7 +515,7 @@
 
     <!-- Modal Cupons Fiscais (lista) -->
     <div id="receiptsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]"><button type="button" onclick="closeModal('receiptsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-receipt text-teal-600 mr-2"></i>Cupons Fiscais</h2>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2 text-xs">
                 <div><label for="receiptPeriodMode" class="text-gray-500 uppercase block mb-1">Período</label>
@@ -515,20 +525,20 @@
             </div>
             <div id="receiptsTotals" class="text-xs bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 rounded-lg p-2 mb-2"></div>
             <div id="receiptsList" class="flex-grow overflow-y-auto space-y-2 border border-gray-100 dark:border-gray-700 p-2 rounded-lg mb-4 bg-gray-50 dark:bg-gray-900/30"></div>
-            <div class="flex flex-col sm:flex-row justify-between gap-2">
-                <button onclick="closeModal('receiptsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-2">
                 <div class="flex gap-2 flex-wrap">
-                    <button onclick="exportReceiptsFiltered('csv')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
-                    <button onclick="exportReceiptsFiltered('json')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
-                    <button onclick="openReceiptModal()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold admin-only"><i class="fa-solid fa-plus mr-1"></i>Novo Cupom</button>
+                    <button onclick="exportReceiptsFiltered('csv')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
+                    <button onclick="exportReceiptsFiltered('json')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
+                    <button onclick="openReceiptModal()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold admin-only min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1"></i>Novo Cupom</button>
                 </div>
+                <button onclick="closeModal('receiptsModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Cupom (criar/editar) -->
     <div id="receiptModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('receiptModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4" id="receiptModalTitle">Novo Cupom Fiscal</h2>
             <input type="hidden" id="receiptId">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -554,7 +564,7 @@
             </label>
             <p id="receiptAppliedNote" class="hidden text-xs text-amber-600 mt-2">Este cupom já foi lançado no estoque; salvar de novo não soma outra vez.</p>
             <div class="flex justify-end gap-2 mt-5">
-                <button onclick="closeModal('receiptModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Cancelar</button>
+                <button onclick="closeModal('receiptModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
                 <button onclick="saveReceipt()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold">Salvar Cupom</button>
             </div>
         </div>
@@ -562,7 +572,7 @@
 
     <!-- Modal Movimentações -->
     <div id="movementsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]"><button type="button" onclick="closeModal('movementsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-arrow-right-arrow-left text-slate-500 mr-2"></i>Movimentações</h2>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2 text-xs">
                 <div><label for="movementPeriodMode" class="text-gray-500 uppercase block mb-1">Período</label>
@@ -574,12 +584,12 @@
             </div>
             <div id="movementsTotals" class="text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-2 mb-2"></div>
             <div id="movementsList" class="flex-grow overflow-y-auto space-y-1 border border-gray-100 dark:border-gray-700 p-2 rounded-lg mb-4 bg-gray-50 dark:bg-gray-900/30"></div>
-            <div class="flex flex-col sm:flex-row justify-between gap-2">
-                <button onclick="closeModal('movementsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-2">
                 <div class="flex gap-2">
-                    <button onclick="exportMovementsFiltered('csv')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
-                    <button onclick="exportMovementsFiltered('json')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
+                    <button onclick="exportMovementsFiltered('csv')" class="flex-1 sm:flex-none px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
+                    <button onclick="exportMovementsFiltered('json')" class="flex-1 sm:flex-none px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
                 </div>
+                <button onclick="closeModal('movementsModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
@@ -1936,7 +1946,7 @@
             if (localData) {
                 try { appData = migrateData({ ...appData, ...JSON.parse(localData) }); } catch(e) { appData = migrateData(appData); }
             } else { appData = migrateData(appData); }
-            bindDialogButtons(); enhanceAccessibility(); setupPWA();
+            bindDialogButtons(); bindModalDismiss(); enhanceAccessibility(); setupPWA();
             if(localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
             updateThemeIcon();
             Sync.init();
@@ -2008,8 +2018,26 @@
         function toggleDropdown(id) { const menu = document.getElementById(id); if(menu.classList.contains('hidden')) { document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); menu.classList.remove('hidden'); } else { menu.classList.add('hidden'); } }
         document.addEventListener('click', (e) => { if(!e.target.closest('.relative')) document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); });
         function toggleFilters() { document.getElementById('quickTagsFilter').classList.toggle('hidden'); }
-        function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); }
-        function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); if(id === 'startupModal') sessionStorage.setItem('skipStartupModal', 'true'); }
+        // Fechamento padronizado (v3.3.2): X no canto + Fechar/Cancelar no rodapé em
+        // todos os modais. Backdrop/Esc fecham os modais de conteúdo; exceções:
+        // confirm/prompt (backdrop não cancela por acidente; X/Esc = Cancelar, via
+        // closeConfirm/closePrompt) e startup (backdrop não decide por você; X/Esc =
+        // "Não, Continuar"). Fechar nunca salva edição em andamento nem apaga dados salvos.
+        let modalStack = [];
+        function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); if(!modalStack.includes(id)) modalStack.push(id); }
+        function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); modalStack = modalStack.filter(m => m !== id); if(id === 'startupModal') sessionStorage.setItem('skipStartupModal', 'true'); }
+        const MODALS_SEM_BACKDROP = new Set(['startupModal', 'confirmModal', 'promptModal']);
+        function bindModalDismiss() {
+            document.querySelectorAll('div[id$="Modal"]').forEach(m => {
+                m.addEventListener('mousedown', e => { if(e.target === m && !MODALS_SEM_BACKDROP.has(m.id)) closeModal(m.id); });
+            });
+            document.addEventListener('keydown', e => {
+                if(e.key !== 'Escape') return;
+                if(confirmResolver || promptResolver) return; // handler próprio cancela o diálogo
+                const top = [...modalStack].reverse().find(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+                if(top) closeModal(top);
+            });
+        }
 
         // ================= DADOS E TEMPO =================
         function updateTimestampUI() { const el = document.getElementById('lastUpdatedText'); if(appData.lastUpdated) el.innerText = new Date(appData.lastUpdated).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}); else el.innerText = "Nunca"; }
