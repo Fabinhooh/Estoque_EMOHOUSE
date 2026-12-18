@@ -189,7 +189,7 @@
             
             <div class="relative w-full">
                 <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400"></i>
-                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar item, categoria ou estabelecimento..." class="w-full pl-10 pr-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none shadow-inner">
+                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar item, categoria, estabelecimento ou código de barras..." class="w-full pl-10 pr-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none shadow-inner">
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2 admin-only">
@@ -270,6 +270,7 @@
             <input type="hidden" id="itemId">
             <div class="space-y-3">
                 <div><label for="itemName" class="text-xs text-gray-500 dark:text-gray-400 uppercase">Nome do Item</label><input type="text" id="itemName" list="compendiumList" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></div>
+                <div><label for="itemBarcode" class="text-xs text-gray-500 dark:text-gray-400 uppercase">Código de barras (EAN/GTIN, opcional)</label><input type="text" inputmode="numeric" id="itemBarcode" placeholder="Ex.: 7891234567895 — associa produtos iguais nos cupons" oninput="onItemBarcodeInput()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"><div id="itemBarcodeInfo" class="hidden text-xs mt-1 rounded-lg p-2 border"></div></div>
                 <div class="flex gap-2">
                     <div class="w-2/3"><label for="itemQty" class="text-xs text-gray-500 dark:text-gray-400 uppercase">Qtd (Nº, texto, ?, vazio)</label><input type="text" id="itemQty" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></div>
                     <div class="w-1/3"><label for="itemUnit" class="text-xs text-gray-500 dark:text-gray-400 uppercase">Unidade</label><select id="itemUnit" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"><option value="un">Un</option><option value="kg">Kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pct">Pct</option><option value="cx">Cx</option></select></div>
@@ -503,7 +504,7 @@
             <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-bolt text-emerald-500 mr-2"></i>Cadastro Rápido</h2>
             <p class="text-xs text-gray-500 mb-3">Só <b>nome e quantidade</b> são obrigatórios. Um item por linha, do jeito mais simples:<br><code>Arroz 5 kg</code> · <code>Detergente 2</code> · <code>Castanha de caju 1 kg</code><br>Se o item já existir, a quantidade é <b>somada</b> ao estoque. Unidade e categoria são inferidas quando possível.</p>
             <label for="quickAddText" class="text-xs text-gray-500 uppercase block mb-1">Itens (um por linha)</label>
-            <textarea id="quickAddText" rows="6" placeholder="Arroz 5 kg&#10;Detergente 2&#10;Leite 6 L" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3"></textarea>
+            <textarea id="quickAddText" rows="6" placeholder="Arroz 5 kg&#10;Detergente 2&#10;Leite 6 L&#10;7891234567895 (só o código soma 1 ao item associado)" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3"></textarea>
             <label for="quickAddCat" class="text-xs text-gray-500 uppercase block mb-1">Categoria padrão (opcional)</label>
             <select id="quickAddCat" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-4"></select>
             <div class="flex justify-end gap-2">
@@ -557,7 +558,7 @@
                 </div>
             </div>
             <h3 class="font-bold text-sm mt-5 mb-2">Itens do cupom</h3>
-            <div class="grid grid-cols-12 gap-1 text-[10px] uppercase text-gray-500 mb-1 px-1"><span class="col-span-5">Nome</span><span class="col-span-2">Qtd</span><span class="col-span-2">Unidade</span><span class="col-span-2">Preço un. (R$)</span><span class="col-span-1"></span></div>
+            <div class="grid grid-cols-12 gap-1 text-[10px] uppercase text-gray-500 mb-1 px-1"><span class="col-span-4">Nome</span><span class="col-span-3">Cód. barras</span><span class="col-span-1">Qtd</span><span class="col-span-1">Un.</span><span class="col-span-2">Preço un. (R$)</span><span class="col-span-1"></span></div>
             <div id="receiptItemsRows" class="space-y-1"></div>
             <button type="button" onclick="addReceiptItemRow()" class="mt-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Adicionar item</button>
             <label class="flex items-center gap-2 mt-4 cursor-pointer text-sm bg-teal-50 dark:bg-teal-900/20 p-2 rounded border border-teal-100 dark:border-teal-800">
@@ -1572,8 +1573,8 @@
             if(!Array.isArray(data.logs)) data.logs = [];
             if(!Array.isArray(data.receipts)) data.receipts = [];
             if(!Array.isArray(data.movements)) data.movements = [];
-            data.items.forEach(i => { if(!Array.isArray(i.tags)) i.tags = []; });
-            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; });
+            data.items.forEach(i => { if(!Array.isArray(i.tags)) i.tags = []; i.barcode = String(i.barcode || '').replace(/\D/g,''); });
+            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; r.items.forEach(i => { i.barcode = String(i.barcode || '').replace(/\D/g,''); }); });
             if(!data.settings || typeof data.settings !== 'object') data.settings = {};
             const st = data.settings;
             delete st.useFolders; delete st.ghToken; delete st.ghRepo; delete st.ghPath; delete st.ghSha;
@@ -1688,6 +1689,42 @@
             } catch(e) {}
         }
 
+
+        // ================= CÓDIGO DE BARRAS EAN/GTIN (v3.5) =================
+        // O barcode associa produtos iguais mesmo quando o nome vem abreviado
+        // diferente no cupom. Campo opcional, só dígitos, viaja no appData/sync.
+        function barcodeDigits(raw) { return String(raw || '').replace(/\D/g, ''); }
+        function ean13CheckDigit(first12) {
+            let sum = 0;
+            for(let i = 0; i < 12; i++) sum += parseInt(first12[i], 10) * (i % 2 === 0 ? 1 : 3);
+            return (10 - (sum % 10)) % 10;
+        }
+        function validateBarcode(raw) {
+            const code = barcodeDigits(raw);
+            if(!code) return { valid: true, empty: true, code, warning: '' };
+            if(![8,12,13,14].includes(code.length)) return { valid: false, code, warning: `Código com ${code.length} dígito(s): o esperado é 8, 12, 13 ou 14. Pode ser código interno da loja — dá para salvar assim mesmo.` };
+            if(code.length === 13 && ean13CheckDigit(code.slice(0,12)) !== parseInt(code[12],10)) return { valid: false, code, warning: 'Dígito verificador EAN-13 não confere. Confira a leitura; se for código interno da loja, dá para salvar assim mesmo.' };
+            return { valid: true, code, warning: '' };
+        }
+        function findItemByBarcode(code, excludeId='') {
+            const c = barcodeDigits(code); if(!c) return null;
+            return appData.items.find(i => barcodeDigits(i.barcode) === c && i.id !== excludeId) || null;
+        }
+        function duplicateBarcodeItems(code, excludeId='') {
+            const c = barcodeDigits(code); if(!c) return [];
+            return appData.items.filter(i => barcodeDigits(i.barcode) === c && i.id !== excludeId);
+        }
+        function onItemBarcodeInput() {
+            const el = document.getElementById('itemBarcodeInfo'); if(!el) return;
+            const v = validateBarcode(document.getElementById('itemBarcode').value);
+            if(v.empty) { el.className = 'hidden text-xs mt-1 rounded-lg p-2 border'; el.textContent = ''; return; }
+            const dup = duplicateBarcodeItems(v.code, document.getElementById('itemId').value);
+            let msg = v.valid ? `✅ Código válido (${v.code.length} dígitos).` : `⚠️ ${v.warning}`;
+            if(dup.length) msg += ` Já usado em: ${dup.map(i=>i.name).join(', ')} — produtos com o mesmo código serão associados.`;
+            el.className = 'text-xs mt-1 rounded-lg p-2 border ' + (v.valid && !dup.length ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-900/20 dark:border-emerald-800 dark:text-emerald-300' : 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-300');
+            el.textContent = msg;
+        }
+
         // ================= CADASTRO RÁPIDO (v3.0) =================
         const UNIT_ALIASES = { un:'un', unidade:'un', unidades:'un', kg:'kg', quilo:'kg', quilos:'kg', g:'g', grama:'g', gramas:'g', l:'L', litro:'L', litros:'L', ml:'ml', pct:'pct', pacote:'pct', pacotes:'pct', cx:'cx', caixa:'cx', caixas:'cx' };
         function inferUnit(name) {
@@ -1706,6 +1743,9 @@
         }
         function parseQuickLine(line) {
             const raw = String(line||'').trim(); if(!raw) return null;
+            // Só o código de barras (opcional xN): soma ao item associado (v3.5)
+            const bm = raw.match(/^(\d{8}|\d{12}|\d{13}|\d{14})(?:\s*x\s*(\d+(?:[.,]\d+)?))?$/);
+            if(bm) return { name: '', barcode: bm[1], qty: bm[2] ? parseQty(bm[2]) : 1, unit: 'un' };
             // Formatos: "Nome 5 kg" | "Nome 5" | "5 kg de Nome" | "Nome: 5" | "Nome x2"
             let m = raw.match(/^(.+?)[\s:]+x?\s*(\d+(?:[.,]\d+)?)\s*([a-zA-ZçÇ]+)?\.?$/);
             if(m && m[1].trim()) {
@@ -1725,11 +1765,21 @@
             openModal('quickAddModal'); setTimeout(()=>document.getElementById('quickAddText').focus(), 50);
         }
         function upsertItemByName(parsed, opts={}) {
-            const existing = appData.items.find(i => i.name.trim().toLowerCase() === parsed.name.trim().toLowerCase());
+            const barcode = barcodeDigits(opts.barcode || parsed.barcode || '');
+            // Associação por código de barras tem prioridade sobre o nome (v3.5):
+            // nome abreviado diferente no cupom soma no item certo, sem duplicar.
+            let existing = barcode ? findItemByBarcode(barcode) : null;
+            if(!existing && parsed.name) {
+                const byName = appData.items.find(i => i.name.trim().toLowerCase() === parsed.name.trim().toLowerCase());
+                // Nome igual sem código (ou mesmo código): associa e aprende o código.
+                // Nome igual com código diferente: é variante, cria item novo.
+                if(byName && (!barcode || !barcodeDigits(byName.barcode))) existing = byName;
+            }
             if(existing) {
                 const old = { ...existing };
                 const cur = parseQty(existing.qty);
                 existing.qty = isNaN(cur) ? fmtQty(parsed.qty) : fmtQty(cur + parsed.qty);
+                if(barcode && !barcodeDigits(existing.barcode)) existing.barcode = barcode;
                 if(opts.establishment) existing.establishment = opts.establishment;
                 if(opts.price) existing.price = opts.price;
                 existing.lastUpdate = new Date().toISOString();
@@ -1737,7 +1787,7 @@
                 if(opts.receiptId && appData.movements[0]) appData.movements[0].receiptId = opts.receiptId;
                 return { item: existing, created: false };
             }
-            const item = { id: Date.now().toString() + Math.random().toString(36).slice(2,7), name: parsed.name, qty: fmtQty(parsed.qty), alertRed: parseFloat(appData.settings.defaultAlertRed) ?? 1, alertOrange: parseFloat(appData.settings.defaultAlertOrange) ?? 3, unit: parsed.unit || inferUnit(parsed.name), cat: opts.cat || inferCategory(parsed.name), subcat: '', tags: [], expiry: opts.expiry || '', establishment: opts.establishment || '', price: opts.price || 0, lastUpdate: new Date().toISOString() };
+            const item = { id: Date.now().toString() + Math.random().toString(36).slice(2,7), name: parsed.name, qty: fmtQty(parsed.qty), alertRed: parseFloat(appData.settings.defaultAlertRed) ?? 1, alertOrange: parseFloat(appData.settings.defaultAlertOrange) ?? 3, unit: parsed.unit || inferUnit(parsed.name), cat: opts.cat || inferCategory(parsed.name), subcat: '', tags: [], expiry: opts.expiry || '', establishment: opts.establishment || '', price: opts.price || 0, barcode: barcode || '', lastUpdate: new Date().toISOString() };
             if(isNaN(item.alertRed)) item.alertRed = 1; if(isNaN(item.alertOrange)) item.alertOrange = 3;
             appData.items.push(item);
             addMovement('entrada', item, parsed.qty, opts.source || 'manual', opts.receiptId || null);
@@ -1748,8 +1798,11 @@
             const lines = document.getElementById('quickAddText').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
             if(!lines.length) { toast('Digite ao menos um item, ex.: "Arroz 5 kg".', 'warning'); return; }
             const cat = document.getElementById('quickAddCat').value;
-            let created = 0, summed = 0;
-            lines.forEach(line => { const p = parseQuickLine(line); if(!p) return; const r = upsertItemByName(p, { cat: cat || undefined }); r.created ? created++ : summed++; });
+            let created = 0, summed = 0; const unknownCodes = [];
+            lines.forEach(line => { const p = parseQuickLine(line); if(!p) return;
+                if(p.barcode && !p.name) { const known = findItemByBarcode(p.barcode); if(!known) { unknownCodes.push(p.barcode); return; } const r = upsertItemByName({ name: known.name, qty: p.qty, unit: known.unit || 'un', barcode: p.barcode }, { cat: cat || undefined }); summed++; return; }
+                const r = upsertItemByName(p, { cat: cat || undefined }); r.created ? created++ : summed++; });
+            if(unknownCodes.length) toast(`Código(s) ainda não associado(s) a nenhum item: ${unknownCodes.join(', ')}. Cadastre o item com esse código uma vez e depois é só colar o código.`, 'warning');
             addLog('Cadastro Rápido', `${created} novo(s), ${summed} somado(s) ao estoque.`);
             renderCompendium(); renderItems(); manualSaveSilent(); closeModal('quickAddModal');
             toast(`Pronto: ${created} item(ns) novo(s) e ${summed} somado(s) ao estoque.`, 'success');
@@ -1905,9 +1958,10 @@
             const wrap = document.getElementById('receiptItemsRows');
             const row = document.createElement('div'); row.className = 'grid grid-cols-12 gap-1 receipt-item-row';
             const units = ['un','kg','g','L','ml','pct','cx'];
-            row.innerHTML = `<input type="text" list="compendiumList" aria-label="Nome do item do cupom" placeholder="Nome" value="${esc(data.name||'')}" class="ri-name col-span-5 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
-                <input type="number" step="any" min="0" aria-label="Quantidade" placeholder="Qtd" value="${esc(data.qty ?? '')}" class="ri-qty col-span-2 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
-                <select aria-label="Unidade" class="ri-unit col-span-2 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">${units.map(u=>`<option value="${u}" ${data.unit===u?'selected':''}>${u}</option>`).join('')}</select>
+            row.innerHTML = `<input type="text" list="compendiumList" aria-label="Nome do item do cupom" placeholder="Nome" value="${esc(data.name||'')}" class="ri-name col-span-4 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                <input type="text" inputmode="numeric" aria-label="Código de barras do item do cupom" placeholder="Cód. barras" value="${esc(data.barcode||'')}" class="ri-barcode col-span-3 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                <input type="number" step="any" min="0" aria-label="Quantidade" placeholder="Qtd" value="${esc(data.qty ?? '')}" class="ri-qty col-span-1 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                <select aria-label="Unidade" class="ri-unit col-span-1 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">${units.map(u=>`<option value="${u}" ${data.unit===u?'selected':''}>${u}</option>`).join('')}</select>
                 <input type="number" step="0.01" min="0" aria-label="Preço unitário" placeholder="R$" value="${esc(data.price ?? '')}" class="ri-price col-span-2 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                 <button type="button" aria-label="Remover item do cupom" class="col-span-1 text-red-500" onclick="this.closest('.receipt-item-row').remove()"><i class="fa-solid fa-trash"></i></button>`;
             wrap.appendChild(row);
@@ -1977,6 +2031,7 @@
             }
             const rows = Array.from(document.querySelectorAll('.receipt-item-row')).map(row => ({
                 name: row.querySelector('.ri-name').value.trim(),
+                barcode: barcodeDigits(row.querySelector('.ri-barcode') ? row.querySelector('.ri-barcode').value : ''),
                 qty: parseQty(row.querySelector('.ri-qty').value),
                 unit: row.querySelector('.ri-unit').value,
                 price: parseFloat(row.querySelector('.ri-price').value) || 0
@@ -1986,11 +2041,11 @@
             if(isNaN(total)) total = rows.reduce((s,i)=>s + i.qty*i.price, 0);
             const id = document.getElementById('receiptId').value || (Date.now().toString() + Math.random().toString(36).slice(2,7));
             const existing = (appData.receipts||[]).find(r=>r.id===id);
-            const receipt = { id, establishment, date, time: document.getElementById('receiptTime').value || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, qty: i.qty, unit: i.unit, price: i.price })), appliedToStock: existing ? !!existing.appliedToStock : false };
+            const receipt = { id, establishment, date, time: document.getElementById('receiptTime').value || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, barcode: i.barcode || '', qty: i.qty, unit: i.unit, price: i.price })), appliedToStock: existing ? !!existing.appliedToStock : false };
             const apply = document.getElementById('receiptApplyStock').checked && !receipt.appliedToStock;
             if(apply) {
                 receipt.items.forEach(i => {
-                    const r = upsertItemByName({ name: i.name, qty: i.qty, unit: i.unit }, { source: 'cupom', receiptId: id, establishment, price: i.price || undefined });
+                    const r = upsertItemByName({ name: i.name, qty: i.qty, unit: i.unit, barcode: i.barcode || '' }, { source: 'cupom', receiptId: id, establishment, price: i.price || undefined, barcode: i.barcode || '' });
                     i.itemId = r.item.id;
                 });
                 receipt.appliedToStock = true;
@@ -2012,10 +2067,10 @@
             const list = filteredReceipts();
             if(format === 'json') downloadJSON({ exportedAt: new Date().toISOString(), receipts: list }, `Cupons_EMOHOUSE_${getFormattedDateString()}.json`);
             else {
-                const rows = [['Data','Horario','Estabelecimento','ValorTotal','ChaveAcesso','Item','Quantidade','Unidade','PrecoUnitario','Observacoes']];
+                const rows = [['Data','Horario','Estabelecimento','ValorTotal','ChaveAcesso','Item','CodigoBarras','Quantidade','Unidade','PrecoUnitario','Observacoes']];
                 list.forEach(r => {
-                    if(!(r.items||[]).length) rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', '', '', '', '', r.notes||'']);
-                    (r.items||[]).forEach(i => rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', i.name||'', i.qty ?? '', i.unit||'', i.price||0, r.notes||'']));
+                    if(!(r.items||[]).length) rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', '', '', '', '', '', r.notes||'']);
+                    (r.items||[]).forEach(i => rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', i.name||'', i.barcode||'', i.qty ?? '', i.unit||'', i.price||0, r.notes||'']));
                 });
                 downloadCSV(rows, `Cupons_EMOHOUSE_${getFormattedDateString()}.csv`);
             }
@@ -2239,7 +2294,7 @@
         function renderItems() {
             updateVisibility(); toggleExtraColumns(); const s = document.getElementById('searchInput').value.toLowerCase(); const tb = document.getElementById('itemsTableBody'); tb.innerHTML = "";
             let filtered = appData.items.filter(i => {
-                const mt = i.name.toLowerCase().includes(s) || (i.cat||'').toLowerCase().includes(s) || (i.subcat||'').toLowerCase().includes(s) || (i.establishment||'').toLowerCase().includes(s);
+                const sDigits = s.replace(/\D/g,''); const mt = i.name.toLowerCase().includes(s) || (i.cat||'').toLowerCase().includes(s) || (i.subcat||'').toLowerCase().includes(s) || (i.establishment||'').toLowerCase().includes(s) || (!!sDigits && barcodeDigits(i.barcode).includes(sDigits));
                 const mTag = activeTagFilters.length===0 || (i.tags && i.tags.some(t=>activeTagFilters.includes(t)));
                 const mCat = activeCatFilters.length===0 || activeCatFilters.includes(i.cat);
                 const mSub = activeSubcatFilters.length===0 || activeSubcatFilters.includes(i.subcat);
@@ -2257,7 +2312,7 @@
                         const def = colDefs[colKey];
                         if(def.show && (!isReadOnly || colKey !== 'actions')) {
                             colsHtml += `<td class="p-3">`;
-                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; colsHtml += `<span class="font-medium">${esc(i.name)}</span>${badge}`; }
+                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; colsHtml += `<span class="font-medium">${esc(i.name)}</span>${badge}${dupBadge}${bcTxt}`; }
                             else if(colKey === 'qty') colsHtml += `<span class="${statColor}">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
                             else if(colKey === 'cat') colsHtml += `<span class="text-xs text-gray-500"><span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.cat||'-')}</span>${i.subcat?` <span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.subcat)}</span>`:''}<div class="mt-1 flex flex-wrap gap-1">${(i.tags||[]).map(t=>`<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[9px] px-1 rounded">${esc(t)}</span>`).join('')}</div></span>`;
                             else if(colKey === 'expiry') colsHtml += i.expiry ? new Date(i.expiry).toLocaleDateString('pt-BR') : '-';
@@ -2274,18 +2329,22 @@
 
         // ================= MANIPULAÇÃO DE ITENS =================
         function renderItemTagsCheckbox(sel=[]) { const container = document.getElementById('itemTagsContainer'); let html = appData.tags.map(t=>`<label class="cursor-pointer"><input type="checkbox" value="${esc(t)}" class="item-tag-cb hidden tag-checkbox" ${sel.includes(t)?'checked':''}><span class="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs rounded-lg border transition shadow-sm">${esc(t)}</span></label>`).join(''); html += `<button type="button" onclick="openModal('tagsModal')" aria-label="Gerenciar tags" class="ml-2 px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-[10px] rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm font-bold"><i class="fa-solid fa-pen"></i></button>`; container.innerHTML = html; }
-        function openItemModal() { updateVisibility(); toggleExtraColumns(); document.getElementById('itemModalTitle').innerText="Novo Item"; document.getElementById('itemId').value=""; document.getElementById('itemName').value=""; document.getElementById('itemQty').value=""; document.getElementById('itemAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('itemAlertOrange').value=appData.settings.defaultAlertOrange ?? 3; document.getElementById('itemUnit').value="un"; document.getElementById('itemCat').value=""; updateSubcatOptions(); renderItemTagsCheckbox(); document.getElementById('itemExpiry').value=""; document.getElementById('itemEstablishment').value=""; document.getElementById('itemPrice').value=""; openModal('itemModal'); }
+        function openItemModal() { updateVisibility(); toggleExtraColumns(); document.getElementById('itemModalTitle').innerText="Novo Item"; document.getElementById('itemId').value=""; document.getElementById('itemName').value=""; document.getElementById('itemQty').value=""; document.getElementById('itemAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('itemAlertOrange').value=appData.settings.defaultAlertOrange ?? 3; document.getElementById('itemUnit').value="un"; document.getElementById('itemCat').value=""; updateSubcatOptions(); renderItemTagsCheckbox(); document.getElementById('itemExpiry').value=""; document.getElementById('itemEstablishment').value=""; document.getElementById('itemPrice').value=""; document.getElementById('itemBarcode').value=""; onItemBarcodeInput(); openModal('itemModal'); }
         function saveItem() {
             const n=document.getElementById('itemName').value.trim(); if(!n) { toast("O nome é obrigatório!", 'warning'); return; }
             const selTags=Array.from(document.querySelectorAll('.item-tag-cb:checked')).map(c=>c.value);
-            const item = { id: document.getElementById('itemId').value || Date.now().toString(), name: n, qty: document.getElementById('itemQty').value.trim(), alertRed: parseFloat(document.getElementById('itemAlertRed').value)||0, alertOrange: parseFloat(document.getElementById('itemAlertOrange').value)||0, unit: document.getElementById('itemUnit').value, cat: document.getElementById('itemCat').value, subcat: document.getElementById('itemSubcat').value, tags: selTags, expiry: document.getElementById('itemExpiry').value, establishment: document.getElementById('itemEstablishment').value.trim(), price: parseFloat(document.getElementById('itemPrice').value)||0, lastUpdate: new Date().toISOString() };
+            const item = { id: document.getElementById('itemId').value || Date.now().toString(), name: n, qty: document.getElementById('itemQty').value.trim(), alertRed: parseFloat(document.getElementById('itemAlertRed').value)||0, alertOrange: parseFloat(document.getElementById('itemAlertOrange').value)||0, unit: document.getElementById('itemUnit').value, cat: document.getElementById('itemCat').value, subcat: document.getElementById('itemSubcat').value, tags: selTags, expiry: document.getElementById('itemExpiry').value, establishment: document.getElementById('itemEstablishment').value.trim(), price: parseFloat(document.getElementById('itemPrice').value)||0, barcode: barcodeDigits(document.getElementById('itemBarcode').value), lastUpdate: new Date().toISOString() };
             const idx=appData.items.findIndex(x=>x.id===item.id); 
             if(idx===-1) { appData.items.push(item); recordQtyMovement(null, item); addLog("Add Item", `${item.name} (${item.qty||0} ${item.unit})`); } 
             else { const old = appData.items[idx]; let chg = []; if(old.qty != item.qty) chg.push(`Qtd: ${old.qty||0} ➔ ${item.qty||0}`); if(old.name != item.name) chg.push(`Nome ➔ ${item.name}`); if(old.cat != item.cat) chg.push(`Cat: ${old.cat||'-'} ➔ ${item.cat||'-'}`); if(old.price != item.price) chg.push(`R$ ${old.price||0} ➔ ${item.price||0}`); recordQtyMovement(old, item); appData.items[idx] = item; addLog("Editou", `${item.name} ${chg.length>0 ? `(${chg.join(', ')})` : ''}`); }
             if(!appData.compendium.includes(n)){appData.compendium.push(n); renderCompendium();}
-            closeModal('itemModal'); renderItems(); renderExpiryPanel(); manualSaveSilent(); toast('Item salvo.', 'success');
+            closeModal('itemModal'); renderItems(); renderExpiryPanel(); manualSaveSilent();
+            const bv = validateBarcode(item.barcode); const bdup = duplicateBarcodeItems(item.barcode, item.id);
+            if(bdup.length) toast(`Item salvo. Atenção: o código ${item.barcode} também está em ${bdup.map(x=>x.name).join(', ')} — eles serão associados nos cupons.`, 'warning');
+            else if(!bv.valid) toast('Item salvo. ' + bv.warning, 'warning');
+            else toast('Item salvo.', 'success');
         }
-        function editItem(id) { const i=appData.items.find(x=>x.id===id); if(i){ updateVisibility(); toggleExtraColumns(); document.getElementById('itemModalTitle').innerText="Editar Item"; document.getElementById('itemId').value=i.id; document.getElementById('itemName').value=i.name; document.getElementById('itemQty').value=i.qty||""; document.getElementById('itemAlertRed').value=i.alertRed??1; document.getElementById('itemAlertOrange').value=i.alertOrange??3; document.getElementById('itemUnit').value=i.unit; document.getElementById('itemCat').value=i.cat; updateSubcatOptions(); document.getElementById('itemSubcat').value=i.subcat||""; renderItemTagsCheckbox(i.tags||[]); document.getElementById('itemExpiry').value=i.expiry||""; document.getElementById('itemEstablishment').value=i.establishment||""; document.getElementById('itemPrice').value=i.price||""; openModal('itemModal'); } }
+        function editItem(id) { const i=appData.items.find(x=>x.id===id); if(i){ updateVisibility(); toggleExtraColumns(); document.getElementById('itemModalTitle').innerText="Editar Item"; document.getElementById('itemId').value=i.id; document.getElementById('itemName').value=i.name; document.getElementById('itemQty').value=i.qty||""; document.getElementById('itemAlertRed').value=i.alertRed??1; document.getElementById('itemAlertOrange').value=i.alertOrange??3; document.getElementById('itemUnit').value=i.unit; document.getElementById('itemCat').value=i.cat; updateSubcatOptions(); document.getElementById('itemSubcat').value=i.subcat||""; renderItemTagsCheckbox(i.tags||[]); document.getElementById('itemExpiry').value=i.expiry||""; document.getElementById('itemEstablishment').value=i.establishment||""; document.getElementById('itemPrice').value=i.price||""; document.getElementById('itemBarcode').value=i.barcode||""; onItemBarcodeInput(); openModal('itemModal'); } }
         async function deleteItem(id) { const i=appData.items.findIndex(x=>x.id===id); if(i===-1) return; const item = appData.items[i]; if(await confirmDialog(`Deletar "${item.name}" permanentemente?`, {title:'Excluir item', danger:true, okLabel:'Deletar'})){ const q = parseQty(item.qty); if(!isNaN(q) && q>0) addMovement('saida', item, q, 'manual'); appData.items.splice(i,1); addLog("Deletou", item.name); renderItems(); renderExpiryPanel(); manualSaveSilent(); toast('Item excluído.', 'success'); } }
 
         // ================= LISTA DE COMPRAS 2.0 =================
@@ -2314,7 +2373,7 @@
         function updateSettings() { appData.settings.showExpiry=document.getElementById('setExpiry').checked; appData.settings.showEstablishment=document.getElementById('setEstablishment').checked; appData.settings.showPrice=document.getElementById('setPrice').checked; appData.settings.enableQuickFilters=document.getElementById('setEnableQuickFilters').checked; appData.settings.enableCatFilters=document.getElementById('setEnableCatFilters').checked; appData.settings.budgetCycleDay=Math.min(28,Math.max(1,parseInt(document.getElementById('setBudgetCycleDay').value)||1)); appData.settings.defaultAlertRed=parseFloat(document.getElementById('setDefaultAlertRed').value)||0; appData.settings.defaultAlertOrange=parseFloat(document.getElementById('setDefaultAlertOrange').value)||0; renderTableHeaders(); renderQuickFilters(); renderItems(); manualSaveSilent(); }
         function renderLogs() { const el=document.getElementById('logsContainer'); if(!el) return; el.innerHTML = (appData.logs||[]).map(l=>`<div class="border-b dark:border-gray-700 pb-2 text-sm"><div class="text-[10px] text-gray-500">${esc(l.date)} - <b class="text-gray-800 dark:text-gray-300">${esc(l.user)}</b></div><div><span class="font-semibold text-primary">${esc(l.action)}:</span> ${esc(l.details)}</div></div>`).join(''); }
         function exportReport(format) {
-            if(format==='csv') downloadCSV([['Nome','Quantidade','Unidade','Categoria','Estabelecimento','Preco']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.establishment||'',i.price||0])), `Relatorio_EMOHOUSE_${getFormattedDateString()}.csv`);
+            if(format==='csv') downloadCSV([['Nome','Quantidade','Unidade','Categoria','Estabelecimento','Preco','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.establishment||'',i.price||0,i.barcode||''])), `Relatorio_EMOHOUSE_${getFormattedDateString()}.csv`);
             else if(format==='pdf') { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.text("Estoque EMOHOUSE", 14, 15); doc.autoTable({head:[['Item','Qtd','Cat']], body:appData.items.map(i=>[i.name, `${i.qty||0} ${i.unit}`, i.cat||''])}); doc.save(`PDF_EMOHOUSE_${getFormattedDateString()}.pdf`); }
             addLog("Exportação", `Relatório em ${format.toUpperCase()}`); closeModal('reportModal');
         }
@@ -2350,7 +2409,7 @@
         }
 
         // ================= ADMINISTRAÇÃO LOTE (CSV EXCEL COMPLETO) =================
-        function exportBatchCSV() { downloadCSV([['Nome','Quantidade','Unidade','Categoria','Subcategoria','AlertaVermelho','AlertaLaranja','Validade','Estabelecimento','Preco','Tags']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.subcat||'',i.alertRed??1,i.alertOrange??3,i.expiry||'',i.establishment||'',i.price||0,(i.tags||[]).join(';')])), `BaseLote_EMOHOUSE_${getFormattedDateString()}.csv`); closeModal('batchCsvModal'); }
+        function exportBatchCSV() { downloadCSV([['Nome','Quantidade','Unidade','Categoria','Subcategoria','AlertaVermelho','AlertaLaranja','Validade','Estabelecimento','Preco','Tags','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.subcat||'',i.alertRed??1,i.alertOrange??3,i.expiry||'',i.establishment||'',i.price||0,(i.tags||[]).join(';'),i.barcode||''])), `BaseLote_EMOHOUSE_${getFormattedDateString()}.csv`); closeModal('batchCsvModal'); }
         
         async function clearDatabase() {
             if(await confirmDialog("⚠️ AVISO CRÍTICO!\nIsso apagará TODOS os itens da sua base de dados atual.\nTem certeza que deseja continuar?", {title:'Zerar Base de Dados', danger:true, okLabel:'Continuar'})) {
@@ -2376,7 +2435,7 @@
                     const parts = line.split(',');
                     if(parts.length >= 1 && parts[0].trim()) {
                         const name = parts[0].trim(); const cat = (parts[3]||"").trim(); const sub = (parts[4]||"").trim(); const tagsRaw = (parts[10]||"").trim(); const itemTags = tagsRaw ? tagsRaw.split(';').map(t=>t.trim()) : [];
-                        appData.items.push({ id: Date.now().toString() + Math.random(), name: name, qty: (parts[1]||"").trim(), unit: (parts[2]||"un").trim(), cat: cat, subcat: sub, alertRed: parseFloat(parts[5])||1, alertOrange: parseFloat(parts[6])||3, expiry: (parts[7]||"").trim(), establishment: (parts[8]||"").trim(), price: parseFloat(parts[9])||0, tags: itemTags });
+                        appData.items.push({ id: Date.now().toString() + Math.random(), name: name, qty: (parts[1]||"").trim(), unit: (parts[2]||"un").trim(), cat: cat, subcat: sub, alertRed: parseFloat(parts[5])||1, alertOrange: parseFloat(parts[6])||3, expiry: (parts[7]||"").trim(), establishment: (parts[8]||"").trim(), price: parseFloat(parts[9])||0, tags: itemTags, barcode: String(parts[11]||'').replace(/\D/g,'') });
                         if(!appData.compendium.includes(name)) appData.compendium.push(name);
                         if(cat && !appData.categories.find(c=>c.name===cat)) appData.categories.push({name:cat, subcats:sub?[sub]:[]}); else if(cat && sub){ const cx=appData.categories.find(c=>c.name===cat); if(!cx.subcats.includes(sub)) cx.subcats.push(sub); }
                         itemTags.forEach(tg => { if(!appData.tags.includes(tg)) appData.tags.push(tg); }); count++;

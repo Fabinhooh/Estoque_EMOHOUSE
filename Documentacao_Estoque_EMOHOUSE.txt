@@ -291,3 +291,27 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Nunca apagar foto de cupom automaticamente; só por ação explícita do usuário.
 • Nova UF só entra em NFCE_CONSULT_URLS com URL oficial confirmada; sem confirmação, mantém fallback.
 • Chave continua salva só com dígitos em receipts[].accessKey (formatação é só exibição).
+
+───
+
+## Versão 3.5 — Código de barras (EAN/GTIN) e associação de produtos iguais (2026-12-18)
+
+Pedido do Fábio ao estrear o lançamento de cupom por conversa: campo de código de barras para associar produtos iguais mesmo quando o nome vem abreviado diferente no cupom.
+
+SCHEMA (retrocompatível; migrateData normaliza para só dígitos):
+• items[].barcode: string opcional, só dígitos ('' quando ausente). Viaja no appData, portanto sincroniza via Supabase e entra no JSON de backup automaticamente.
+• receipts[].items[].barcode: idem, por item do cupom.
+
+COMPORTAMENTO:
+• Formulário de item: campo "Código de barras (EAN/GTIN, opcional)" (#itemBarcode) com retorno imediato (#itemBarcodeInfo/onItemBarcodeInput). Validação leve (validateBarcode): 8/12/13/14 dígitos; com 13, confere o dígito verificador EAN-13. Divergência AVISA, nunca bloqueia (cupom pode trazer código interno da loja).
+• Busca principal encontra por código (trecho de dígitos casa com items[].barcode). Na tabela, o código aparece discreto ao lado do nome; se outro item tiver o mesmo código, selo "código duplicado" (aviso, sem bloquear; ao salvar também há toast).
+• Associação (upsertItemByName): código de barras tem prioridade sobre o nome. Código conhecido soma no item dono do código, preservando o nome dele, sem criar duplicado. Nome igual ainda sem código associa e APRENDE o código. Nome igual com código diferente é tratado como variante e cria item novo. Código desconhecido cria item novo já com o barcode gravado.
+• Cupons: cada linha de item ganhou campo "Cód. barras" (.ri-barcode); ao salvar somando ao estoque, vale a associação acima. Nome do item existente é preservado.
+• Cadastro Rápido: linha só com o código (8/12/13/14 dígitos, opcional "xN") soma 1 (ou N) ao item associado; código ainda não associado avisa e não cria item sem nome — cadastra-se o item com o código uma vez e depois é só colar o código.
+• Exportações: CSV de relatórios ganha coluna CodigoBarras; CSV administrativo ganha CodigoBarras como ÚLTIMA coluna (após Tags) e a importação lê parts[11] se existir — CSV antigo sem a coluna continua importando. CSV de cupons ganha coluna CodigoBarras por item.
+• sw.js VERSION v3.5.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• barcode é sempre só dígitos, em items e em receipts[].items; formatação é só exibição.
+• Associação por código nunca renomeia o item existente nem cria duplicado quando o código já é conhecido.
+• Validação de código nunca bloqueia salvamento (código interno de loja é legítimo).
