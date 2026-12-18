@@ -112,3 +112,30 @@ Ao gerar novo código ou sugerir melhorias para este projeto, você deve:
 5. Output de Respostas: Quando for fornecer atualizações substanciais do código, forneça sempre a estrutura do arquivo completo (<!DOCTYPE html&gt;...&lt;/html>), pois como é um WebApp de arquivo único, pedaços de código podem causar erros de montagem humana.
 
 (Fim do Dossiê Técnico do Projeto EMOHOUSE).
+───
+
+📖 ADENDO — VERSÃO 3.0 (2026-12-18)
+Evolução completa mantendo TODAS as regras inegociáveis da v2.0 (arquivo único, zero backend, Tailwind CDN, modais hidden/flex, sem GitHub dentro do app, IDs e fluxos de exportação preservados).
+
+NOVO SCHEMA (retrocompatível — bases antigas são migradas na leitura por migrateData()):
+• receipts (Array): cupons fiscais {id, establishment, date (AAAA-MM-DD), time, total, accessKey (44 dígitos), photo (dataURL JPEG comprimida, máx. ~800px, qualidade 0.7), notes, items: [{itemId, name, qty, unit, price}], appliedToStock (bool — impede somar ao estoque duas vezes)}.
+• movements (Array): movimentações {id, date (ISO), type: 'entrada'|'saida'|'ajuste', itemId, itemName, qty, source: 'manual'|'cupom'|'importacao', receiptId, user}.
+• settings novos: budgetCycleDay (1–28, padrão 1 — dia em que começa o ciclo de orçamento), defaultAlertRed (padrão 1), defaultAlertOrange (padrão 3).
+
+FUNCIONALIDADES v3.0:
+1. Segurança: função esc() escapa HTML em toda injeção via innerHTML (texto e atributos); argumentos em onclick passam por encArg()/decArg() (encodeURIComponent), imunes a aspas. CSVs exportados com aspas/escape corretos (csvCell) e BOM UTF-8.
+2. UX: alert/confirm/prompt nativos substituídos por toast (toast()) e modais próprios confirmDialog()/promptDialog() (hidden/flex, Promise). A confirmação dupla de zerar base continua exigindo digitar "ZERAR", agora em campo do modal.
+3. PWA/offline: manifest gerado via Blob + meta tags de app. LIMITAÇÃO CONHECIDA: navegadores rejeitam service worker registrado a partir de Blob URL (exigem script same-origin http/https), o que é incompatível com a regra de arquivo único sem arquivos extras. O app tenta registrar e, ao falhar, aquece a Cache API com a própria página e os CDNs (Tailwind, FontAwesome, jsPDF) como fallback — sem quebrar nada. Offline total e instalabilidade garantida exigiriam um arquivo sw.js separado no repositório, decisão pendente do Fábio (quebraria o "arquivo único" só nesse ponto).
+4. Acessibilidade: aria-labels nos botões de ícone, role="dialog"/aria-modal/aria-label nos modais, foco visível (outline), labels associados (for=) nos formulários principais, aria-pressed no modo leitura e nos filtros de validade.
+5. Cadastro Rápido (botão ⚡): um item por linha, só nome + quantidade ("Arroz 5 kg", "Detergente 2", "2 pacotes de Papel higiênico"). Unidade inferida pelo nome (leite→L, arroz→kg...), categoria inferida ou padrão escolhida, alertas pelos padrões das Configurações. Item existente tem a quantidade SOMADA.
+6. Cupons Fiscais: listar/criar/editar/excluir; ao salvar, opção (marcada por padrão) de somar quantidades ao estoque criando itens novos, registrando movimentações source='cupom'. Foto comprimida via canvas antes de salvar. Chave de acesso validada (avisa se ≠ 44 dígitos). Excluir cupom NÃO desfaz o estoque.
+7. Movimentações: registradas ao criar item, editar quantidade (diferença vira entrada/saída; quantidade texto vira ajuste), cadastro rápido, cupom e importações (JSON/CSV). O logs[] de auditoria continua intacto. Tela com filtro por período/tipo/item.
+8. Relatórios por período: cupons e movimentações filtram por Todos/Mês/Ciclo de orçamento/Dia (referência por data), com totais e gasto por estabelecimento; exportação do recorte filtrado em CSV e JSON, sem misturar com os três fluxos originais.
+9. Validade: painel com contadores de vencidos / vencem em até 7 dias / em até 30 dias (clique filtra a tabela), selo na linha do item (vencido / vence em Nd). Usa o campo expiry existente.
+10. Robustez: saveData() captura estouro de cota do localStorage e avisa para exportar/remover fotos antigas.
+
+REGRAS PARA CONTINUIDADE (somam-se às da v2.0):
+• Toda injeção de dado do usuário em innerHTML DEVE passar por esc(); onclick com string DEVE usar encArg/decArg.
+• Não reintroduzir alert/confirm/prompt nativos; usar toast()/confirmDialog()/promptDialog().
+• Novos campos do appData devem entrar em migrateData() com padrão seguro.
+• Nunca somar cupom ao estoque se appliedToStock já for true.
