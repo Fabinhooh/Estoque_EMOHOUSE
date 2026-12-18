@@ -8,7 +8,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" id="pwaManifest">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg">
+    <link rel="apple-touch-icon" href="icon-192.svg">
     <title>Estoque EMOHOUSE</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -676,29 +678,25 @@
             document.querySelectorAll('button[title]').forEach(b => { if(!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.getAttribute('title')); });
         }
 
-        // PWA/offline (v3.0) — ver limitação documentada no dossiê
+        // PWA/offline (v3.1) — sw.js same-origin, exceção aprovada pelo Fábio em 2026-12-18.
+        // Manifest e ícones são arquivos auxiliares; o app continua single-file.
+        // Em file:// ou sem suporte, falha em silêncio e o app funciona normal.
         function setupPWA() {
             try {
-                const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#4f46e5"/><text x="50" y="68" font-size="52" text-anchor="middle">🏠</text></svg>');
-                const manifest = { name: 'Estoque EMOHOUSE', short_name: 'EMOHOUSE', start_url: location.href, scope: location.href, display: 'standalone', background_color: '#111827', theme_color: '#4f46e5', icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] };
-                const link = document.getElementById('pwaManifest');
-                if(link) link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'}));
+                if(!('serviceWorker' in navigator)) return;
+                if(location.protocol !== 'http:' && location.protocol !== 'https:') return;
+                navigator.serviceWorker.register('sw.js').then(reg => {
+                    reg.addEventListener('updatefound', () => {
+                        const novo = reg.installing;
+                        if(!novo) return;
+                        novo.addEventListener('statechange', () => {
+                            if(novo.state === 'installed' && navigator.serviceWorker.controller) {
+                                toast('Nova versão do EMOHOUSE pronta. Feche e abra o app para atualizar.', 'success');
+                            }
+                        });
+                    });
+                }).catch(() => {});
             } catch(e) {}
-            // Service worker via Blob: navegadores exigem script same-origin http(s) e rejeitam blob:;
-            // tentamos registrar e, falhando, usamos Cache API como fallback de aquecimento de cache.
-            try {
-                if('serviceWorker' in navigator) {
-                    const swCode = "const C='emohouse-v3';const U=['./','https://cdn.tailwindcss.com','https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js'];self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(U)).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res;}).catch(()=>caches.match('./'))))});";
-                    navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], {type:'text/javascript'}))).catch(() => warmCache());
-                } else warmCache();
-            } catch(e) { warmCache(); }
-            function warmCache() {
-                try {
-                    if(!('caches' in window)) return;
-                    const urls = [location.href, 'https://cdn.tailwindcss.com', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js'];
-                    caches.open('emohouse-v3').then(c => Promise.allSettled(urls.map(u => c.add(u)))).catch(()=>{});
-                } catch(e) {}
-            }
         }
 
         // ================= CADASTRO RÁPIDO (v3.0) =================

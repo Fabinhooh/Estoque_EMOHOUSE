@@ -139,3 +139,23 @@ REGRAS PARA CONTINUIDADE (somam-se às da v2.0):
 • Não reintroduzir alert/confirm/prompt nativos; usar toast()/confirmDialog()/promptDialog().
 • Novos campos do appData devem entrar em migrateData() com padrão seguro.
 • Nunca somar cupom ao estoque se appliedToStock já for true.
+───
+
+📖 ADENDO — VERSÃO 3.1: OFFLINE/PWA DE VERDADE (2026-12-18)
+
+EXCEÇÃO APROVADA PELO FÁBIO em 2026-12-18: ficam autorizados como ÚNICOS arquivos auxiliares ao lado do index.html:
+• sw.js — service worker same-origin (navegadores rejeitam SW via Blob, limitação registrada na v3.0 e agora superada);
+• manifest.webmanifest — nome "Estoque EMOHOUSE", short_name "EMOHOUSE", display standalone, theme #4f46e5, background #111827;
+• icon-192.svg e icon-512.svg — ícones do app (SVG porque a publicação via conector do GitHub só aceita arquivos de texto UTF-8; PNG binário não é publicável por esse caminho).
+O aplicativo em si CONTINUA single-file: toda a lógica, telas e dados seguem só no index.html + localStorage, sem backend e sem integração GitHub dentro do app. Nenhum outro arquivo auxiliar deve ser criado sem nova aprovação do Fábio.
+
+COMO FUNCIONA O OFFLINE (sw.js, cache versionado emohouse-*-v3.1):
+• Instalação: pré-cache de ./, ./index.html, manifest e ícones, mais os CDNs (Tailwind, FontAwesome CSS + fontes woff2, jsPDF e AutoTable) — o primeiro uso offline já abre completo.
+• Navegações: network-first — online sempre pega a versão nova (e atualiza o cache); offline, abre o index.html em cache.
+• CDNs: cache-first com preenchimento em runtime.
+• Arquivos próprios (manifest/ícones): stale-while-revalidate.
+• Activate: apaga caches emohouse-* de versões antigas; skipWaiting + clients.claim para assumir rápido. A página avisa via toast quando uma versão nova está pronta.
+• Registro no index.html é silencioso em file:// ou navegador sem suporte — o app nunca quebra por causa do PWA.
+• Para forçar atualização geral num deploy futuro, incrementar VERSION no sw.js.
+
+INSTALAR NO CELULAR (Android/Chrome): abrir o endereço do GitHub Pages uma vez com internet, menu ⋮ do Chrome → "Instalar app" (ou "Adicionar à tela inicial"), confirmar. Depois disso abre em tela cheia e funciona sem internet; os dados continuam no localStorage do aparelho e a sincronização Fábio/Bruna segue manual via JSON.
