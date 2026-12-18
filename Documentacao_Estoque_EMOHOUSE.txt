@@ -215,3 +215,24 @@ MIGRAÇÃO SUAVE DO PIN ÚNICO (v3.2, `inv_sync_pin`):
 REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • PIN de pessoa nunca em texto puro; sempre hash com salt via pinHash(). Não sincronizar inv_people para a nuvem: PIN é do aparelho (cada celular cadastra os seus).
 • Quem registra log/movimentação é currentUser; ao trocar de pessoa, atualizar via setCurrentPerson().
+
+───
+
+📖 ADENDO — VERSÃO 3.3.1: REDEFINIÇÃO DE SENHA (2026-12-18)
+
+Problema: o e-mail de recuperação do Supabase apontava para localhost (Site URL padrão) e o app não sabia ler o link de redefinição. Correção aprovada pelo Fábio e publicada.
+
+COMO FUNCIONA:
+• Ao abrir, detectPasswordRecovery() procura link de recuperação na URL: fragmento (#access_token=...&type=recovery) ou query PKCE (?code=..., trocado via /auth/v1/token?grant_type=pkce com o code_verifier guardado em inv_pkce_verifier, quando existir). Erro no link (#error_description=...) mostra mensagem clara no login. Em todos os casos, token/código são removidos da barra de endereço imediatamente via history.replaceState — nunca ficam visíveis nem vão para histórico/logs.
+• Tela "Definir nova senha" (resetPanel): nova senha + confirmação, olhinho (toggleShowPassword) nos dois campos, validação mínima de 6 caracteres e senhas iguais (validateNewPassword). Envio: PUT /auth/v1/user com Authorization Bearer <token de recuperação> + apikey publishable, body {password}. Sucesso: toast, sessão antiga do aparelho limpa (Sync.signOut), volta ao login com e-mail pré-preenchido. PINs das pessoas (inv_people) e base local NÃO são apagados. Token expirado/inválido: erro claro com caminho para pedir novo e-mail. "Cancelar" volta ao login descartando o token.
+• Login ganha "Esqueci minha senha" (forgotPassword): usa o e-mail do campo de login e chama POST /auth/v1/recover?redirect_to=<location.origin + location.pathname> (funciona no GitHub Pages e em qualquer endereço futuro, inclusive no mini servidor caseiro). Resposta sempre genérica ("se esse e-mail tiver conta, enviamos o link") com aviso do limite do plano gratuito: 2 e-mails/hora — pedir várias vezes estoura o limite ("email rate limit exceeded").
+• Link de recuperação tem prioridade na abertura (antes de sessão/PIN). sw.js VERSION v3.3.1.
+
+CONFIGURAÇÃO NECESSÁRIA NO PAINEL DO SUPABASE (feita pelo Fábio, uma vez):
+• Authentication → URL Configuration → Site URL = https://fabinhooh.github.io/Estoque_EMOHOUSE/
+• Redirect URLs: adicionar https://fabinhooh.github.io/Estoque_EMOHOUSE/ e https://fabinhooh.github.io/Estoque_EMOHOUSE/index.html
+• Sem isso, o Supabase ignora o redirect_to e volta para a Site URL (localhost). E-mails antigos (localhost) não servem; pedir um novo após configurar. O link pode abrir no navegador em vez do app instalado — é normal; a tela de nova senha aparece do mesmo jeito.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Token de recuperação nunca é persistido (só em memória, descartado após uso/cancelamento) e nunca aparece na URL depois da abertura.
+• Fluxo de recuperação não apaga inv_people nem inv_data; só a sessão antiga (inv_sync_session) é limpa após trocar a senha.

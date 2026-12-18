@@ -72,7 +72,22 @@
                     <p id="authError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
                     <button type="submit" id="btnAuthLogin" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Entrar e sincronizar <i class="fa-solid fa-arrow-right ml-1"></i></button>
                 </form>
-                <button onclick="showLoginPanel('local')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Continuar sem conta (modo local, sem sincronização)</button>
+                <button onclick="forgotPassword()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci minha senha</button>
+                <p id="authInfo" class="hidden text-xs text-gray-500 font-medium mt-3" role="status"></p>
+                <button onclick="showLoginPanel('local')" class="mt-4 block mx-auto text-xs text-gray-500 hover:text-primary underline font-medium">Continuar sem conta (modo local, sem sincronização)</button>
+            </div>
+
+            <!-- Definir nova senha (link de recuperação do Supabase, v3.3.1) -->
+            <div id="resetPanel" class="hidden">
+                <p class="text-sm font-bold mb-1">Definir nova senha</p>
+                <p class="text-xs text-gray-500 mb-6">Você abriu o link de recuperação enviado por e-mail. Escolha a nova senha da sua conta.</p>
+                <form onsubmit="event.preventDefault(); submitNewPassword(); return false;">
+                    <label for="resetPassword" class="sr-only">Nova senha</label><div class="relative mb-3"><input type="password" id="resetPassword" autocomplete="new-password" placeholder="Nova senha (mínimo 6 caracteres)" required class="w-full p-3 pr-11 border rounded-lg dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium"><button type="button" onclick="toggleShowPassword('resetPassword', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
+                    <label for="resetPasswordConfirm" class="sr-only">Repita a nova senha</label><div class="relative mb-3"><input type="password" id="resetPasswordConfirm" autocomplete="new-password" placeholder="Repita a nova senha" required class="w-full p-3 pr-11 border rounded-lg dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium"><button type="button" onclick="toggleShowPassword('resetPasswordConfirm', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
+                    <p id="resetError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
+                    <button type="submit" id="btnResetPassword" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Salvar nova senha <i class="fa-solid fa-key ml-1"></i></button>
+                </form>
+                <button onclick="cancelPasswordReset()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Cancelar e voltar para o login</button>
             </div>
 
             <!-- Quem está acessando? PIN por pessoa (v3.3) -->
@@ -1229,12 +1244,143 @@
 
         // ---- Telas de entrada (conta / pessoas / PIN / local) ----
         function showLoginPanel(panel) {
-            ['authPanel','peoplePanel','pinPanel','localPanel'].forEach(id => {
+            ['authPanel','resetPanel','peoplePanel','pinPanel','localPanel'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.classList.toggle('hidden', id !== panel + 'Panel');
             });
-            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'pin' ? 'pinInput' : (panel === 'local' ? 'loginName' : ''));
+            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'reset' ? 'resetPassword' : (panel === 'pin' ? 'pinInput' : (panel === 'local' ? 'loginName' : '')));
             if(focusId) setTimeout(() => { const f = document.getElementById(focusId); if(f) f.focus(); }, 50);
+        }
+
+        // ---- Redefinição de senha (v3.3.1) ----
+        // O link do e-mail do Supabase chega com o token no fragmento
+        // (#access_token=...&type=recovery) ou, no fluxo PKCE, com ?code=...
+        // O token é extraído e removido da barra de endereço na hora, para
+        // não ficar visível nem ir para histórico/logs. Os PINs das pessoas
+        // (inv_people) NÃO são tocados por este fluxo.
+        let recoveryToken = '';
+        let recoveryEmail = '';
+        function detectPasswordRecovery() {
+            try {
+                const hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+                const query = new URLSearchParams(location.search || '');
+                const type = hash.get('type') || query.get('type') || '';
+                const token = hash.get('access_token') || '';
+                const code = query.get('code') || '';
+                const errorDesc = hash.get('error_description') || query.get('error_description') || '';
+                const isRecovery = type === 'recovery' || (!!token && !!hash.get('refresh_token') && type !== 'signup' && type !== 'magiclink' && type !== 'invite');
+                if(!isRecovery && !code && !errorDesc) return false;
+                // Limpa token/código da URL imediatamente.
+                try { history.replaceState(null, '', location.origin + location.pathname); } catch(e) {}
+                if(errorDesc) {
+                    showLoginScreen('auth');
+                    const err = document.getElementById('authError');
+                    if(err) { err.textContent = 'O link de recuperação não funcionou: ' + errorDesc + ' Peça um novo e-mail em "Esqueci minha senha".'; err.classList.remove('hidden'); }
+                    return true;
+                }
+                if(code && !token) {
+                    // PKCE: troca o código por sessão (exige o code_verifier
+                    // guardado por quem pediu; sem ele, orienta pedir de novo).
+                    exchangeRecoveryCode(code);
+                    return true;
+                }
+                recoveryToken = token;
+                recoveryEmail = '';
+                showLoginScreen('reset');
+                return true;
+            } catch(e) { return false; }
+        }
+        async function exchangeRecoveryCode(code) {
+            let verifier = '';
+            try { verifier = localStorage.getItem('inv_pkce_verifier') || ''; } catch(e) {}
+            if(!verifier) {
+                showLoginScreen('auth');
+                const err = document.getElementById('authError');
+                if(err) { err.textContent = 'Este link de recuperação precisa ser aberto no mesmo navegador que pediu o e-mail. Peça um novo em "Esqueci minha senha" e abra o link aqui.'; err.classList.remove('hidden'); }
+                return;
+            }
+            try {
+                const data = await Sync.authRequest('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: verifier });
+                try { localStorage.removeItem('inv_pkce_verifier'); } catch(e) {}
+                recoveryToken = data.access_token || '';
+                recoveryEmail = (data.user && data.user.email) || '';
+                showLoginScreen('reset');
+            } catch(e) {
+                showLoginScreen('auth');
+                const err = document.getElementById('authError');
+                if(err) { err.textContent = 'O link de recuperação expirou ou já foi usado. Peça um novo e-mail em "Esqueci minha senha".'; err.classList.remove('hidden'); }
+            }
+        }
+        function validateNewPassword(pw, confirm) {
+            if(!pw || pw.length < 6) return 'A senha precisa ter pelo menos 6 caracteres.';
+            if(pw !== confirm) return 'As senhas não são iguais. Confira e tente de novo.';
+            return '';
+        }
+        async function submitNewPassword() {
+            const pw = document.getElementById('resetPassword').value;
+            const confirm = document.getElementById('resetPasswordConfirm').value;
+            const err = document.getElementById('resetError');
+            const btn = document.getElementById('btnResetPassword');
+            err.classList.add('hidden');
+            const problem = validateNewPassword(pw, confirm);
+            if(problem) { err.textContent = problem; err.classList.remove('hidden'); return; }
+            if(!recoveryToken) {
+                err.textContent = 'O link de recuperação expirou ou já foi usado. Volte para o login e peça um novo e-mail em "Esqueci minha senha".';
+                err.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true; btn.textContent = 'Salvando…';
+            try {
+                const r = await fetch(Sync.config.url + '/auth/v1/user', {
+                    method: 'PUT',
+                    headers: { 'apikey': Sync.config.publishableKey, 'Authorization': 'Bearer ' + recoveryToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const data = await r.json().catch(() => ({}));
+                if(!r.ok) throw new Error(data.msg || data.message || data.error_description || ('HTTP ' + r.status));
+                const email = recoveryEmail || data.email || '';
+                recoveryToken = ''; recoveryEmail = '';
+                document.getElementById('resetPassword').value = '';
+                document.getElementById('resetPasswordConfirm').value = '';
+                // Limpa a sessão antiga deste aparelho (a senha mudou);
+                // PINs das pessoas e base local ficam intactos.
+                await Sync.signOut();
+                showLoginScreen('auth');
+                if(email) document.getElementById('loginEmail').value = email;
+                toast('Senha alterada! Entre com a nova senha. Os PINs continuam os mesmos.', 'success');
+            } catch(e) {
+                err.textContent = 'Não foi possível trocar a senha: ' + ((e && e.message) || e) + ' Se o link expirou, volte para o login e peça um novo e-mail.';
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Salvar nova senha <i class="fa-solid fa-key ml-1"></i>';
+            }
+        }
+        function cancelPasswordReset() {
+            recoveryToken = ''; recoveryEmail = '';
+            showLoginPanel('auth');
+        }
+        async function forgotPassword() {
+            const emailInput = document.getElementById('loginEmail');
+            const err = document.getElementById('authError');
+            const info = document.getElementById('authInfo');
+            err.classList.add('hidden'); info.classList.add('hidden');
+            const email = (emailInput.value || '').trim();
+            if(!email) {
+                err.textContent = 'Digite o seu e-mail no campo acima e toque em "Esqueci minha senha" de novo.';
+                err.classList.remove('hidden');
+                emailInput.focus();
+                return;
+            }
+            try {
+                await fetch(Sync.config.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {
+                    method: 'POST',
+                    headers: { 'apikey': Sync.config.publishableKey, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+            } catch(e) { /* resposta genérica de propósito */ }
+            info.textContent = 'Se esse e-mail tiver conta, enviamos um link para definir uma nova senha. Atenção: o plano gratuito só manda 2 e-mails por hora — se não chegar, aguarde um pouco antes de pedir de novo, para não estourar o limite.';
+            info.classList.remove('hidden');
         }
         function showLoginScreen(panel) {
             const ls = document.getElementById('loginScreen');
@@ -1794,6 +1940,10 @@
             if(localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
             updateThemeIcon();
             Sync.init();
+
+            // Link de recuperação de senha (v3.3.1) tem prioridade sobre
+            // qualquer sessão/PIN: mostra "Definir nova senha" direto.
+            if (detectPasswordRecovery()) return;
 
             if (Sync.session) {
                 // Conta conectada neste aparelho (v3.3): PIN por pessoa, PIN
