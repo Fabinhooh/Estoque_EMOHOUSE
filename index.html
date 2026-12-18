@@ -60,11 +60,39 @@
         <div class="bg-white dark:bg-darkcard p-8 rounded-2xl shadow-xl w-full max-w-sm text-center border border-gray-100 dark:border-gray-700">
             <i class="fa-solid fa-house-chimney text-4xl text-primary mb-4"></i>
             <h1 class="text-2xl font-bold mb-2">Estoque EMOHOUSE</h1>
-            <p class="text-xs text-gray-500 mb-6">Apenas para identificar quem faz as alterações</p>
-            <form onsubmit="event.preventDefault(); login(); return false;">
-                <label for="loginName" class="sr-only">Seu nome</label><input type="text" id="loginName" autocomplete="name" placeholder="Seu Nome (Ex: Fábio, Bruna)" required class="w-full p-3 border rounded-lg mb-4 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
-                <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Acessar <i class="fa-solid fa-arrow-right ml-1"></i></button>
-            </form>
+
+            <!-- Login com conta (sincronização Supabase, v3.2) -->
+            <div id="authPanel">
+                <p class="text-xs text-gray-500 mb-6">Entre com sua conta para sincronizar a base entre os aparelhos da casa</p>
+                <form onsubmit="event.preventDefault(); authLogin(); return false;">
+                    <label for="loginEmail" class="sr-only">E-mail</label><input type="email" id="loginEmail" autocomplete="username" placeholder="Seu e-mail" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <label for="loginPassword" class="sr-only">Senha</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="Sua senha" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <p id="authError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
+                    <button type="submit" id="btnAuthLogin" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Entrar e sincronizar <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </form>
+                <button onclick="showLoginPanel('local')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Continuar sem conta (modo local, sem sincronização)</button>
+            </div>
+
+            <!-- PIN da casa (v3.2) -->
+            <div id="pinPanel" class="hidden">
+                <p class="text-xs text-gray-500 mb-6">Digite o PIN da casa para abrir o app neste aparelho</p>
+                <form onsubmit="event.preventDefault(); pinUnlock(); return false;">
+                    <label for="pinInput" class="sr-only">PIN de 4 dígitos</label><input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-bold text-2xl tracking-[0.5em]">
+                    <p id="pinError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Desbloquear <i class="fa-solid fa-lock-open ml-1"></i></button>
+                </form>
+                <button onclick="pinForgot()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci o PIN — entrar com e-mail e senha</button>
+            </div>
+
+            <!-- Modo local clássico (sem conta) -->
+            <div id="localPanel" class="hidden">
+                <p class="text-xs text-gray-500 mb-6">Modo local: apenas para identificar quem faz as alterações. Sem sincronização automática.</p>
+                <form onsubmit="event.preventDefault(); login(); return false;">
+                    <label for="loginName" class="sr-only">Seu nome</label><input type="text" id="loginName" autocomplete="name" placeholder="Seu Nome (Ex: Fábio, Bruna)" required class="w-full p-3 border rounded-lg mb-4 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Acessar <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </form>
+                <button onclick="showLoginPanel('auth')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Entrar com conta para sincronizar</button>
+            </div>
         </div>
     </div>
 
@@ -110,6 +138,7 @@
         <div class="mb-3 px-2 flex justify-between items-center bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg border border-blue-100 dark:border-blue-800/50">
             <span class="text-xs text-blue-700 dark:text-blue-300 font-medium">
                 <i class="fa-solid fa-database mr-1"></i> Base Atualizada: <span id="lastUpdatedText" class="font-bold">Nunca</span>
+                <span id="syncStatus" class="ml-2 font-bold" role="status" aria-label="Estado da sincronização"></span>
             </span>
             <span class="text-[10px] text-blue-600 dark:text-blue-400 hidden sm:block font-bold">Lembre-se de sempre Salvar antes de Exportar!</span>
         </div>
@@ -302,6 +331,18 @@
                         <div class="w-1/2"><label for="setDefaultAlertOrange" class="text-xs text-orange-500 uppercase font-bold block mb-1">Alerta laranja padrão</label><input type="number" id="setDefaultAlertOrange" onchange="updateSettings()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                     </div>
                     <p class="text-[11px] text-gray-500 mt-2">Ex.: ciclo no dia 5 = período de 05 de um mês a 04 do mês seguinte, nos relatórios de cupons e movimentações.</p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
+                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Sincronização da Casa</h3>
+                    <p id="syncSettingsInfo" class="text-xs text-gray-500 dark:text-gray-400 mb-3">Modo local (sem conta).</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnSyncLogin" onclick="closeModal('settingsModal'); showLoginScreen('auth')" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold">Entrar na conta</button>
+                        <button id="btnSyncNow" onclick="Sync.syncNow(true)" class="hidden px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold">Sincronizar agora</button>
+                        <button id="btnPinSet" onclick="pinSetupFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Definir/alterar PIN</button>
+                        <button id="btnPinRemove" onclick="pinRemoveFlow()" class="hidden px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Remover PIN</button>
+                        <button id="btnSyncLogout" onclick="logout()" class="hidden px-3 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-sm font-medium">Sair da conta</button>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-2">Com a conta conectada, a base sincroniza automaticamente entre os aparelhos. Exportar/importar JSON e CSV continua disponível como rede de segurança.</p>
                 </div>
             </div>
             <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium">Fechar</button></div>
@@ -519,6 +560,410 @@
         let shopActiveTags = []; let shopActiveCats = []; let shopActiveSubcats = []; let shopActiveStatus = [];
         let isReadOnly = false; let draggedCol = null;
 
+
+        // ================= SINCRONIZAÇÃO SUPABASE (v3.2) =================
+        // Camada separada: para migrar um dia para o mini servidor caseiro
+        // (Supabase self-hosted), basta trocar url/publishableKey abaixo.
+        // A chave publishable é pública por desenho (vive no app); quem
+        // protege os dados é o login + RLS no banco. NUNCA colocar aqui
+        // a chave service_role/secret nem a senha do banco.
+        // Atualização do outro aparelho: polling leve (20s) + ao focar/voltar
+        // o foco e quando a rede volta — mais confiável num arquivo único do
+        // que manter o WebSocket Phoenix do Realtime com refresh de token.
+        const Sync = {
+            config: {
+                url: 'https://edjbkmygbmwgpzegwdvl.supabase.co',
+                publishableKey: 'sb_publishable_z77XGpTHoXz8FkFANRYCtA_7A9DQ9fD',
+                houseName: 'EMOHOUSE',
+                pollMs: 20000,
+                pushDebounceMs: 1500
+            },
+            session: null,        // {access_token, refresh_token, expires_at, user:{id,email}}
+            houseId: null,
+            displayName: '',
+            status: 'local',      // local | sincronizado | sincronizando | offline | erro
+            dirty: false,         // há alteração local ainda não enviada
+            applyingRemote: false,
+            lastRemoteUpdatedAt: null,
+            pushTimer: null,
+            pollTimer: null,
+            busy: false,
+
+            init() {
+                try { this.session = JSON.parse(localStorage.getItem('inv_sync_session') || 'null'); } catch(e) { this.session = null; }
+                try {
+                    const meta = JSON.parse(localStorage.getItem('inv_sync_meta') || '{}');
+                    this.houseId = meta.houseId || null;
+                    this.displayName = meta.displayName || '';
+                    this.lastRemoteUpdatedAt = meta.lastRemoteUpdatedAt || null;
+                    this.dirty = !!meta.pendingPush;
+                } catch(e) {}
+                window.addEventListener('online', () => { if(this.session) this.syncNow(false); });
+                window.addEventListener('offline', () => { if(this.session) this.setStatus('offline'); });
+                document.addEventListener('visibilitychange', () => { if(!document.hidden && this.session) this.pull(); });
+                window.addEventListener('focus', () => { if(this.session) this.pull(); });
+                this.setStatus(this.session ? (navigator.onLine ? 'sincronizando' : 'offline') : 'local');
+            },
+            saveMeta() {
+                try { localStorage.setItem('inv_sync_meta', JSON.stringify({ houseId: this.houseId, displayName: this.displayName, lastRemoteUpdatedAt: this.lastRemoteUpdatedAt, pendingPush: this.dirty })); } catch(e) {}
+            },
+            saveSession() {
+                try {
+                    if(this.session) localStorage.setItem('inv_sync_session', JSON.stringify(this.session));
+                    else localStorage.removeItem('inv_sync_session');
+                } catch(e) {}
+            },
+            setStatus(st) {
+                this.status = st;
+                const labels = { local: '🏠 Modo local', sincronizado: '☁️ Sincronizado', sincronizando: '🔄 Sincronizando…', offline: '📴 Offline — sincroniza ao voltar', erro: '⚠️ Erro de sincronização' };
+                const el = document.getElementById('syncStatus');
+                if(el) el.textContent = labels[st] || '';
+                const info = document.getElementById('syncSettingsInfo');
+                if(info) {
+                    info.textContent = this.session
+                        ? `Conta conectada: ${this.session.user && this.session.user.email ? this.session.user.email : ''} · ${labels[st] || st}${this.dirty ? ' · há alterações aguardando envio' : ''}`
+                        : 'Modo local (sem conta). Entre na conta para sincronizar entre os aparelhos.';
+                }
+                const show = (id, on) => { const b = document.getElementById(id); if(b) b.classList.toggle('hidden', !on); };
+                show('btnSyncLogin', !this.session);
+                show('btnSyncNow', !!this.session);
+                show('btnPinSet', !!this.session);
+                show('btnPinRemove', !!this.session && pinEnabled());
+                show('btnSyncLogout', !!this.session);
+            },
+            headers(auth) {
+                const h = { 'apikey': this.config.publishableKey, 'Content-Type': 'application/json' };
+                if(auth && this.session && this.session.access_token) h['Authorization'] = 'Bearer ' + this.session.access_token;
+                return h;
+            },
+            async authRequest(path, body) {
+                const r = await fetch(this.config.url + path, { method: 'POST', headers: this.headers(false), body: JSON.stringify(body) });
+                const data = await r.json().catch(() => ({}));
+                if(!r.ok) throw new Error(data.error_description || data.msg || data.message || ('HTTP ' + r.status));
+                return data;
+            },
+            storeTokens(data) {
+                this.session = {
+                    access_token: data.access_token,
+                    refresh_token: data.refresh_token,
+                    expires_at: data.expires_at || (Math.floor(Date.now()/1000) + (data.expires_in || 3600)),
+                    user: data.user ? { id: data.user.id, email: data.user.email } : (this.session ? this.session.user : null)
+                };
+                this.saveSession();
+            },
+            async signIn(email, password) {
+                const data = await this.authRequest('/auth/v1/token?grant_type=password', { email, password });
+                this.storeTokens(data);
+                await this.loadMembership();
+                return this.session;
+            },
+            async ensureFreshToken() {
+                if(!this.session) return false;
+                const now = Math.floor(Date.now()/1000);
+                if(this.session.expires_at && this.session.expires_at - now > 60) return true;
+                if(!this.session.refresh_token) return false;
+                try {
+                    const data = await this.authRequest('/auth/v1/token?grant_type=refresh_token', { refresh_token: this.session.refresh_token });
+                    this.storeTokens(data);
+                    return true;
+                } catch(e) { return false; }
+            },
+            async api(path, opts={}) {
+                if(!(await this.ensureFreshToken())) throw new Error('Sessão expirada. Entre novamente.');
+                let r = await fetch(this.config.url + path, { ...opts, headers: { ...this.headers(true), ...(opts.headers || {}) } });
+                if(r.status === 401 && this.session && this.session.refresh_token) {
+                    // Token pode ter expirado no servidor: renova uma vez e repete.
+                    this.session.expires_at = 0;
+                    if(await this.ensureFreshToken()) {
+                        r = await fetch(this.config.url + path, { ...opts, headers: { ...this.headers(true), ...(opts.headers || {}) } });
+                    }
+                }
+                const text = await r.text();
+                let data = null; try { data = text ? JSON.parse(text) : null; } catch(e) {}
+                if(!r.ok) throw new Error((data && (data.message || data.hint)) || ('HTTP ' + r.status));
+                return data;
+            },
+            async loadMembership() {
+                const uid = this.session && this.session.user ? this.session.user.id : '';
+                const rows = await this.api(`/rest/v1/house_members?select=house_id,display_name&user_id=eq.${encodeURIComponent(uid)}`);
+                if(rows && rows.length) {
+                    this.houseId = rows[0].house_id;
+                    if(rows[0].display_name) this.displayName = rows[0].display_name;
+                }
+                if(!this.displayName) this.displayName = displayNameFromEmail(this.session && this.session.user ? this.session.user.email : '');
+                this.saveMeta();
+                return rows;
+            },
+            async fetchRemote() {
+                if(!this.houseId) await this.loadMembership();
+                if(!this.houseId) throw new Error('Conta sem casa vinculada. Confira o cadastro no Supabase.');
+                const rows = await this.api(`/rest/v1/house_state?select=id,name,data,updated_at,updated_by&id=eq.${encodeURIComponent(this.houseId)}`);
+                if(!rows || !rows.length) throw new Error('Casa não encontrada no servidor.');
+                return rows[0];
+            },
+            remoteIsEmpty(remote) {
+                const d = remote && remote.data;
+                return !d || typeof d !== 'object' || !Object.keys(d).length || (!Array.isArray(d.items) || !d.items.length) && !d.lastUpdated;
+            },
+            applyRemote(remote, announce) {
+                this.applyingRemote = true;
+                try {
+                    appData = migrateData({ ...appData, ...(remote.data || {}), settings: { ...appData.settings, ...((remote.data && remote.data.settings) || {}) } });
+                    appData.lastUpdated = remote.updated_at || appData.lastUpdated;
+                    try { localStorage.setItem('inv_data', JSON.stringify(appData)); } catch(e) {}
+                } finally { this.applyingRemote = false; }
+                this.lastRemoteUpdatedAt = remote.updated_at;
+                this.dirty = false; this.saveMeta();
+                refreshAllUI();
+                if(announce) toast('Base atualizada pelo outro aparelho.', 'info');
+            },
+            // Primeira sincronização ao abrir/entrar: decide quem está mais novo.
+            async initialSync() {
+                if(!this.session) return;
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('sincronizando');
+                try {
+                    const remote = await this.fetchRemote();
+                    const localTs = appData.lastUpdated ? Date.parse(appData.lastUpdated) : 0;
+                    const remoteTs = remote.updated_at ? Date.parse(remote.updated_at) : 0;
+                    if(this.remoteIsEmpty(remote)) {
+                        // Casa recém-criada no servidor: sobe a base deste aparelho.
+                        this.dirty = true; await this.push();
+                    } else if(this.dirty || localTs > remoteTs) {
+                        await this.push();
+                    } else if(remoteTs > localTs || remote.updated_at !== this.lastRemoteUpdatedAt) {
+                        this.applyRemote(remote, false);
+                        this.setStatus('sincronizado');
+                    } else {
+                        this.lastRemoteUpdatedAt = remote.updated_at; this.saveMeta();
+                        this.setStatus('sincronizado');
+                    }
+                } catch(e) { this.handleError(e); }
+            },
+            async pull() {
+                if(!this.session || this.busy || document.hidden) return;
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                try {
+                    const remote = await this.fetchRemote();
+                    if(!remote.updated_at || remote.updated_at === this.lastRemoteUpdatedAt) {
+                        if(this.dirty) await this.push(); else this.setStatus('sincronizado');
+                        return;
+                    }
+                    const byOther = !this.session.user || remote.updated_by !== this.session.user.id;
+                    if(this.dirty) {
+                        // Editou aqui enquanto o outro aparelho também salvou:
+                        // last-write-wins — o envio local prevalece, com aviso.
+                        if(byOther) toast('A base foi atualizada pelo outro aparelho. Suas alterações locais serão enviadas e prevalecerão.', 'warning');
+                        await this.push();
+                    } else {
+                        this.applyRemote(remote, byOther);
+                        this.setStatus('sincronizado');
+                    }
+                } catch(e) { this.handleError(e, true); }
+            },
+            schedulePush() {
+                if(!this.session || this.applyingRemote) return;
+                this.dirty = true; this.saveMeta();
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('sincronizando');
+                clearTimeout(this.pushTimer);
+                this.pushTimer = setTimeout(() => this.push(), this.config.pushDebounceMs);
+            },
+            async push() {
+                if(!this.session) return;
+                if(!navigator.onLine) { this.dirty = true; this.saveMeta(); this.setStatus('offline'); return; }
+                if(this.busy) { this.schedulePush(); return; }
+                this.busy = true; this.setStatus('sincronizando');
+                try {
+                    if(!this.houseId) await this.loadMembership();
+                    const ts = new Date().toISOString();
+                    const payloadData = { ...appData, lastUpdated: ts };
+                    const rows = await this.api(`/rest/v1/house_state?id=eq.${encodeURIComponent(this.houseId)}`, {
+                        method: 'PATCH',
+                        headers: { 'Prefer': 'return=representation' },
+                        body: JSON.stringify({ data: payloadData, updated_at: ts, updated_by: this.session.user ? this.session.user.id : null })
+                    });
+                    appData.lastUpdated = ts;
+                    this.applyingRemote = true;
+                    try { localStorage.setItem('inv_data', JSON.stringify(appData)); } catch(e) {}
+                    this.applyingRemote = false;
+                    updateTimestampUI();
+                    this.lastRemoteUpdatedAt = (rows && rows[0] && rows[0].updated_at) || ts;
+                    this.dirty = false; this.saveMeta();
+                    this.setStatus('sincronizado');
+                } catch(e) {
+                    this.dirty = true; this.saveMeta();
+                    this.handleError(e);
+                } finally { this.busy = false; }
+            },
+            async syncNow(manual) {
+                if(!this.session) { if(manual) toast('Entre na conta para sincronizar.', 'warning'); return; }
+                if(!navigator.onLine) { this.setStatus('offline'); if(manual) toast('Sem internet agora. Sincroniza quando voltar.', 'warning'); return; }
+                await this.initialSync();
+                if(manual && this.status === 'sincronizado') toast('Base sincronizada.', 'success');
+            },
+            startPolling() {
+                clearInterval(this.pollTimer);
+                if(!this.session) return;
+                this.pollTimer = setInterval(() => this.pull(), this.config.pollMs);
+            },
+            handleError(e, quiet) {
+                const msg = (e && e.message) || String(e);
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('erro');
+                if(!quiet) toast('Sincronização: ' + msg, 'error');
+            },
+            async signOut() {
+                try {
+                    if(this.session && this.session.access_token) {
+                        await fetch(this.config.url + '/auth/v1/logout', { method: 'POST', headers: this.headers(true) });
+                    }
+                } catch(e) {}
+                this.session = null; this.houseId = null; this.displayName = '';
+                this.lastRemoteUpdatedAt = null; this.dirty = false;
+                clearInterval(this.pollTimer); clearTimeout(this.pushTimer);
+                this.saveSession();
+                try { localStorage.removeItem('inv_sync_meta'); } catch(e) {}
+                this.setStatus('local');
+            }
+        };
+
+        function displayNameFromEmail(email) {
+            const prefix = String(email || '').split('@')[0].toLowerCase();
+            if(prefix.startsWith('bruna')) return 'Bruna';
+            if(prefix.startsWith('fbos') || prefix.startsWith('fabio') || prefix.startsWith('fabi')) return 'Fábio';
+            return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : 'Usuário';
+        }
+        function refreshAllUI() {
+            const nameEl = document.getElementById('displayUserName');
+            if(nameEl && currentUser) nameEl.innerText = currentUser;
+            applySettingsUI(); renderCategories(); renderTagsList(); renderCompendium();
+            renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
+        }
+
+        // ---- PIN da casa (hash local com salt; nunca texto puro) ----
+        function pinEnabled() {
+            try { const p = JSON.parse(localStorage.getItem('inv_sync_pin') || 'null'); return !!(p && p.hash); } catch(e) { return false; }
+        }
+        async function pinHash(pin, salt) {
+            const text = salt + ':' + pin;
+            try {
+                if(window.crypto && crypto.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+                }
+            } catch(e) {}
+            let h1 = 0x811c9dc5, h2 = 0x01000193;
+            for(let i = 0; i < text.length; i++) { h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0; h2 = Math.imul(h2 + text.charCodeAt(i), 31) >>> 0; }
+            return 'fnv' + h1.toString(16) + h2.toString(16);
+        }
+        async function pinSet(pin) {
+            const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            const hash = await pinHash(pin, salt);
+            localStorage.setItem('inv_sync_pin', JSON.stringify({ salt, hash }));
+            sessionStorage.setItem('inv_pin_unlocked', 'true');
+            Sync.setStatus(Sync.status);
+        }
+        async function pinCheck(pin) {
+            try {
+                const p = JSON.parse(localStorage.getItem('inv_sync_pin') || 'null');
+                if(!p || !p.hash) return false;
+                return (await pinHash(pin, p.salt)) === p.hash;
+            } catch(e) { return false; }
+        }
+        function pinClear() {
+            try { localStorage.removeItem('inv_sync_pin'); } catch(e) {}
+            sessionStorage.removeItem('inv_pin_unlocked');
+        }
+        async function pinSetupFlow() {
+            if(!Sync.session) { toast('Entre na conta antes de definir o PIN.', 'warning'); return; }
+            const pin = await promptDialog('Defina um PIN de 4 dígitos para abrir o app neste aparelho:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+            if(pin === null) return;
+            if(!/^\d{4}$/.test(pin.trim())) { toast('O PIN precisa ter exatamente 4 dígitos.', 'warning'); return; }
+            const again = await promptDialog('Repita o PIN para confirmar:', '', { inputType: 'password', inputMode: 'numeric', maxLength: 4 });
+            if(again === null) return;
+            if(again.trim() !== pin.trim()) { toast('Os PINs não conferem. Nada foi alterado.', 'warning'); return; }
+            await pinSet(pin.trim());
+            toast('PIN da casa definido neste aparelho.', 'success');
+        }
+        async function pinRemoveFlow() {
+            if(!pinEnabled()) { toast('Nenhum PIN definido neste aparelho.', 'info'); return; }
+            if(await confirmDialog('Remover o PIN deste aparelho? O app abrirá direto, sem pedir código.', { title: 'PIN da casa', okLabel: 'Remover PIN' })) {
+                pinClear(); Sync.setStatus(Sync.status);
+                toast('PIN removido deste aparelho.', 'success');
+            }
+        }
+        async function maybeOfferPin() {
+            if(pinEnabled()) { sessionStorage.setItem('inv_pin_unlocked', 'true'); return; }
+            if(await confirmDialog('Quer definir um PIN de 4 dígitos para abrir o app nas próximas vezes, sem digitar a senha?', { title: 'PIN da casa', okLabel: 'Definir PIN', cancelLabel: 'Agora não' })) {
+                await pinSetupFlow();
+            }
+        }
+
+        // ---- Telas de entrada (conta / PIN / local) ----
+        function showLoginPanel(panel) {
+            ['authPanel','pinPanel','localPanel'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.toggle('hidden', id !== panel + 'Panel');
+            });
+            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'pin' ? 'pinInput' : 'loginName');
+            setTimeout(() => { const f = document.getElementById(focusId); if(f) f.focus(); }, 50);
+        }
+        function showLoginScreen(panel) {
+            const ls = document.getElementById('loginScreen');
+            ls.classList.replace('hidden', 'flex');
+            showLoginPanel(panel || 'auth');
+        }
+        async function authLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const err = document.getElementById('authError');
+            const btn = document.getElementById('btnAuthLogin');
+            err.classList.add('hidden');
+            if(!email || !password) return;
+            btn.disabled = true; btn.textContent = 'Entrando…';
+            try {
+                await Sync.signIn(email, password);
+                currentUser = Sync.displayName || displayNameFromEmail(email);
+                localStorage.setItem('inv_user', currentUser);
+                document.getElementById('loginPassword').value = '';
+                iniciarInterfacePrincipal();
+                toast(`Bem-vindo(a), ${currentUser}! Sincronizando a base da casa…`, 'success');
+                await Sync.initialSync();
+                Sync.startPolling();
+                await maybeOfferPin();
+            } catch(e) {
+                err.textContent = 'Não foi possível entrar: ' + ((e && e.message) || e);
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Entrar e sincronizar <i class="fa-solid fa-arrow-right ml-1"></i>';
+            }
+        }
+        async function pinUnlock() {
+            const inp = document.getElementById('pinInput');
+            const err = document.getElementById('pinError');
+            err.classList.add('hidden');
+            if(await pinCheck(inp.value.trim())) {
+                inp.value = '';
+                sessionStorage.setItem('inv_pin_unlocked', 'true');
+                currentUser = Sync.displayName || localStorage.getItem('inv_user') || currentUser;
+                iniciarInterfacePrincipal();
+                Sync.initialSync(); Sync.startPolling();
+            } else {
+                err.textContent = 'PIN incorreto. Tente de novo.';
+                err.classList.remove('hidden');
+                inp.select();
+            }
+        }
+        function pinForgot() {
+            // Sem o PIN, volta para e-mail/senha; após entrar, pode definir outro.
+            pinClear();
+            showLoginPanel('auth');
+            toast('Entre com e-mail e senha. Depois você pode definir um novo PIN nas Configurações.', 'info');
+        }
+
+
         // ================= UTILIDADES / SEGURANÇA (v3.0) =================
         function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
         function encArg(v) { return encodeURIComponent(String(v ?? '')).replace(/'/g,'%27').replace(/"/g,'%22'); }
@@ -545,6 +990,8 @@
                 document.getElementById('confirmMessage').textContent = message;
                 const ok = document.getElementById('confirmOkBtn');
                 ok.textContent = opts.okLabel || 'Confirmar';
+                const cancelBtn = document.getElementById('confirmCancelBtn');
+                if(cancelBtn) cancelBtn.textContent = opts.cancelLabel || 'Cancelar';
                 ok.className = 'px-4 py-2 text-white rounded-lg text-sm font-bold ' + (opts.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-indigo-600');
                 openModal('confirmModal'); ok.focus();
             });
@@ -552,11 +999,14 @@
         function closeConfirm(result) { closeModal('confirmModal'); if(confirmResolver) { const r = confirmResolver; confirmResolver = null; r(result); } }
         // Modal de entrada próprio (substitui prompt) — retorna Promise<string|null>
         let promptResolver = null;
-        function promptDialog(title, defaultValue='') {
+        function promptDialog(title, defaultValue='', opts={}) {
             return new Promise(resolve => {
                 promptResolver = resolve;
                 document.getElementById('promptTitle').textContent = title;
                 const inp = document.getElementById('promptInput'); inp.value = defaultValue || '';
+                inp.type = opts.inputType || 'text';
+                if(opts.inputMode) inp.setAttribute('inputmode', opts.inputMode); else inp.removeAttribute('inputmode');
+                if(opts.maxLength) inp.maxLength = opts.maxLength; else inp.removeAttribute('maxlength');
                 openModal('promptModal'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
             });
         }
@@ -962,19 +1412,38 @@
             bindDialogButtons(); enhanceAccessibility(); setupPWA();
             if(localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
             updateThemeIcon();
-            
-            if (currentUser) { 
-                iniciarInterfacePrincipal(); 
+            Sync.init();
+
+            if (Sync.session) {
+                // Conta conectada neste aparelho: PIN (se definido) ou direto.
+                currentUser = Sync.displayName || currentUser || displayNameFromEmail(Sync.session.user ? Sync.session.user.email : '');
+                if (pinEnabled() && !sessionStorage.getItem('inv_pin_unlocked')) {
+                    showLoginScreen('pin');
+                } else {
+                    iniciarInterfacePrincipal();
+                    Sync.initialSync(); Sync.startPolling();
+                }
+            } else if (currentUser) {
+                // Modo local clássico (sem conta): fluxo de sempre, com o
+                // lembrete de importação JSON.
+                iniciarInterfacePrincipal();
                 if(!sessionStorage.getItem('skipStartupModal')) openModal('startupModal');
                 sessionStorage.removeItem('skipStartupModal');
-            } else { 
-                document.getElementById('loginScreen').classList.replace('hidden', 'flex'); 
+            } else {
+                showLoginScreen('auth');
             }
         };
 
         // ================= LOGIN & UI BASICS =================
-        function login() { const inp = document.getElementById('loginName'); if(!inp.value.trim()) return; inp.blur(); currentUser = inp.value.trim(); localStorage.setItem("inv_user", currentUser); iniciarInterfacePrincipal(); openModal('startupModal'); }
-        function logout() { localStorage.removeItem("inv_user"); location.reload(); }
+        function login() { const inp = document.getElementById('loginName'); if(!inp.value.trim()) return; inp.blur(); currentUser = inp.value.trim(); localStorage.setItem("inv_user", currentUser); Sync.setStatus('local'); iniciarInterfacePrincipal(); openModal('startupModal'); }
+        async function logout() {
+            // Sair limpa sessão da conta e PIN deste aparelho.
+            // A base local continua no aparelho (modo local segue disponível).
+            await Sync.signOut();
+            pinClear();
+            localStorage.removeItem("inv_user");
+            location.reload();
+        }
         function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark?'dark':'light'); updateThemeIcon(); }
         function updateThemeIcon() { document.getElementById('themeIcon').className = document.documentElement.classList.contains('dark') ? "fa-solid fa-sun text-yellow-400 text-lg" : "fa-solid fa-moon text-lg"; }
         
@@ -983,6 +1452,7 @@
             document.getElementById('mainHeader').classList.remove('hidden'); document.getElementById('mainContent').classList.remove('hidden');
             document.getElementById('displayUserName').innerText = currentUser;
             applySettingsUI(); renderCategories(); renderTagsList(); renderCompendium(); renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
+            Sync.setStatus(Sync.session ? Sync.status : 'local');
         }
 
         function toggleReadOnly() {
@@ -1006,7 +1476,7 @@
             else { const btn = document.getElementById('btnManualSave'); const oldH = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Salvo!'; btn.classList.replace('bg-blue-500', 'bg-emerald-500'); btn.classList.replace('hover:bg-blue-600', 'hover:bg-emerald-600'); setTimeout(() => { btn.innerHTML = oldH; btn.classList.replace('bg-emerald-500', 'bg-blue-500'); btn.classList.replace('hover:bg-emerald-600', 'hover:bg-blue-600'); }, 2000); }
         }
         function manualSaveSilent() { appData.lastUpdated = new Date().toISOString(); saveData(false); updateTimestampUI(); }
-        function saveData() { try { localStorage.setItem("inv_data", JSON.stringify(appData)); } catch(e) { toast('Espaço de armazenamento do navegador cheio! Exporte o JSON e remova fotos de cupons antigos.', 'error'); } }
+        function saveData() { try { localStorage.setItem("inv_data", JSON.stringify(appData)); } catch(e) { toast('Espaço de armazenamento do navegador cheio! Exporte o JSON e remova fotos de cupons antigos.', 'error'); } Sync.schedulePush(); }
         function addLog(action, details) { appData.logs.unshift({ date: new Date().toLocaleString('pt-BR'), user: currentUser, action, details }); if(appData.logs.length > 100) appData.logs.pop(); renderLogs(); }
         function getItemStatus(i) { if(!i.qty || i.qty.toString().trim() === "") return "none"; const num = parseFloat(i.qty.toString().replace(',','.')); if(isNaN(num)) return "none"; if(num <= (i.alertRed||1)) return "red"; if(num <= (i.alertOrange||3)) return "orange"; return "green"; }
 
@@ -1183,7 +1653,7 @@
                     const imp = JSON.parse(evt.target.result);
                     if(imp && typeof imp === 'object') {
                         appData = migrateData({ ...appData, ...imp, settings: { ...appData.settings, ...(imp.settings || {}) } });
-                        if(!appData.lastUpdated) appData.lastUpdated = new Date().toISOString();
+                        appData.lastUpdated = new Date().toISOString();
                         addMovement('ajuste', { id:'', name:'Importação de base JSON' }, appData.items.length, 'importacao');
                         saveData(); sessionStorage.setItem('skipStartupModal', 'true'); toast("Base de dados atualizada com sucesso!", 'success'); setTimeout(()=>location.reload(), 900);
                     } else { toast("Arquivo JSON inválido.", 'error'); }

@@ -9,7 +9,7 @@
 // - Arquivos próprios (manifest, ícones): stale-while-revalidate.
 // - Caches antigos são apagados no activate. Para forçar atualização geral,
 //   basta incrementar VERSION abaixo num próximo deploy.
-const VERSION = 'v3.1';
+const VERSION = 'v3.2';
 const SHELL_CACHE = 'emohouse-shell-' + VERSION;
 const RUNTIME_CACHE = 'emohouse-runtime-' + VERSION;
 const CURRENT_CACHES = [SHELL_CACHE, RUNTIME_CACHE];
@@ -68,6 +68,9 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
+
+    // Supabase (login/sincronização): sempre rede, nunca cache.
+    if (url.hostname.endsWith('.supabase.co')) return;
 
     // Abrir o app: rede primeiro (versão nova online), cache como reserva offline.
     if (request.mode === 'navigate') {

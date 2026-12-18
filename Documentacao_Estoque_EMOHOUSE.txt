@@ -159,3 +159,36 @@ COMO FUNCIONA O OFFLINE (sw.js, cache versionado emohouse-*-v3.1):
 • Para forçar atualização geral num deploy futuro, incrementar VERSION no sw.js.
 
 INSTALAR NO CELULAR (Android/Chrome): abrir o endereço do GitHub Pages uma vez com internet, menu ⋮ do Chrome → "Instalar app" (ou "Adicionar à tela inicial"), confirmar. Depois disso abre em tela cheia e funciona sem internet; os dados continuam no localStorage do aparelho e a sincronização Fábio/Bruna segue manual via JSON.
+
+───
+
+📖 ADENDO — VERSÃO 3.2: SINCRONIZAÇÃO SUPABASE + LOGIN + PIN (2026-12-18)
+
+Fechamento do "passo 2" do plano: a base deixa de depender de importação manual de JSON entre Fábio e Bruna. Exportação/importação JSON e CSV CONTINUAM como rede de segurança; modo local (sem conta) e offline continuam funcionando 100%.
+
+ARQUITETURA:
+• Camada separada `Sync` no topo do script do index.html, com config {url, publishableKey, houseName, pollMs, pushDebounceMs}. Para migrar um dia para o mini servidor caseiro (Supabase self-hosted), basta trocar url/publishableKey — o resto do app não sabe onde a base mora.
+• Projeto Supabase do Fábio: https://edjbkmygbmwgpzegwdvl.supabase.co (chave publishable sb_publishable_…, pública por desenho; NUNCA colocar service_role/secret ou senha do banco no app).
+• Schema (schema-supabase.sql, já aplicado): public.house_state (id, name, data jsonb, updated_at, updated_by) com uma linha name='EMOHOUSE' guardando o appData inteiro; public.house_members liga Fábio e Bruna à casa (display_name alimenta o nome nos logs); RLS: só membros leem/atualizam house_state; acesso sem login recusado (testado).
+• Sem SDK externo: fetch direto na Auth REST (/auth/v1/token?grant_type=password e refresh_token) e na Data API (/rest/v1/house_state, /rest/v1/house_members).
+
+LOGIN + PIN (decisão do Fábio: ambas as opções):
+• Login e-mail/senha por pessoa; sessão (access+refresh token) persistida em localStorage (inv_sync_session), renovada automaticamente.
+• Após o primeiro login no aparelho, o app oferece PIN da casa de 4 dígitos, pedido nas aberturas seguintes. PIN guardado só como hash SHA-256 com salt em localStorage (inv_sync_pin), nunca em texto puro. Definir/alterar/remover em Configurações → Sincronização da Casa; "Esqueci o PIN" volta para e-mail/senha.
+• "Sair" limpa sessão e PIN do aparelho; a base local permanece e o modo local clássico (só nome, sem conta) continua disponível na tela de entrada.
+
+SINCRONIZAÇÃO:
+• Ao abrir logado: busca a casa; remoto vazio (casa recém-criada) recebe a base do aparelho; remoto mais novo é aplicado; local mais novo/pendente é enviado.
+• Ao salvar local (saveData), envio com debounce de ~1,5s (PATCH com data, updated_at, updated_by).
+• Outro aparelho: polling leve a cada 20s + ao focar/voltar à aba + quando a rede volta. (Realtime/WebSocket Phoenix foi descartado por confiabilidade num arquivo único; o polling cobre o uso da casa.)
+• Conflito: last-write-wins. Se o remoto mudou enquanto havia edição local pendente, toast avisa e o envio local prevalece; se não havia edição local, a base do outro aparelho é aplicada com toast.
+• Indicador visual na barra da base e em Configurações: 🏠 Modo local / ☁️ Sincronizado / 🔄 Sincronizando / 📴 Offline / ⚠️ Erro.
+• Offline: app funciona local como antes; alterações ficam pendentes (inv_sync_meta.pendingPush) e sincronizam quando a rede volta.
+• Importação de JSON carimba lastUpdated novo, para a base importada prevalecer na sincronização.
+• Com conta conectada, o modal de importação na abertura não aparece mais (a base já vem sincronizada); importação manual segue no menu Importar/Exportar.
+• sw.js v3.2: requisições *.supabase.co nunca passam por cache.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Toda escrita local deve passar por saveData()/manualSaveSilent() para disparar Sync.schedulePush(); aplicar base remota NUNCA deve disparar push (flag Sync.applyingRemote).
+• Não guardar senha, service_role ou PIN em texto puro em lugar nenhum.
+• Novos campos do appData continuam entrando em migrateData() — eles sincronizam automaticamente por irem dentro do JSON da casa.
