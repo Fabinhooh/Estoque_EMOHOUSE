@@ -9,7 +9,7 @@
 // - Arquivos próprios (manifest, ícones): stale-while-revalidate.
 // - Caches antigos são apagados no activate. Para forçar atualização geral,
 //   basta incrementar VERSION abaixo num próximo deploy.
-const VERSION = 'v3.2';
+const VERSION = "v3.2.1";
 const SHELL_CACHE = 'emohouse-shell-' + VERSION;
 const RUNTIME_CACHE = 'emohouse-runtime-' + VERSION;
 const CURRENT_CACHES = [SHELL_CACHE, RUNTIME_CACHE];
