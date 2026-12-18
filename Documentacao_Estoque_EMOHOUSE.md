@@ -255,3 +255,39 @@ PADRÃO APLICADO AOS 17 MODAIS:
 REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Modal novo nasce com X (.modal-x) + "Fechar" (.btn-fechar) no rodapé como última ação; formulário com Salvar usa X + "Cancelar". Só fugir disso com exceção documentada aqui.
 • Não remover modalStack/MODALS_SEM_BACKDROP/bindModalDismiss; modal de decisão/confirmação nova entra em MODALS_SEM_BACKDROP.
+
+───
+
+📖 ADENDO — VERSÃO 3.4: CHAVE DE ACESSO INTELIGENTE / NFC-e (2026-12-18)
+
+Item 2 do plano aprovado pelo Fábio. Decisão dele: a foto do cupom não deve ocupar armazenamento — a chave de acesso de 44 dígitos é o registro oficial, com link de consulta NFC-e do estado emissor. Foto continua existindo, mas opcional/temporária; fotos antigas NÃO são apagadas automaticamente.
+
+ESTRUTURA DA CHAVE (44 dígitos, NF-e modelo 55 / NFC-e modelo 65):
+• Posições 1-2: código IBGE da UF (ex.: 42=SC, 41=PR, 43=RS, 35=SP, 33=RJ, 31=MG, 29=BA, 52=GO, 53=DF). Tabela completa em UF_POR_CODIGO_IBGE.
+• Posições 3-6: AAMM de emissão (ano 20AA + mês). 7-20: CNPJ do emitente (exibido formatado). 21-22: modelo (65=NFC-e, 55=NF-e). 23-25: série. 26-34: número da nota. 35: tipo de emissão. 36-43: código numérico. 44: dígito verificador (módulo 11, pesos 2-9 da direita para a esquerda; resto gera DV 0 quando >= 10).
+
+COMO FUNCIONA NO APP:
+• parseAccessKey() aceita colar com espaços/pontos (extrai só dígitos), valida tamanho, UF, mês e dígito verificador, e decodifica estado, mês/ano, CNPJ, modelo, série e número. Erro claro ao digitar/colar (onAccessKeyInput, caixa #accessKeyInfo).
+• Auto-preenchimento: chave válida sugere a data pelo mês/ano da chave quando o campo está vazio ou ainda no padrão de abertura (dataset.auto; sugestão = dia 01, com aviso para conferir o dia). Se a data do formulário está em outro mês/ano, avisa sem sobrescrever.
+• Duplicidade: findDuplicateAccessKey() avisa já ao colar e de novo antes de salvar (confirmDialog), ignorando o próprio cupom em edição.
+• Salvar com chave inválida continua possível, mas só após confirmação explícita mostrando o motivo.
+• Botão/link "Consultar NFC-e (UF)" no formulário e na lista de cupons, abrindo em nova aba (rel=noopener). Na lista, cupom com chave válida mostra resumo decodificado + chave em grupos de 4; chave inválida é sinalizada.
+• Foto: rótulo deixa claro que é opcional e ocupa espaço. Botão "Remover foto (liberar espaço, mantém a chave)" na lista (removeReceiptPhoto, com confirmação e log) e o remover já existente na edição. Remover foto nunca apaga chave/itens.
+• sw.js VERSION v3.4.
+
+URLS DE CONSULTA (NFCE_CONSULT_URLS, confirmadas em 2026-12-18 nos portais oficiais/padrão ENCAT /nfce/consulta):
+• SC: https://sat.sef.sc.gov.br/nfce/consulta?p=<chave> (URL oficial do QR Code SEF/SC; chave já vai preenchida)
+• PR: https://sped.fazenda.pr.gov.br/NFCe/webservices/sped/nfce/completa?chave=<chave>
+• RS: https://www.sefaz.rs.gov.br/nfce/consulta?p=<chave>
+• SP: https://www.nfce.fazenda.sp.gov.br/consulta?p=<chave>
+• RJ: https://www.fazenda.rj.gov.br/nfce/consulta?p=<chave>
+• MG: https://nfce.fazenda.mg.gov.br/portalnfce?chave=<chave>
+• BA: https://www.sefaz.ba.gov.br/nfce/consulta?p=<chave>
+• GO: https://www.sefaz.go.gov.br/nfce/consulta?p=<chave>
+• DF: https://www.fazenda.df.gov.br/nfce/consulta?p=<chave>
+• Demais UFs: fallback Portal Nacional da NF-e https://www.nfe.fazenda.gov.br/portal/ (não existe portal nacional único de NFC-e; nfce.encat.org não foi confirmado como consulta pública vigente). Portais estaduais podem pedir captcha e/ou colar a chave manualmente; DF pode pedir login gov.br.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Nunca apagar foto de cupom automaticamente; só por ação explícita do usuário.
+• Nova UF só entra em NFCE_CONSULT_URLS com URL oficial confirmada; sem confirmação, mantém fallback.
+• Chave continua salva só com dígitos em receipts[].accessKey (formatação é só exibição).

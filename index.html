@@ -543,13 +543,15 @@
             <input type="hidden" id="receiptId">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="sm:col-span-2"><label for="receiptEstablishment" class="text-xs text-gray-500 uppercase block mb-1">Estabelecimento *</label><input type="text" id="receiptEstablishment" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
-                <div><label for="receiptDate" class="text-xs text-gray-500 uppercase block mb-1">Data *</label><input type="date" id="receiptDate" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
+                <div><label for="receiptDate" class="text-xs text-gray-500 uppercase block mb-1">Data *</label><input type="date" id="receiptDate" onchange="this.dataset.auto=''" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div><label for="receiptTime" class="text-xs text-gray-500 uppercase block mb-1">Horário</label><input type="time" id="receiptTime" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div><label for="receiptTotal" class="text-xs text-gray-500 uppercase block mb-1">Valor total (R$)</label><input type="number" step="0.01" min="0" id="receiptTotal" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
-                <div><label for="receiptAccessKey" class="text-xs text-gray-500 uppercase block mb-1">Chave de acesso (44 dígitos)</label><input type="text" inputmode="numeric" id="receiptAccessKey" maxlength="54" placeholder="0000 0000 0000 ..." class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
+                <div class="sm:col-span-2"><label for="receiptAccessKey" class="text-xs text-gray-500 uppercase block mb-1">Chave de acesso (44 dígitos) — é o registro oficial do cupom</label><input type="text" inputmode="numeric" id="receiptAccessKey" maxlength="70" placeholder="Cole a chave, com ou sem espaços: 0000 0000 0000 ..." oninput="onAccessKeyInput()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                    <div id="accessKeyInfo" class="hidden text-xs mt-1 rounded-lg p-2 border"></div>
+                    <button type="button" id="btnConsultNfce" onclick="openNfceConsultFromForm()" class="hidden mt-2 px-3 py-2 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 rounded-lg text-xs font-bold min-h-[2.75rem]"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Consultar NFC-e no site da SEFAZ</button></div>
                 <div class="sm:col-span-2"><label for="receiptNotes" class="text-xs text-gray-500 uppercase block mb-1">Observações</label><input type="text" id="receiptNotes" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div class="sm:col-span-2">
-                    <label for="receiptPhoto" class="text-xs text-gray-500 uppercase block mb-1">Foto da nota (comprimida automaticamente)</label>
+                    <label for="receiptPhoto" class="text-xs text-gray-500 uppercase block mb-1">Foto da nota (opcional — a chave de acesso já é o registro; a foto ocupa espaço e pode ser removida depois)</label>
                     <input type="file" id="receiptPhoto" accept="image/*" onchange="handleReceiptPhoto(event)" class="w-full text-sm dark:text-gray-300">
                     <div id="receiptPhotoPreview" class="mt-2"></div>
                 </div>
@@ -1755,6 +1757,112 @@
 
         // ================= CUPONS FISCAIS (v3.0) =================
         let receiptPhotoData = '';
+        // ================= CHAVE DE ACESSO INTELIGENTE / NFC-e (v3.4) =================
+        // A chave de 44 dígitos é o registro oficial; foto é opcional/temporária.
+        const UF_POR_CODIGO_IBGE = {'11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO','21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA','31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS','50':'MS','51':'MT','52':'GO','53':'DF'};
+        // URLs de consulta pública confirmadas em 2026-12-18 (portais oficiais das SEFAZ;
+        // padrão /nfce/consulta da lista ENCAT). Não existe portal nacional único de NFC-e:
+        // fallback é o Portal Nacional da NF-e. SC aceita a chave em ?p= (URL do QR Code).
+        const NFCE_CONSULT_URLS = {
+            SC: 'https://sat.sef.sc.gov.br/nfce/consulta?p=',
+            PR: 'https://sped.fazenda.pr.gov.br/NFCe/webservices/sped/nfce/completa',
+            RS: 'https://www.sefaz.rs.gov.br/nfce/consulta',
+            SP: 'https://www.nfce.fazenda.sp.gov.br/consulta',
+            RJ: 'https://www.fazenda.rj.gov.br/nfce/consulta',
+            MG: 'https://nfce.fazenda.mg.gov.br/portalnfce',
+            BA: 'https://www.sefaz.ba.gov.br/nfce/consulta',
+            GO: 'https://www.sefaz.go.gov.br/nfce/consulta',
+            DF: 'https://www.fazenda.df.gov.br/nfce/consulta'
+        };
+        const NFCE_CONSULT_FALLBACK = 'https://www.nfe.fazenda.gov.br/portal/';
+        function accessKeyDigits(raw) { return String(raw || '').replace(/\D/g, ''); }
+        function accessKeyCheckDigit(first43) {
+            let sum = 0, weight = 2;
+            for(let i = first43.length - 1; i >= 0; i--) { sum += parseInt(first43[i], 10) * weight; weight = weight === 9 ? 2 : weight + 1; }
+            const dv = 11 - (sum % 11);
+            return dv >= 10 ? 0 : dv;
+        }
+        function formatAccessKey(key) { return accessKeyDigits(key).replace(/(\d{4})(?=\d)/g, '$1 '); }
+        function formatCnpj(cnpj) { const d = accessKeyDigits(cnpj); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d; }
+        function parseAccessKey(raw) {
+            const key = accessKeyDigits(raw);
+            if(!key) return { valid: false, key, error: 'Chave vazia.' };
+            if(key.length !== 44) return { valid: false, key, error: `A chave tem ${key.length} dígito(s); o padrão NF-e/NFC-e é 44.` };
+            const ufCode = key.slice(0, 2), uf = UF_POR_CODIGO_IBGE[ufCode] || '';
+            const year = 2000 + parseInt(key.slice(2, 4), 10), month = parseInt(key.slice(4, 6), 10);
+            const cnpj = key.slice(6, 20), model = key.slice(20, 22), series = key.slice(22, 25), number = key.slice(25, 34);
+            const info = { key, ufCode, uf, year, month, cnpj, cnpjFormatted: formatCnpj(cnpj), model,
+                modelName: model === '65' ? 'NFC-e' : (model === '55' ? 'NF-e' : 'modelo ' + model),
+                series: String(parseInt(series, 10)), number: String(parseInt(number, 10)) };
+            if(!uf) return { valid: false, ...info, error: `Código de UF "${ufCode}" não reconhecido.` };
+            if(month < 1 || month > 12) return { valid: false, ...info, error: `Mês de emissão inválido na chave (${key.slice(4, 6)}).` };
+            if(accessKeyCheckDigit(key.slice(0, 43)) !== parseInt(key[43], 10))
+                return { valid: false, ...info, error: 'Dígito verificador não confere — confira se algum número foi digitado errado.' };
+            return { valid: true, ...info };
+        }
+        function nfceConsultUrl(raw) {
+            const info = parseAccessKey(raw);
+            if(!info.valid) return NFCE_CONSULT_FALLBACK;
+            const base = NFCE_CONSULT_URLS[info.uf];
+            if(!base) return NFCE_CONSULT_FALLBACK;
+            if(info.uf === 'SC') return base + info.key;
+            if(info.uf === 'PR' || info.uf === 'MG') return base + '?chave=' + info.key;
+            return base + '?p=' + info.key;
+        }
+        function findDuplicateAccessKey(raw, excludeId) {
+            const key = accessKeyDigits(raw); if(!key) return null;
+            return (appData.receipts || []).find(r => r.id !== excludeId && accessKeyDigits(r.accessKey) === key) || null;
+        }
+        function accessKeySummary(info) {
+            return `${info.modelName} de ${info.uf} · emissão ${String(info.month).padStart(2, '0')}/${info.year} · CNPJ ${info.cnpjFormatted} · nº ${info.number} (série ${info.series})`;
+        }
+        function onAccessKeyInput() {
+            const input = document.getElementById('receiptAccessKey'); if(!input) return;
+            const infoEl = document.getElementById('accessKeyInfo');
+            const btn = document.getElementById('btnConsultNfce');
+            const digits = accessKeyDigits(input.value);
+            if(!digits) { infoEl.classList.add('hidden'); btn.classList.add('hidden'); return; }
+            const info = parseAccessKey(digits);
+            infoEl.classList.remove('hidden');
+            if(!info.valid) {
+                infoEl.className = 'text-xs mt-1 rounded-lg p-2 border bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300';
+                infoEl.textContent = '⚠️ ' + info.error + (digits.length < 44 ? ` (${digits.length}/44 dígitos)` : '');
+                btn.classList.add('hidden');
+                return;
+            }
+            let msg = '✅ Chave válida — ' + accessKeySummary(info) + '.';
+            const dateEl = document.getElementById('receiptDate');
+            const suggested = `${info.year}-${String(info.month).padStart(2, '0')}-01`;
+            if(dateEl && (!dateEl.value || dateEl.dataset.auto)) {
+                if(dateEl.value !== suggested) { dateEl.value = suggested; msg += ' Data sugerida pelo mês da chave — confira o dia da compra.'; }
+                dateEl.dataset.auto = '';
+            } else if(dateEl && dateEl.value && !dateEl.value.startsWith(`${info.year}-${String(info.month).padStart(2, '0')}`)) {
+                msg += ' ⚠️ A data do formulário está em outro mês/ano que o da chave — confira.';
+            }
+            const dup = findDuplicateAccessKey(digits, document.getElementById('receiptId').value);
+            if(dup) msg += ` ⚠️ Já existe cupom com esta chave: ${dup.establishment || 'sem estabelecimento'} (${fmtMoney(dup.total)}).`;
+            infoEl.className = 'text-xs mt-1 rounded-lg p-2 border bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200';
+            infoEl.textContent = msg;
+            btn.classList.remove('hidden');
+            btn.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Consultar ${info.modelName} (${info.uf}) no site da SEFAZ`;
+        }
+        function openNfceConsult(raw) { window.open(nfceConsultUrl(raw), '_blank', 'noopener'); }
+        function openNfceConsultFromForm() { openNfceConsult(document.getElementById('receiptAccessKey').value); }
+        function receiptKeyHtml(r) {
+            const info = parseAccessKey(r.accessKey);
+            if(!info.valid) return `<div class="text-[10px] text-amber-600 mt-1 break-all">Chave: ${esc(formatAccessKey(r.accessKey))} (inválida: ${esc(info.error)})</div>`;
+            return `<div class="text-[11px] text-gray-500 mt-1">${esc(accessKeySummary(info))}<div class="text-[10px] text-gray-400 break-all">Chave: ${esc(formatAccessKey(info.key))}</div>
+                <a href="${esc(nfceConsultUrl(info.key))}" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 rounded text-[11px] font-bold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Consultar ${esc(info.modelName)} (${esc(info.uf)})</a></div>`;
+        }
+        async function removeReceiptPhoto(encId) {
+            const id = decArg(encId);
+            const r = (appData.receipts || []).find(x => x.id === id); if(!r || !r.photo) return;
+            if(!await confirmDialog(`Remover a foto do cupom de ${r.establishment || 'sem estabelecimento'}?\nA chave de acesso e os itens continuam guardados; só a imagem sai, liberando espaço.`, {title:'Remover foto', danger:true, okLabel:'Remover foto'})) return;
+            r.photo = '';
+            addLog('Removeu Foto de Cupom', `${r.establishment || ''} — chave mantida`);
+            renderReceipts(); manualSaveSilent(); toast('Foto removida. A chave de acesso continua guardada.', 'success');
+        }
+
         function openReceipts() {
             const ref = document.getElementById('receiptPeriodRef'); if(ref && !ref.value) ref.value = new Date().toISOString().slice(0,10);
             renderReceipts(); openModal('receiptsModal');
@@ -1787,9 +1895,9 @@
                         <div class="mt-1 ${isReadOnly ? 'hidden' : ''}"><button onclick="editReceipt('${encArg(r.id)}')" aria-label="Editar cupom" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteReceipt('${encArg(r.id)}')" aria-label="Excluir cupom" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div></div>
                     </div>
                     ${itemsTxt ? `<div class="text-xs text-gray-600 dark:text-gray-400 mt-1">${itemsTxt}</div>` : ''}
-                    ${r.accessKey ? `<div class="text-[10px] text-gray-400 mt-1 break-all">Chave: ${esc(r.accessKey)}</div>` : ''}
+                    ${r.accessKey ? receiptKeyHtml(r) : ''}
                     ${r.notes ? `<div class="text-xs text-gray-500 mt-1">${esc(r.notes)}</div>` : ''}
-                    ${r.photo ? `<img src="${esc(r.photo)}" alt="Foto da nota fiscal" class="mt-2 max-h-40 rounded border dark:border-gray-700">` : ''}
+                    ${r.photo ? `<img src="${esc(r.photo)}" alt="Foto da nota fiscal" class="mt-2 max-h-40 rounded border dark:border-gray-700">${isReadOnly ? '' : `<button type="button" onclick="removeReceiptPhoto('${encArg(r.id)}')" class="block mt-1 text-xs text-red-500 underline">Remover foto (liberar espaço, mantém a chave)</button>`}` : ''}
                 </div>`;
             }).join('');
         }
@@ -1810,7 +1918,7 @@
             document.getElementById('receiptModalTitle').textContent = receipt ? 'Editar Cupom Fiscal' : 'Novo Cupom Fiscal';
             document.getElementById('receiptId').value = receipt ? receipt.id : '';
             document.getElementById('receiptEstablishment').value = receipt ? (receipt.establishment||'') : '';
-            document.getElementById('receiptDate').value = receipt ? (receipt.date||'') : new Date().toISOString().slice(0,10);
+            const dateEl = document.getElementById('receiptDate'); dateEl.value = receipt ? (receipt.date||'') : new Date().toISOString().slice(0,10); dateEl.dataset.auto = receipt ? '' : '1';
             document.getElementById('receiptTime').value = receipt ? (receipt.time||'') : '';
             document.getElementById('receiptTotal').value = receipt ? (receipt.total ?? '') : '';
             document.getElementById('receiptAccessKey').value = receipt ? (receipt.accessKey||'') : '';
@@ -1824,6 +1932,7 @@
             document.getElementById('receiptApplyStock').disabled = applied;
             document.getElementById('receiptAppliedNote').classList.toggle('hidden', !applied);
             renderReceiptPhotoPreview();
+            onAccessKeyInput();
             openModal('receiptModal');
         }
         function editReceipt(encId) { const r = (appData.receipts||[]).find(x=>x.id===decArg(encId)); if(r) openReceiptModal(r); }
@@ -1855,8 +1964,16 @@
             const date = document.getElementById('receiptDate').value;
             if(!establishment || !date) { toast('Estabelecimento e data são obrigatórios.', 'warning'); return; }
             const accessKey = document.getElementById('receiptAccessKey').value.replace(/\D/g,'');
-            if(accessKey && accessKey.length !== 44) {
-                if(!await confirmDialog(`A chave de acesso tem ${accessKey.length} dígitos (o padrão da NF-e/NFC-e é 44). Salvar assim mesmo?`, {title:'Chave de acesso'})) return;
+            if(accessKey) {
+                const parsedKey = parseAccessKey(accessKey);
+                if(!parsedKey.valid) {
+                    if(!await confirmDialog(`Chave de acesso inválida: ${parsedKey.error}\nSalvar assim mesmo?`, {title:'Chave de acesso'})) return;
+                }
+                const currentId = document.getElementById('receiptId').value;
+                const dup = findDuplicateAccessKey(accessKey, currentId);
+                if(dup) {
+                    if(!await confirmDialog(`Já existe um cupom com esta chave de acesso: ${dup.establishment || 'sem estabelecimento'}${dup.date ? ' em ' + new Date(dup.date+'T12:00:00').toLocaleDateString('pt-BR') : ''} (${fmtMoney(dup.total)}).\nSalvar mesmo assim, duplicando o cupom?`, {title:'Cupom duplicado', okLabel:'Salvar mesmo assim'})) return;
+                }
             }
             const rows = Array.from(document.querySelectorAll('.receipt-item-row')).map(row => ({
                 name: row.querySelector('.ri-name').value.trim(),
