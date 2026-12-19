@@ -432,3 +432,24 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • O script nunca resolve captcha nem faz requisição: quem abre e valida a consulta é o Fábio; o script só lê a página aberta.
 • Nova SEFAZ no @match só com domínio oficial confirmado (mesma regra das URLs da v3.4).
 • Ao corrigir o parser, subir a @version do script para o Tampermonkey oferecer atualização.
+---
+
+## Versão 3.8 — Visualização rápida somente leitura (2026-12-18)
+
+Pedido do Fábio: um botão/tela de visualização rápida para ver só a lista do estoque, sem muito detalhe, com pesquisa e filtros por todas as opções — pensado para conferir no mercado/cozinha, inclusive pela Bruna.
+
+COMO FICOU:
+• Botão grande "Visualização rápida" (olho) na linha de ações do dia a dia da tela principal, ao lado de Adicionar cupom fiscal, Cadastro Rápido e Lista de Compras (grade 2 colunas no celular, 4 no desktop).
+• Tela é o modal #quickViewModal (hidden/flex, X no canto + Fechar no rodapé, folha inferior no celular como os demais). SOMENTE LEITURA: nenhum botão de editar/excluir, nenhum campo editável além de pesquisa/filtros; tocar num item não faz nada de propósito — editar continua na tela principal. Não é o antigo modo somente leitura (removido na v3.7): é uma tela de conferência separada, sem esconder ações do resto do app.
+• Lista enxuta: nome em destaque, quantidade + unidade em pílula grande à direita, semáforo do estoque (Crítico/Atenção/Normal/Sem quantidade, via getItemStatus) e selo de validade só quando importa (vencido, vence hoje/amanhã, em até 30 dias, com a data). Categoria, tags, preço, estabelecimento e código de barras NÃO aparecem na linha — são filtro, não detalhe.
+• Pesquisa instantânea por nome (sem diferenciar acento/caixa) e por código de barras (trecho de dígitos).
+• Filtros combináveis (E lógico), todos com opção "todos/todas" e, onde faz sentido, "sem ...": categoria, subcategoria (acompanha a categoria escolhida), tag, estado do estoque (crítico/atenção/normal/sem quantidade), validade (vencido, vence em até 7 dias, vence em até 30 dias, sem validade), estabelecimento, com/sem código de barras. Opções nascem dos dados reais (categorias/subcategorias/tags cadastradas + valores presentes nos itens; estabelecimentos dos itens), então opção nova aparece sozinha.
+• Ordenação: nome, quantidade crescente, quantidade decrescente (quantidade não numérica sempre por último nas duas), validade mais próxima (sem validade por último), categoria (sem categoria por último; desempate por nome).
+• Contador "N de M itens" ao vivo (aria-live) e botão "Limpar filtros" (limpa pesquisa, filtros e volta a ordenação para nome). Estado vazio amigável quando o recorte não tem item.
+• Estado próprio e isolado (quickViewState + getQuickViewItems/renderQuickView/renderQuickViewFilters/openQuickView): não altera os filtros da tela principal nem os da lista de compras, não grava nada no appData/localStorage/sync — é só leitura da base já sincronizada, funciona offline igual ao resto.
+• sw.js VERSION v3.8.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Visualização rápida nunca ganha edição/exclusão nem detalhe pesado sem pedido explícito do Fábio; a graça dela é ser enxuta e segura para conferir.
+• Filtro novo de item deve entrar também aqui quando fizer sentido para conferência (é a tela de "filtrar por tudo que é opção").
+• Não confundir com o modo somente leitura removido na v3.7: aquele escondia ações do app inteiro e continua fora.

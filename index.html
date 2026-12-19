@@ -115,6 +115,9 @@
             button[class] { transition: none; }
             button[class]:active { transform: none; }
         }
+        /* Visualização rápida (v3.8): conferir sem editar, no mercado/cozinha */
+        #quickViewList .quick-view-item { min-height: 4rem; }
+        #quickViewFilters select { width: 100%; }
         /* Item de menu que aparece só com pessoas cadastradas (v3.3) */
         #menuSwitchPerson:not(.hidden) { display: block; }
     </style>
@@ -244,11 +247,12 @@
                 <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-11 pr-4 py-3 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
             </div>
 
-            <!-- Ações do dia a dia (v3.7): cupom, cadastro rápido e lista em destaque -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-teal-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-receipt mr-2 text-lg"></i> Adicionar cupom fiscal</button>
-                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-emerald-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-bolt mr-2 text-lg"></i> Cadastro Rápido</button>
-                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-orange-500/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-cart-shopping mr-2 text-lg"></i> Lista de Compras</button>
+            <!-- Ações do dia a dia (v3.7/v3.8): cupom, cadastro rápido, lista e conferência em destaque -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-teal-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-receipt mr-2 text-lg" aria-hidden="true"></i> Adicionar cupom fiscal</button>
+                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-emerald-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-bolt mr-2 text-lg" aria-hidden="true"></i> Cadastro Rápido</button>
+                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-orange-500/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-cart-shopping mr-2 text-lg" aria-hidden="true"></i> Lista de Compras</button>
+                <button onclick="openQuickView()" aria-label="Abrir visualização rápida do estoque" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-indigo-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-eye mr-2 text-lg" aria-hidden="true"></i> Visualização rápida</button>
             </div>
             <!-- Ações secundárias -->
             <div class="flex flex-wrap gap-2">
@@ -393,6 +397,50 @@
                     <button onclick="shareWhatsApp()" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition min-h-[2.75rem]"><i class="fa-brands fa-whatsapp"></i> Enviar</button>
                 </div>
                 <button onclick="closeModal('shoppingListModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Visualização Rápida (v3.8): somente leitura, para conferir no mercado/cozinha -->
+    <div id="quickViewModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-5 sm:p-6 rounded-2xl w-full max-w-3xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]" role="document" aria-labelledby="quickViewTitle"><button type="button" onclick="closeModal('quickViewModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 id="quickViewTitle" class="text-xl font-bold mb-1"><i class="fa-solid fa-eye text-indigo-600 dark:text-indigo-300 mr-2" aria-hidden="true"></i> Visualização rápida</h2>
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">Só para conferir o que tem em casa. Nada aqui edita ou apaga itens.</p>
+
+            <div class="relative w-full mb-3">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+                <label for="quickViewSearch" class="sr-only">Pesquisar por nome ou código de barras</label>
+                <input type="search" id="quickViewSearch" oninput="renderQuickView()" placeholder="Pesquisar nome ou código de barras..." autocomplete="off" class="w-full pl-11 pr-4 py-3 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
+            </div>
+
+            <div id="quickViewFilters" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3" aria-label="Filtros da visualização rápida">
+                <div><label for="quickViewCat" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Categoria</label><select id="quickViewCat" onchange="setQuickViewFilter('cat', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                <div><label for="quickViewSubcat" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Subcategoria</label><select id="quickViewSubcat" onchange="setQuickViewFilter('subcat', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                <div><label for="quickViewTag" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Tag</label><select id="quickViewTag" onchange="setQuickViewFilter('tag', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                <div><label for="quickViewStatus" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Estoque</label><select id="quickViewStatus" onchange="setQuickViewFilter('status', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">Todos os estados</option><option value="red">🔴 Crítico</option><option value="orange">🟠 Atenção</option><option value="green">🟢 Normal</option><option value="none">⚪ Sem quantidade</option>
+                </select></div>
+                <div><label for="quickViewExpiry" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Validade</label><select id="quickViewExpiry" onchange="setQuickViewFilter('expiry', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">Todas as validades</option><option value="expired">Vencido</option><option value="7">Vence em até 7 dias</option><option value="30">Vence em até 30 dias</option><option value="none">Sem validade</option>
+                </select></div>
+                <div><label for="quickViewEstablishment" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Estabelecimento</label><select id="quickViewEstablishment" onchange="setQuickViewFilter('establishment', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                <div><label for="quickViewBarcode" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Código de barras</label><select id="quickViewBarcode" onchange="setQuickViewFilter('barcode', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">Com ou sem código</option><option value="with">Com código</option><option value="without">Sem código</option>
+                </select></div>
+                <div><label for="quickViewSort" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Ordenar por</label><select id="quickViewSort" onchange="setQuickViewFilter('sort', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="name">Nome</option><option value="qtyAsc">Quantidade: menor primeiro</option><option value="qtyDesc">Quantidade: maior primeiro</option><option value="expiry">Validade mais próxima</option><option value="category">Categoria</option>
+                </select></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <p id="quickViewCount" class="text-sm font-bold text-gray-700 dark:text-gray-200" role="status" aria-live="polite"></p>
+                <button type="button" onclick="clearQuickViewFilters()" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/25 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-800 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-filter-circle-xmark mr-1" aria-hidden="true"></i> Limpar filtros</button>
+            </div>
+
+            <div id="quickViewList" class="flex-grow overflow-y-auto space-y-2 border border-indigo-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-4 bg-indigo-50/40 dark:bg-gray-900/30" aria-label="Itens do estoque"></div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="closeModal('quickViewModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
@@ -2720,6 +2768,179 @@ Outro item;;1;3,78;Alimentos</pre>
         function getShoppingText() { const checkedIds = Array.from(document.querySelectorAll('.shopping-cb:checked')).map(cb=>cb.value); if(checkedIds.length===0) return "Lista vazia."; const showQtd = document.getElementById('chkShowQtdInList').checked; let txt = "*COMPRAS - EMOHOUSE:*\n\n"; checkedIds.forEach(id => { const it = appData.items.find(x=>x.id===id); if(it) txt += `[ ] ${it.name} ${showQtd ? `(Tem: ${it.qty||0})` : ''}\n`; }); return txt; }
         function copyShoppingList() { const txt = getShoppingText(); const out = document.getElementById('shoppingTextOutput'); out.value = txt; out.classList.remove('hidden'); out.select(); out.setSelectionRange(0, 99999); try { document.execCommand('copy'); toast("Lista copiada com sucesso!", 'success'); } catch(e) { toast("Erro ao copiar. Selecione o texto e copie manualmente.", 'error'); } }
         function shareWhatsApp() { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(getShoppingText())}`, '_blank'); }
+
+        // ================= VISUALIZAÇÃO RÁPIDA (v3.8) =================
+        // Tela somente leitura para conferir a despensa no mercado/cozinha.
+        // Estado próprio e isolado: não altera os filtros da tela principal,
+        // da lista de compras nem qualquer dado do appData. Tocar num item
+        // não faz nada de propósito — editar continua na tela principal.
+        const QUICK_VIEW_NONE = '__none__';
+        let quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name' };
+        function normalizeQuickViewText(value) {
+            return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+        function quickViewUnique(values) {
+            return [...new Set((values || []).map(v => String(v ?? '').trim()).filter(Boolean))]
+                .sort((a,b) => a.localeCompare(b, 'pt-BR', { sensitivity:'base' }));
+        }
+        function quickViewMatchesExpiry(item, filter) {
+            if(!filter) return true;
+            const days = expiryDays(item);
+            if(filter === 'none') return days === null;
+            if(days === null) return false;
+            if(filter === 'expired') return days < 0;
+            if(filter === '7') return days >= 0 && days <= 7;
+            if(filter === '30') return days >= 0 && days <= 30;
+            return true;
+        }
+        function getQuickViewItems(items, state) {
+            const st = { ...quickViewState, ...(state || {}) };
+            const query = normalizeQuickViewText(st.query);
+            const queryDigits = String(st.query || '').replace(/\D/g, '');
+            const filtered = (items || []).filter(item => {
+                const matchesSearch = !query
+                    || normalizeQuickViewText(item.name).includes(query)
+                    || (!!queryDigits && barcodeDigits(item.barcode).includes(queryDigits));
+                const matchesCat = !st.cat || (st.cat === QUICK_VIEW_NONE ? !String(item.cat || '').trim() : item.cat === st.cat);
+                const matchesSubcat = !st.subcat || (st.subcat === QUICK_VIEW_NONE ? !String(item.subcat || '').trim() : item.subcat === st.subcat);
+                const tags = Array.isArray(item.tags) ? item.tags : [];
+                const matchesTag = !st.tag || (st.tag === QUICK_VIEW_NONE ? tags.length === 0 : tags.includes(st.tag));
+                const matchesStatus = !st.status || getItemStatus(item) === st.status;
+                const matchesEstablishment = !st.establishment
+                    || (st.establishment === QUICK_VIEW_NONE ? !String(item.establishment || '').trim() : item.establishment === st.establishment);
+                const hasBarcode = !!barcodeDigits(item.barcode);
+                const matchesBarcode = !st.barcode || (st.barcode === 'with' ? hasBarcode : st.barcode === 'without' ? !hasBarcode : true);
+                return matchesSearch && matchesCat && matchesSubcat && matchesTag && matchesStatus
+                    && quickViewMatchesExpiry(item, st.expiry) && matchesEstablishment && matchesBarcode;
+            });
+            const byName = (a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR', { sensitivity:'base' });
+            filtered.sort((a,b) => {
+                if(st.sort === 'qtyAsc' || st.sort === 'qtyDesc') {
+                    const qa = parseQty(a.qty), qb = parseQty(b.qty);
+                    const aMissing = isNaN(qa), bMissing = isNaN(qb);
+                    if(aMissing !== bMissing) return aMissing ? 1 : -1; // sem número sempre por último
+                    if(!aMissing && qa !== qb) return st.sort === 'qtyAsc' ? qa - qb : qb - qa;
+                } else if(st.sort === 'expiry') {
+                    const da = expiryDays(a), db = expiryDays(b);
+                    if((da === null) !== (db === null)) return da === null ? 1 : -1; // sem validade por último
+                    if(da !== null && db !== null && da !== db) return da - db;
+                } else if(st.sort === 'category') {
+                    const ca = String(a.cat || ''), cb = String(b.cat || '');
+                    if((!ca) !== (!cb)) return ca ? -1 : 1; // sem categoria por último
+                    const byCat = ca.localeCompare(cb, 'pt-BR', { sensitivity:'base' });
+                    if(byCat) return byCat;
+                }
+                return byName(a,b);
+            });
+            return filtered;
+        }
+        function quickViewOptions(values, selected, allLabel, noneLabel) {
+            let html = `<option value="">${esc(allLabel)}</option>`;
+            if(noneLabel) html += `<option value="${QUICK_VIEW_NONE}"${selected === QUICK_VIEW_NONE ? ' selected' : ''}>${esc(noneLabel)}</option>`;
+            html += values.map(v => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(v)}</option>`).join('');
+            return html;
+        }
+        function renderQuickViewFilters() {
+            const items = appData.items || [];
+            const categories = quickViewUnique([...(appData.categories || []).map(c => c.name), ...items.map(i => i.cat)]);
+            if(quickViewState.cat && quickViewState.cat !== QUICK_VIEW_NONE && !categories.includes(quickViewState.cat)) quickViewState.cat = '';
+
+            let subcategories;
+            if(quickViewState.cat === QUICK_VIEW_NONE) {
+                subcategories = quickViewUnique(items.filter(i => !String(i.cat || '').trim()).map(i => i.subcat));
+            } else if(quickViewState.cat) {
+                const category = (appData.categories || []).find(c => c.name === quickViewState.cat);
+                subcategories = quickViewUnique([...((category && category.subcats) || []), ...items.filter(i => i.cat === quickViewState.cat).map(i => i.subcat)]);
+            } else {
+                subcategories = quickViewUnique([...(appData.categories || []).flatMap(c => c.subcats || []), ...items.map(i => i.subcat)]);
+            }
+            if(quickViewState.subcat && quickViewState.subcat !== QUICK_VIEW_NONE && !subcategories.includes(quickViewState.subcat)) quickViewState.subcat = '';
+
+            const tags = quickViewUnique([...(appData.tags || []), ...items.flatMap(i => Array.isArray(i.tags) ? i.tags : [])]);
+            if(quickViewState.tag && quickViewState.tag !== QUICK_VIEW_NONE && !tags.includes(quickViewState.tag)) quickViewState.tag = '';
+            const establishments = quickViewUnique(items.map(i => i.establishment));
+            if(quickViewState.establishment && quickViewState.establishment !== QUICK_VIEW_NONE && !establishments.includes(quickViewState.establishment)) quickViewState.establishment = '';
+
+            const setOptions = (id, html, value) => { const el = document.getElementById(id); if(el) { el.innerHTML = html; el.value = value || ''; } };
+            setOptions('quickViewCat', quickViewOptions(categories, quickViewState.cat, 'Todas as categorias', 'Sem categoria'), quickViewState.cat);
+            setOptions('quickViewSubcat', quickViewOptions(subcategories, quickViewState.subcat, 'Todas as subcategorias', 'Sem subcategoria'), quickViewState.subcat);
+            setOptions('quickViewTag', quickViewOptions(tags, quickViewState.tag, 'Todas as tags', 'Sem tag'), quickViewState.tag);
+            setOptions('quickViewEstablishment', quickViewOptions(establishments, quickViewState.establishment, 'Todos os estabelecimentos', 'Sem estabelecimento'), quickViewState.establishment);
+            ['quickViewStatus','quickViewExpiry','quickViewBarcode','quickViewSort'].forEach(id => {
+                const key = id.replace('quickView','').toLowerCase();
+                const el = document.getElementById(id); if(el) el.value = quickViewState[key] || (key === 'sort' ? 'name' : '');
+            });
+        }
+        function setQuickViewFilter(key, value) {
+            quickViewState[key] = value;
+            if(key === 'cat') renderQuickViewFilters(); // subcategorias acompanham a categoria
+            renderQuickView();
+        }
+        function clearQuickViewFilters() {
+            quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name' };
+            const search = document.getElementById('quickViewSearch'); if(search) search.value = '';
+            renderQuickViewFilters();
+            renderQuickView();
+        }
+        function quickViewStatusMeta(status) {
+            return {
+                red: { label:'Crítico', dot:'bg-red-500', pill:'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/25 dark:text-red-200 dark:border-red-800' },
+                orange: { label:'Atenção', dot:'bg-orange-500', pill:'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/25 dark:text-orange-200 dark:border-orange-800' },
+                green: { label:'Normal', dot:'bg-emerald-500', pill:'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/25 dark:text-emerald-200 dark:border-emerald-800' },
+                none: { label:'Sem quantidade', dot:'bg-gray-400', pill:'bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700' }
+            }[status] || { label:'Sem quantidade', dot:'bg-gray-400', pill:'bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700' };
+        }
+        function quickViewExpiryBadge(item) {
+            const days = expiryDays(item);
+            if(days === null || days > 30) return '';
+            const date = /^\d{4}-\d{2}-\d{2}/.test(String(item.expiry || ''))
+                ? String(item.expiry).slice(0,10).split('-').reverse().join('/') : '';
+            let label, classes;
+            if(days < 0) { label = `Vencido há ${Math.abs(days)} dia${Math.abs(days) === 1 ? '' : 's'}`; classes = 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-200'; }
+            else if(days === 0) { label = 'Vence hoje'; classes = 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-200'; }
+            else if(days === 1) { label = 'Vence amanhã'; classes = 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-200'; }
+            else if(days <= 7) { label = `Vence em ${days} dias`; classes = 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-200'; }
+            else { label = `Vence em ${days} dias`; classes = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'; }
+            return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold ${classes}"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i>${esc(label)}${date ? ` · ${esc(date)}` : ''}</span>`;
+        }
+        function renderQuickView() {
+            const search = document.getElementById('quickViewSearch');
+            if(search) quickViewState.query = search.value;
+            const listEl = document.getElementById('quickViewList');
+            const countEl = document.getElementById('quickViewCount');
+            if(!listEl || !countEl) return;
+            const total = (appData.items || []).length;
+            const list = getQuickViewItems(appData.items || [], quickViewState);
+            countEl.textContent = `${list.length} de ${total} ${total === 1 ? 'item' : 'itens'}`;
+            if(!list.length) {
+                listEl.innerHTML = `<div class="p-8 text-center text-gray-500 dark:text-gray-400"><i class="fa-solid fa-eye-slash text-3xl mb-2 text-indigo-300 dark:text-indigo-700" aria-hidden="true"></i><p class="text-sm font-bold">Nenhum item neste recorte.</p><p class="text-xs mt-1">Tente outra pesquisa ou limpe os filtros.</p></div>`;
+                return;
+            }
+            listEl.innerHTML = list.map(item => {
+                const meta = quickViewStatusMeta(getItemStatus(item));
+                const qty = String(item.qty ?? '').trim();
+                const qtyText = qty ? `${qty}${item.unit ? ' ' + item.unit : ''}` : 'sem qtd';
+                return `<article class="quick-view-item flex items-center gap-3 bg-white/90 dark:bg-darkcard border border-white dark:border-gray-700 rounded-3xl px-4 py-3 shadow-sm shadow-indigo-100/50 dark:shadow-black/10">
+                    <span class="w-3 h-3 rounded-full shrink-0 ${meta.dot}" aria-hidden="true"></span>
+                    <div class="flex-grow min-w-0">
+                        <h3 class="font-bold text-[15px] leading-snug break-words">${esc(item.name || 'Item sem nome')}</h3>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span class="inline-flex px-2 py-0.5 rounded-full border text-[11px] font-bold ${meta.pill}">${esc(meta.label)}</span>
+                            ${quickViewExpiryBadge(item)}
+                        </div>
+                    </div>
+                    <div class="shrink-0 text-right" aria-label="Quantidade: ${esc(qtyText)}">
+                        <span class="inline-flex items-baseline px-3 py-1.5 rounded-full bg-indigo-600 text-white font-extrabold text-base leading-none shadow-sm shadow-indigo-600/25">${esc(qtyText)}</span>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+        function openQuickView() {
+            renderQuickViewFilters();
+            renderQuickView();
+            openModal('quickViewModal');
+            setTimeout(() => { const search = document.getElementById('quickViewSearch'); if(search) search.focus(); }, 50);
+        }
 
         // ================= CONFIGS E RELATÓRIOS SIMPLES =================
         function applySettingsUI() { document.getElementById('setExpiry').checked=appData.settings.showExpiry; document.getElementById('setEstablishment').checked=appData.settings.showEstablishment; document.getElementById('setPrice').checked=appData.settings.showPrice; document.getElementById('setEnableQuickFilters').checked=appData.settings.enableQuickFilters; document.getElementById('setEnableCatFilters').checked=appData.settings.enableCatFilters; document.getElementById('setBudgetCycleDay').value=appData.settings.budgetCycleDay ?? 1; document.getElementById('setDefaultAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('setDefaultAlertOrange').value=appData.settings.defaultAlertOrange ?? 3; toggleExtraColumns(); }
