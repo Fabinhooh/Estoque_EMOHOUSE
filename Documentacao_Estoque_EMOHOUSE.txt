@@ -562,3 +562,28 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Função nova da "casa inteligente" nasce com interruptor em Configurações → Casa inteligente e padrão documentado aqui.
 • Validade nunca é obrigatória nem vira interrogatório: no máximo a pergunta única opcional pós-cupom, respeitando expiryMode.
 • Alexa continua fora até decisão do Fábio (versão futura; caminho provável: ponte via lista/Dollinho primeiro, skill própria ou Home Assistant depois).
+
+---
+
+## Versão 5.1 — Refinamentos a partir de prints reais (2026-12-18)
+
+Pedidos do Fábio numerados por ele (1 e 2 juntos; depois 3, 4, 5, 6, 7 e 9 — não há 8), a partir de screenshots do aparelho dele. Nenhum dado apagado; nenhum ID/função removido; sync/offline/local intactos.
+
+COMO FICOU:
+• 1/2 Cupons Fiscais legíveis e recolhidos: cartões alternam fundo branco e cinza suave (tons equivalentes no tema escuro), com borda e espaçamento claros. Cada cupom nasce recolhido mostrando só estabelecimento, data/hora, total, nº de itens e "lançado no estoque"; o botão "Detalhes" (aria-expanded/aria-controls, alvo de 44px) expande no lugar — sem re-renderizar a lista, preservando filtros e rolagem — e revela itens, chave de acesso com consulta NFC-e, observações, foto e os botões Editar/Excluir com rótulo escrito. expandedReceiptIds (só em memória) lembra o que está aberto entre renderizações; toggleReceiptDetails alterna sem perder posição.
+• 3 Microfone na Visualização rápida: botão de voz dentro do campo de pesquisa (btnVoiceQuickView), mesma infraestrutura e mesmo interruptor voiceSearch da v5.0; falar preenche a busca e filtra na hora. Sem suporte ou com o interruptor desligado, o botão some.
+• 4 Menu do usuário: "Arquivos e backup" voltou à cor padrão dos demais itens (texto e ícone cinza como os outros; saiu o azul de destaque).
+• 5 Painel Administrativo próprio: a seção Administrativo saiu de dentro de Arquivos e backup (que ficou só com Backup JSON e Relatórios) e virou modal próprio (adminModal, X + Fechar, modalStack), com opção "Painel Administrativo" no menu do usuário logo abaixo de "Arquivos e backup". Todo o conteúdo foi junto: baixar CSV estrutural em lote, upload CSV em lote e zerar base exigindo digitar ZERAR. exportBatchCSV/handleBatchCSVUpload fecham o adminModal. O id filesAdminTitle foi mantido dentro do novo modal.
+• 6 Ordem das três portas: Manual, Rapidamente, Automatizado (Automatizado foi para baixo).
+• 7 Ditado no Rapidamente: botão "Ditar item" (btnVoiceQuickAdd) grava item e quantidade por voz pt-BR; cada fala vira uma linha no campo de itens para revisão antes de adicionar, e falas seguintes acumulam linhas (appendQuickAddVoiceLine). A tela e o toast de retorno deixam claro que NÃO gera cupom fiscal: estabelecimento, preço, chave e demais informações fiscais não são registrados — só os itens entram no estoque (o log também registra isso). Números por extenso simples são normalizados (normalizeQuickLineNumbers: um..vinte e dezenas redondas, "meia dúzia"=6, "dúzia"=12; "arroz cinco quilos", "cinco quilos de arroz", "detergente dois") e parseQuickLine usa a normalização também para o texto digitado, sem quebrar os formatos antigos. Mesmo interruptor voiceSearch; sem suporte, botão some e a função avisa elegantemente.
+• 9 Cartões de item compactos: no celular o cartão virou grade enxuta — nome em cima (alvo de 44px), quantidade/categoria à esquerda e ações à direita na mesma faixa — com margens/paddings menores e sem o espaço vazio do print; botões −/+ cresceram para 44px, checkbox maior, tags só ocupam espaço quando existem. Desktop com padding de célula menor. Visualização rápida também compactou um pouco (altura mínima, paddings e respiros menores). Nenhuma informação foi escondida.
+• Voz unificada: startVoiceInput('main'|'quickView'|'quickAdd') com wrappers startVoiceSearch/startQuickViewVoiceSearch/startQuickAddVoice; setupVoiceSearch mostra/esconde os três microfones conforme suporte + interruptor; estado "ouvindo" (classe listening) e erros de permissão tratados igual nos três.
+• sw.js VERSION v5.1.
+
+NOVOS ids: adminModal, btnVoiceQuickView, btnVoiceQuickAdd. Novas funções: toggleReceiptDetails, normalizeQuickLineNumbers, voiceEnabled, appendQuickAddVoiceLine, startVoiceInput, startQuickViewVoiceSearch, startQuickAddVoice. Nenhum removido.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Lista de cupons nasce recolhida e alternada; detalhe pesado mora atrás de "Detalhes", nunca empurrando os outros cupons para fora da tela ao abrir a lista.
+• Administrativo não volta para dentro de Arquivos e backup sem decisão do Fábio; Arquivos é backup/relatório, Painel Administrativo é lote/manutenção.
+• Rapidamente nunca finge ser cupom fiscal: o aviso de que informações fiscais não são registradas faz parte da tela e do retorno.
+• Cartão de item compacto é o padrão; controle novo no cartão precisa caber sem voltar a "engordar" o item.
