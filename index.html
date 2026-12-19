@@ -237,6 +237,7 @@
                 <span class="hidden sm:block text-[11px] text-gray-500 dark:text-gray-400 leading-tight">a despensa da casa</span></span>
             </div>
             <div class="flex items-center gap-3">
+                <button type="button" onclick="openQuickView()" aria-label="Visualização rápida do estoque" title="Visualização rápida" class="w-11 h-11 flex items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-indigo-50 dark:hover:bg-gray-800 transition"><i class="fa-solid fa-eye text-lg" aria-hidden="true"></i></button>
                 <button onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" class="text-gray-500 hover:text-primary transition">
                     <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
                 </button>
@@ -268,7 +269,7 @@
                 <i class="fa-solid fa-database mr-1"></i> Base Atualizada: <span id="lastUpdatedText" class="font-bold">Nunca</span>
                 <span id="syncStatus" class="ml-2 font-bold" role="status" aria-label="Estado da sincronização"></span>
             </span>
-            <span class="text-[10px] text-blue-600 dark:text-blue-400 hidden sm:block font-bold">Lembre-se de sempre Salvar antes de Exportar!</span>
+            <span class="text-[10px] text-blue-600 dark:text-blue-400 hidden sm:block font-bold">Salva e sincroniza automaticamente</span>
         </div>
 
         <!-- Painel de Validades -->
@@ -279,48 +280,62 @@
             
             <div class="relative w-full">
                 <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-11 pr-4 py-3 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
+                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-12 pr-4 py-4 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-base focus:ring-2 focus:ring-primary outline-none shadow-inner">
             </div>
 
-            <!-- Ações do dia a dia (v3.7/v3.8): cupom, cadastro rápido, lista e conferência em destaque -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-teal-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-receipt mr-2 text-lg" aria-hidden="true"></i> Adicionar cupom fiscal</button>
-                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-emerald-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-bolt mr-2 text-lg" aria-hidden="true"></i> Cadastro Rápido</button>
-                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-orange-500/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-cart-shopping mr-2 text-lg" aria-hidden="true"></i> Lista de Compras</button>
-                <button onclick="openQuickView()" aria-label="Abrir visualização rápida do estoque" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-indigo-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-eye mr-2 text-lg" aria-hidden="true"></i> Visualização rápida</button>
-            </div>
-            <!-- Ações secundárias -->
-            <div class="flex flex-wrap gap-2">
-                <button onclick="openItemModal()" class="flex-grow sm:flex-none bg-primary hover:bg-indigo-600 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1"></i> Novo Item</button>
-                <button onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium px-4 py-2 rounded-lg transition min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-2"></i> Cupons Fiscais</button>
-                <button onclick="openHistory()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-history mr-2"></i> Histórico e movimentações</button>
-                <button onclick="manualSaveWithPrompt()" id="btnManualSave" class="flex-grow sm:flex-none bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Agora</button>
-                <button type="button" id="btnSelectionMode" onclick="toggleSelectionMode()" aria-pressed="false" class="flex-grow sm:flex-none bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/20 dark:hover:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-sm font-medium px-4 py-2 rounded-lg transition min-h-[2.75rem]"><i class="fa-solid fa-list-check mr-2" aria-hidden="true"></i> Selecionar p/ compartilhar</button>
-                <div class="relative flex-grow sm:flex-none">
-                    <button onclick="toggleDropdown('manageMenu')" aria-haspopup="true" class="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-bars-progress mr-2"></i> Gerenciar <i class="fa-solid fa-chevron-down ml-2 text-xs"></i></button>
-                    <div id="manageMenu" class="absolute left-0 mt-2 w-full sm:w-48 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-xl shadow-xl hidden transition-all z-20">
-                        <a href="#" onclick="openModal('categoryModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm rounded-t-xl border-b dark:border-gray-700"><i class="fa-solid fa-folder-open w-5 text-yellow-500"></i> Categorias</a>
-                        <a href="#" onclick="openModal('tagsModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-tags w-5 text-blue-500"></i> Filtros (Tags)</a>
-                        <a href="#" onclick="openModal('filesModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm rounded-b-xl"><i class="fa-solid fa-box-archive w-5 text-blue-500"></i> Arquivos e backup</a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Barra de seleção p/ compartilhar (v3.9): aparece no modo seleção -->
-            <div id="selectionBar" class="hidden flex-wrap items-center gap-2 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 rounded-2xl px-3 py-2" aria-label="Seleção de produtos para compartilhar">
-                <span id="selectionCount" class="text-sm font-bold text-violet-800 dark:text-violet-200" role="status" aria-live="polite">Nenhum produto selecionado</span>
-                <button type="button" onclick="selectVisibleItems()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Selecionar visíveis</button>
-                <button type="button" onclick="clearShareSelection()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Limpar seleção</button>
-                <button type="button" id="btnShareMain" onclick="shareFromMain()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm font-bold min-h-[2.75rem] shadow-sm shadow-violet-600/25"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar lista</button>
-                <button type="button" onclick="toggleSelectionMode(false)" class="px-3 py-2 text-sm font-medium text-violet-700 dark:text-violet-300 min-h-[2.75rem]">Sair da seleção</button>
+            <!-- Resumo da casa (v4.0): uma linha, partes tocáveis filtram -->
+            <p id="houseSummary" class="text-sm text-gray-600 dark:text-gray-300 flex flex-wrap items-center gap-x-1.5 gap-y-1" role="status" aria-label="Resumo da casa"></p>
+
+            <!-- Três portas de cupom (v4.0) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" aria-label="Adicionar cupom fiscal">
+                <button type="button" onclick="openReceiptDoor('manual')" class="bg-teal-600 hover:bg-teal-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-teal-600/25 flex justify-center items-center gap-2 min-h-[3.25rem] text-center"><i class="fa-solid fa-pen-to-square text-lg" aria-hidden="true"></i> Adicionar Cupom Fiscal Manual</button>
+                <button type="button" onclick="openReceiptDoor('auto')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-indigo-600/25 flex justify-center items-center gap-2 min-h-[3.25rem] text-center"><i class="fa-solid fa-wand-magic-sparkles text-lg" aria-hidden="true"></i> Adicionar Cupom Fiscal Automatizado</button>
+                <button type="button" onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-bold px-3 py-4 rounded-2xl transition shadow-md shadow-emerald-600/25 flex justify-center items-center gap-2 min-h-[3.25rem] text-center"><i class="fa-solid fa-bolt text-lg" aria-hidden="true"></i> Adicionar Cupom Fiscal Rapidamente</button>
             </div>
 
-            <button id="btnToggleFilters" onclick="toggleFilters()" class="text-xs text-gray-500 hover:text-primary text-left font-medium mt-1 w-max"><i class="fa-solid fa-filter mr-1"></i> Exibir/Ocultar Filtros Rápidos</button>
-        </div>
+            <!-- Grupos recolhidos (v4.0): o resto só aparece ao tocar -->
+            <div class="grid grid-cols-3 gap-2" aria-label="Mais ações da casa">
+                <button type="button" id="homeGroupBtn-consultar" onclick="toggleHomeGroup('consultar')" aria-expanded="false" aria-controls="homeGroup-consultar" class="min-h-[2.75rem] px-2 py-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i></button>
+                <button type="button" id="homeGroupBtn-organizar" onclick="toggleHomeGroup('organizar')" aria-expanded="false" aria-controls="homeGroup-organizar" class="min-h-[2.75rem] px-2 py-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Organizar <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i></button>
+                <button type="button" id="homeGroupBtn-casa" onclick="toggleHomeGroup('casa')" aria-expanded="false" aria-controls="homeGroup-casa" class="min-h-[2.75rem] px-2 py-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-house" aria-hidden="true"></i> Casa <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i></button>
+            </div>
+            <div id="homeGroup-consultar" class="hidden flex-wrap gap-2" aria-label="Consultar">
+                <button type="button" onclick="openShoppingList()" class="flex-grow sm:flex-none bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-4 py-2 rounded-full transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-cart-shopping mr-1" aria-hidden="true"></i> Lista de Compras</button>
+                <button type="button" onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-1" aria-hidden="true"></i> Cupons Fiscais</button>
+                <button type="button" onclick="openHistory()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-full transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-history mr-1" aria-hidden="true"></i> Histórico e movimentações</button>
+                <button type="button" onclick="shareFromMain()" class="flex-grow sm:flex-none bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/20 dark:hover:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar visíveis</button>
+            </div>
+            <div id="homeGroup-organizar" class="hidden flex-wrap gap-2" aria-label="Organizar">
+                <button type="button" onclick="openItemModal()" class="flex-grow sm:flex-none bg-primary hover:bg-indigo-600 text-white text-sm font-bold px-4 py-2 rounded-full transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i> Novo Item</button>
+                <button type="button" onclick="openModal('categoryModal')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-folder-open mr-1 text-yellow-500" aria-hidden="true"></i> Categorias</button>
+                <button type="button" onclick="openModal('tagsModal')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-tags mr-1 text-blue-500" aria-hidden="true"></i> Tags</button>
+            </div>
+            <div id="homeGroup-casa" class="hidden flex-wrap gap-2" aria-label="Casa">
+                <button type="button" onclick="openModal('settingsModal')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-gear mr-1" aria-hidden="true"></i> Configurações</button>
+                <button type="button" onclick="openSettingsSection('settingsPeople')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-user-group mr-1" aria-hidden="true"></i> Pessoas e PINs</button>
+                <button type="button" onclick="openSettingsSection('settingsSync')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-cloud-arrow-up mr-1" aria-hidden="true"></i> Sincronização</button>
+            </div>
 
-        <!-- Filtros Rápidos -->
-        <div class="mb-4 flex gap-2 overflow-x-auto pb-2 hidden items-center" id="quickTagsFilter">
-            <!-- Renderizado via JS -->
+            <!-- Barra de seleção (v4.0): só aparece com item marcado no checkbox -->
+            <div id="selectionBar" class="hidden flex-wrap items-center gap-2 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 rounded-2xl px-3 py-2" aria-label="Seleção de produtos para copiar ou compartilhar">
+                <span id="selectionCount" class="text-sm font-bold text-violet-800 dark:text-violet-200" role="status" aria-live="polite"></span>
+                <button type="button" id="btnCopyMain" onclick="copyFromMain()" class="px-4 py-2 bg-white dark:bg-gray-800 border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-200 rounded-full text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-copy mr-1" aria-hidden="true"></i> Copiar</button>
+                <button type="button" id="btnShareMain" onclick="shareFromMain()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-full text-sm font-bold min-h-[2.75rem] shadow-sm shadow-violet-600/25"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar</button>
+                <button type="button" onclick="selectVisibleItems()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-full text-sm font-medium min-h-[2.75rem]">Selecionar visíveis</button>
+                <button type="button" onclick="clearShareSelection()" class="px-3 py-2 text-sm font-medium text-violet-700 dark:text-violet-300 min-h-[2.75rem]">Limpar</button>
+            </div>
+
+            <!-- Filtros recolhidos (v4.0), no espírito da Visualização rápida -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btnToggleFilters" onclick="toggleFilters()" aria-expanded="false" aria-controls="quickTagsFilter" class="h-11 px-3.5 inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/25 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-800 rounded-full text-xs font-bold">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i><span id="mainFiltersLabel">Filtros</span><i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="btnClearMainFilters" onclick="clearMainFilters()" class="hidden h-11 px-3 items-center gap-1 bg-white hover:bg-indigo-50 dark:bg-gray-800 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-full text-xs font-bold"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpar filtros</button>
+                <span id="mainCount" class="ml-auto text-xs font-bold text-gray-500 dark:text-gray-400" role="status" aria-live="polite"></span>
+            </div>
+            <div class="hidden flex-wrap gap-1.5 items-center" id="quickTagsFilter" aria-label="Filtros da lista principal">
+                <!-- Renderizado via JS -->
+            </div>
         </div>
 
         <!-- Tabela -->
@@ -354,7 +369,7 @@
                 Há algum arquivo de banco de dados <b>(.json)</b> para importar e atualizar o site agora?
             </p>
             <div class="text-xs text-blue-800 dark:text-blue-300 mb-6 bg-blue-50 dark:bg-blue-900/30 p-3 rounded-lg text-left border border-blue-100 dark:border-blue-800">
-                <strong><i class="fa-solid fa-circle-info mr-1"></i> Lembrete:</strong> Caso você vá fazer alterações, lembre-se de <b>Salvar Agora</b> e exportar o arquivo atualizado no menu <b>Importar/Exportar</b> ao final para compartilhar!
+                <strong><i class="fa-solid fa-circle-info mr-1"></i> Lembrete:</strong> O salvamento é automático. Para compartilhar a base por arquivo, exporte em <b>Arquivos e backup</b>, no menu do seu nome.
             </div>
             <div class="flex flex-col gap-3">
                 <input type="file" id="startupJsonUpload" accept=".json" class="hidden" onchange="handleJSONUpload(event)">
@@ -468,6 +483,7 @@
                 <select id="quickViewSort" onchange="setQuickViewFilter('sort', this.value)" aria-label="Ordenar itens" class="flex-1 min-w-[8.75rem] max-w-[13rem] border border-indigo-100 dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                     <option value="name">Ordenar: nome</option><option value="qtyAsc">Qtd: menor primeiro</option><option value="qtyDesc">Qtd: maior primeiro</option><option value="expiry">Validade mais próxima</option><option value="category">Ordenar: categoria</option>
                 </select>
+                <button type="button" id="quickViewMarketMode" onclick="toggleMarketMode()" aria-pressed="false" class="h-10 px-3 inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 dark:bg-orange-900/25 dark:hover:bg-orange-900/40 text-orange-700 dark:text-orange-200 border border-orange-200 dark:border-orange-800 rounded-full text-xs font-bold"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Modo mercado</button>
                 <p id="quickViewCount" class="ml-auto text-xs font-bold text-gray-600 dark:text-gray-300 whitespace-nowrap" role="status" aria-live="polite"></p>
                 <button type="button" id="quickViewClearFilters" onclick="clearQuickViewFilters()" class="hidden h-10 px-2.5 items-center gap-1 bg-white hover:bg-indigo-50 dark:bg-gray-800 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-full text-xs font-bold"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpar</button>
             </div>
@@ -539,7 +555,7 @@
                     <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="setPrice" onchange="updateSettings()" class="w-4 h-4 text-primary rounded"><span class="text-sm">Preço do Produto</span></label>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
-                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Orçamento e Cadastro Rápido</h3>
+                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Orçamento e cupom rápido</h3>
                     <label for="setBudgetCycleDay" class="text-sm block mb-1">Dia do mês em que começa o ciclo de orçamento (1–28)</label>
                     <input type="number" id="setBudgetCycleDay" min="1" max="28" onchange="updateSettings()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-3">
                     <div class="flex gap-2">
@@ -549,7 +565,7 @@
                     <p class="text-[11px] text-gray-500 mt-2">Ex.: ciclo no dia 5 = período de 05 de um mês a 04 do mês seguinte, nos relatórios de cupons e movimentações.</p>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
-                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Sincronização da Casa</h3>
+                    <h3 id="settingsSync" class="font-semibold mb-2 text-sm uppercase text-gray-500">Sincronização da Casa</h3>
                     <p id="syncSettingsInfo" class="text-xs text-gray-500 dark:text-gray-400 mb-3">Modo local (sem conta).</p>
                     <div class="flex flex-wrap gap-2">
                         <button id="btnSyncLogin" onclick="closeModal('settingsModal'); showLoginScreen('auth')" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold">Entrar na conta</button>
@@ -561,7 +577,7 @@
                     <p class="text-[11px] text-gray-500 mt-2">Com a conta conectada, a base sincroniza automaticamente entre os aparelhos. Exportar/importar JSON e CSV continua disponível como rede de segurança. Sair da conta apaga a sessão e os PINs deste aparelho.</p>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
-                    <h3 class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e PINs</h3>
+                    <h3 id="settingsPeople" class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e PINs</h3>
                     <p class="text-[11px] text-gray-500 mb-3">Cada pessoa tem o seu PIN de 4 dígitos neste aparelho. Na abertura, o app pergunta “Quem está acessando?” e registra as alterações no nome de quem entrou. O login com e-mail e senha continua sendo o que sincroniza e protege a base.</p>
                     <div id="legacyPinMigration" class="hidden mb-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-900/20">
                         <p class="text-xs text-amber-700 dark:text-amber-300 mb-2 font-medium">Este aparelho ainda usa o PIN único antigo da casa. Quer transformar ele no PIN da pessoa da conta?</p>
@@ -662,8 +678,8 @@
     <!-- Modal Cadastro Rápido -->
     <div id="quickAddModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
         <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('quickAddModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-bolt text-emerald-500 mr-2"></i>Cadastro Rápido</h2>
-            <p class="text-xs text-gray-500 mb-3">Só <b>nome e quantidade</b> são obrigatórios. Um item por linha, do jeito mais simples:<br><code>Arroz 5 kg</code> · <code>Detergente 2</code> · <code>Castanha de caju 1 kg</code><br>Se o item já existir, a quantidade é <b>somada</b> ao estoque. Unidade e categoria são inferidas quando possível.</p>
+            <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-bolt text-emerald-500 mr-2"></i>Adicionar Cupom Fiscal Rapidamente</h2>
+            <p class="text-xs text-gray-500 mb-3">Sem nota fiscal: só <b>nome e quantidade</b> são obrigatórios. Um item por linha, do jeito mais simples:<br><code>Arroz 5 kg</code> · <code>Detergente 2</code> · <code>Castanha de caju 1 kg</code><br>Se o item já existir, a quantidade é <b>somada</b> ao estoque. Unidade e categoria são inferidas quando possível.</p>
             <label for="quickAddText" class="text-xs text-gray-500 uppercase block mb-1">Itens (um por linha)</label>
             <textarea id="quickAddText" rows="6" placeholder="Arroz 5 kg&#10;Detergente 2&#10;Leite 6 L&#10;7891234567895 (só o código soma 1 ao item associado)" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3"></textarea>
             <label for="quickAddCat" class="text-xs text-gray-500 uppercase block mb-1">Categoria padrão (opcional)</label>
@@ -703,7 +719,7 @@
         <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('receiptModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4" id="receiptModalTitle">Novo Cupom Fiscal</h2>
             <input type="hidden" id="receiptId">
-            <div class="mb-4 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-xl p-3">
+            <div id="receiptPasteBox" class="mb-4 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-xl p-3">
                 <label for="receiptPasteText" class="text-sm font-bold block mb-1"><i class="fa-solid fa-paste mr-1 text-teal-600"></i>Colar cupom inteiro</label>
                 <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Cole o bloco gerado pelo script (Tampermonkey) ou montado à mão e o formulário inteiro se preenche: cabeçalho em <code>chave=valor</code> e um item por linha, <code>nome;código;quantidade;preço;categoria</code>.</p>
                 <textarea id="receiptPasteText" rows="5" placeholder="estabelecimento=Combo Atacadista&#10;data=13/12/2026&#10;hora=13:31:35&#10;total=81,38&#10;chave=4226 1283 6484 7700 2906 6501 2000 0179 4010 0437 5917&#10;Saco de algodão;00602883290181;2;6,68;Utilidades&#10;Batata palha;07898432070707;2;11,98;Alimentos" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-xs font-mono"></textarea>
@@ -2000,7 +2016,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 if(p.barcode && !p.name) { const known = findItemByBarcode(p.barcode); if(!known) { unknownCodes.push(p.barcode); return; } const r = upsertItemByName({ name: known.name, qty: p.qty, unit: known.unit || 'un', barcode: p.barcode }, { cat: cat || undefined }); summed++; return; }
                 const r = upsertItemByName(p, { cat: cat || undefined }); r.created ? created++ : summed++; });
             if(unknownCodes.length) toast(`Código(s) ainda não associado(s) a nenhum item: ${unknownCodes.join(', ')}. Cadastre o item com esse código uma vez e depois é só colar o código.`, 'warning');
-            addLog('Cadastro Rápido', `${created} novo(s), ${summed} somado(s) ao estoque.`);
+            addLog('Cupom Rápido', `${created} novo(s), ${summed} somado(s) ao estoque.`);
             renderNameAutocomplete(); renderItems(); manualSaveSilent(); closeModal('quickAddModal');
             toast(`Pronto: ${created} item(ns) novo(s) e ${summed} somado(s) ao estoque.`, 'success');
         }
@@ -2423,6 +2439,7 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('receiptEstablishment').value = receipt ? (receipt.establishment||'') : '';
             const dateEl = document.getElementById('receiptDate'); dateEl.value = receipt ? (receipt.date||'') : new Date().toISOString().slice(0,10); dateEl.dataset.auto = receipt ? '' : '1';
             document.getElementById('receiptTime').value = receipt ? (normalizeReceiptTime(receipt.time) || '') : '';
+            const pasteBox = document.getElementById('receiptPasteBox'); if(pasteBox) pasteBox.classList.remove('hidden');
             clearReceiptPaste();
             document.getElementById('receiptTotal').value = receipt ? (receipt.total ?? '') : '';
             document.getElementById('receiptAccessKey').value = receipt ? (receipt.accessKey||'') : '';
@@ -2654,14 +2671,110 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('loginScreen').classList.replace('flex', 'hidden');
             document.getElementById('mainHeader').classList.remove('hidden'); document.getElementById('mainContent').classList.remove('hidden');
             document.getElementById('displayUserName').innerText = currentUser;
-            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
+            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); restoreHomeGroups(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
             Sync.setStatus(Sync.session ? Sync.status : 'local');
         }
 
 
         function toggleDropdown(id) { const menu = document.getElementById(id); if(menu.classList.contains('hidden')) { document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); menu.classList.remove('hidden'); } else { menu.classList.add('hidden'); } }
         document.addEventListener('click', (e) => { if(!e.target.closest('.relative')) document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); });
-        function toggleFilters() { document.getElementById('quickTagsFilter').classList.toggle('hidden'); }
+        // ================= TELA PRINCIPAL v4.0 =================
+        // Três portas de cupom, grupos recolhidos, filtros recolhidos com
+        // contador, resumo da casa em uma linha. Menos informação por padrão;
+        // nenhuma função saiu, só mudou de lugar.
+        let mainFiltersOpen = false;
+        function mainActiveFilterCount() {
+            return activeCatFilters.length + activeSubcatFilters.length + activeTagFilters.length
+                + activeStatusFilters.length + (expiryFilter ? 1 : 0);
+        }
+        function updateMainFilterChrome() {
+            const active = mainActiveFilterCount();
+            const label = document.getElementById('mainFiltersLabel');
+            if(label) label.textContent = active ? `Filtros • ${active}` : 'Filtros';
+            const btn = document.getElementById('btnToggleFilters');
+            if(btn) btn.setAttribute('aria-expanded', mainFiltersOpen ? 'true' : 'false');
+            const clear = document.getElementById('btnClearMainFilters');
+            if(clear) { clear.classList.toggle('hidden', !active); clear.classList.toggle('inline-flex', !!active); }
+        }
+        function toggleFilters(force) {
+            mainFiltersOpen = typeof force === 'boolean' ? force : !mainFiltersOpen;
+            const panel = document.getElementById('quickTagsFilter');
+            if(panel) { panel.classList.toggle('hidden', !mainFiltersOpen); panel.classList.toggle('flex', mainFiltersOpen); }
+            updateMainFilterChrome();
+            return mainFiltersOpen;
+        }
+        function clearMainFilters() {
+            activeCatFilters = []; activeSubcatFilters = []; activeTagFilters = []; activeStatusFilters = [];
+            expiryFilter = '';
+            renderExpiryPanel(); renderQuickFilters(); renderItems();
+        }
+        function toggleHomeGroup(name, force) {
+            const panel = document.getElementById('homeGroup-' + name);
+            const btn = document.getElementById('homeGroupBtn-' + name);
+            if(!panel) return false;
+            const open = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !open);
+            panel.classList.toggle('flex', open);
+            if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            try { sessionStorage.setItem('emohouse_group_' + name, open ? '1' : '0'); } catch(e) {}
+            return open;
+        }
+        function restoreHomeGroups() {
+            ['consultar','organizar','casa'].forEach(name => {
+                let open = false;
+                try { open = sessionStorage.getItem('emohouse_group_' + name) === '1'; } catch(e) {}
+                toggleHomeGroup(name, open);
+            });
+        }
+        function openSettingsSection(id) {
+            openModal('settingsModal');
+            setTimeout(() => { const el = document.getElementById(id); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
+        }
+        // Portas de cupom: Manual = formulário item por item (colar recolhido);
+        // Automatizado = abre direto no "Colar cupom inteiro" para conferir.
+        function openReceiptDoor(mode) {
+            openReceiptModal();
+            const box = document.getElementById('receiptPasteBox');
+            const title = document.getElementById('receiptModalTitle');
+            if(mode === 'auto') {
+                if(box) box.classList.remove('hidden');
+                if(title) title.textContent = 'Adicionar Cupom Fiscal Automatizado';
+                setTimeout(() => { const t = document.getElementById('receiptPasteText'); if(t) t.focus(); }, 60);
+            } else {
+                if(box) box.classList.add('hidden');
+                if(title) title.textContent = 'Adicionar Cupom Fiscal Manual';
+                setTimeout(() => { const t = document.getElementById('receiptEstablishment'); if(t) t.focus(); }, 60);
+            }
+        }
+        function houseSummaryData(items) {
+            const list = items || [];
+            let critical = 0, attention = 0, expired = 0, expiring7 = 0;
+            list.forEach(i => {
+                const st = getItemStatus(i);
+                if(st === 'red') critical++; else if(st === 'orange') attention++;
+                const d = expiryDays(i);
+                if(d !== null && d < 0) expired++; else if(d !== null && d <= 7) expiring7++;
+            });
+            return { total: list.length, critical, attention, expired, expiring7 };
+        }
+        function renderHouseSummary() {
+            const el = document.getElementById('houseSummary');
+            if(!el) return;
+            const d = houseSummaryData(appData.items || []);
+            const part = (label, action, cls) => `<button type="button" onclick="applyHouseSummaryFilter('${action}')" class="font-bold underline-offset-2 hover:underline ${cls || 'text-gray-700 dark:text-gray-200'}">${esc(label)}</button>`;
+            const bits = [part(`${d.total} ${d.total === 1 ? 'item' : 'itens'}`, 'all')];
+            bits.push(d.critical ? part(`${d.critical} crítico${d.critical === 1 ? '' : 's'}`, 'red', 'text-red-600 dark:text-red-300') : '<span>nenhum crítico</span>');
+            if(d.expired) bits.push(part(`${d.expired} vencido${d.expired === 1 ? '' : 's'}`, 'expired', 'text-red-600 dark:text-red-300'));
+            bits.push(d.expiring7 ? part(`${d.expiring7} vencendo em 7 dias`, 'expiry7', 'text-orange-600 dark:text-orange-300') : '<span>nada vencendo</span>');
+            el.innerHTML = '<i class="fa-solid fa-house text-primary" aria-hidden="true"></i> ' + bits.join('<span aria-hidden="true">·</span>');
+        }
+        function applyHouseSummaryFilter(action) {
+            if(action === 'all') { activeStatusFilters = []; expiryFilter = ''; }
+            else if(action === 'red') { activeStatusFilters = ['red']; }
+            else if(action === 'expired') { expiryFilter = 'vencidos'; }
+            else if(action === 'expiry7') { expiryFilter = '7'; }
+            renderExpiryPanel(); renderQuickFilters(); renderItems();
+        }
         // Fechamento padronizado (v3.3.2): X no canto + Fechar/Cancelar no rodapé em
         // todos os modais. Backdrop/Esc fecham os modais de conteúdo; exceções:
         // confirm/prompt (backdrop não cancela por acidente; X/Esc = Cancelar, via
@@ -2715,11 +2828,6 @@ Outro item;;1;3,78;Alimentos</pre>
 
         // ================= DADOS E TEMPO =================
         function updateTimestampUI() { const el = document.getElementById('lastUpdatedText'); if(appData.lastUpdated) el.innerText = new Date(appData.lastUpdated).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}); else el.innerText = "Nunca"; }
-        async function manualSaveWithPrompt() {
-            appData.lastUpdated = new Date().toISOString(); saveData(false); updateTimestampUI();
-            if(await confirmDialog("Dados salvos com sucesso na sua máquina!\nDeseja exportar e compartilhar agora esse arquivo atualizado?", {title:'Salvar Agora', okLabel:'Exportar'})) exportJSONInteractive(true);
-            else { const btn = document.getElementById('btnManualSave'); const oldH = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Salvo!'; btn.classList.replace('bg-blue-500', 'bg-emerald-500'); btn.classList.replace('hover:bg-blue-600', 'hover:bg-emerald-600'); setTimeout(() => { btn.innerHTML = oldH; btn.classList.replace('bg-emerald-500', 'bg-blue-500'); btn.classList.replace('hover:bg-emerald-600', 'hover:bg-blue-600'); }, 2000); }
-        }
         function manualSaveSilent() { appData.lastUpdated = new Date().toISOString(); saveData(false); updateTimestampUI(); }
         function saveData() { try { localStorage.setItem("inv_data", JSON.stringify(appData)); } catch(e) { toast('Espaço de armazenamento do navegador cheio! Exporte o JSON e remova fotos de cupons antigos.', 'error'); } Sync.schedulePush(); }
         function addLog(action, details) { appData.logs.unshift({ date: new Date().toLocaleString('pt-BR'), user: currentUser, action, details }); if(appData.logs.length > 100) appData.logs.pop(); renderLogs(); }
@@ -2749,7 +2857,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 q.innerHTML += `<button onclick="${togglePrefix}Tag(decArg('${encArg(t)}'))" class="px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap ${act ? 'bg-primary text-white border-primary shadow-inner' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200'}" >${esc(t)}</button>`;
             });
         }
-        function renderQuickFilters() { const q = document.getElementById('quickTagsFilter'); if(!appData.settings.enableQuickFilters) { q.classList.add('hidden'); document.getElementById('btnToggleFilters').classList.add('hidden'); return; } else { document.getElementById('btnToggleFilters').classList.remove('hidden'); } generateFilterButtons('quickTagsFilter', activeCatFilters, activeSubcatFilters, activeTagFilters, activeStatusFilters, 'toggleMain'); }
+        function renderQuickFilters() { const q = document.getElementById('quickTagsFilter'); const btn = document.getElementById('btnToggleFilters'); if(!appData.settings.enableQuickFilters) { q.classList.add('hidden'); q.classList.remove('flex'); if(btn) btn.classList.add('hidden'); return; } if(btn) btn.classList.remove('hidden'); generateFilterButtons('quickTagsFilter', activeCatFilters, activeSubcatFilters, activeTagFilters, activeStatusFilters, 'toggleMain'); updateMainFilterChrome(); }
         function renderShoppingFilters() { generateFilterButtons('shoppingQuickFilters', shopActiveCats, shopActiveSubcats, shopActiveTags, shopActiveStatus, 'toggleShop'); }
 
         function toggleMainStatus(s) { activeStatusFilters.includes(s) ? activeStatusFilters=activeStatusFilters.filter(x=>x!==s) : activeStatusFilters.push(s); renderQuickFilters(); renderItems(); }
@@ -2810,7 +2918,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 return mt && mTag && mCat && mSub && mStat && matchesExpiryFilter(i);
             });
             filtered.sort((a,b) => { let vA=a[sortCol]; let vB=b[sortCol]; if(typeof vA==='string') vA=vA.toLowerCase(); if(typeof vB==='string') vB=vB.toLowerCase(); if(vA<vB) return sortAsc?-1:1; if(vA>vB) return sortAsc?1:-1; return 0; });
-            lastFilteredItems = filtered; updateShareUI();
+            lastFilteredItems = filtered; updateShareUI(); renderHouseSummary(); const mc = document.getElementById('mainCount'); if(mc) mc.textContent = `${filtered.length} de ${(appData.items||[]).length} ${(appData.items||[]).length === 1 ? 'item' : 'itens'}`;
             if(filtered.length===0) document.getElementById('emptyState').classList.replace('hidden','block');
             else {
                 document.getElementById('emptyState').classList.replace('block','hidden');
@@ -2821,13 +2929,13 @@ Outro item;;1;3,78;Alimentos</pre>
                         const def = colDefs[colKey];
                         if(def.show) {
                             colsHtml += `<td class="p-3">`;
-                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; const selCb = selectionMode ? `<input type="checkbox" class="share-cb w-5 h-5 mr-2 align-middle accent-violet-600" value="${esc(i.id)}" ${shareSelection.has(i.id)?'checked':''} onchange="toggleShareSelection(decArg('${encArg(i.id)}'), this.checked)" aria-label="Selecionar ${esc(i.name)} para compartilhar">` : ''; colsHtml += `${selCb}<button type="button" onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Ver as notas em que este produto aparece" class="font-semibold text-[15px] text-left hover:text-teal-700 dark:hover:text-teal-300 hover:underline underline-offset-2">${esc(i.name)}</button>${badge}${dupBadge}${bcTxt}`; }
-                            else if(colKey === 'qty') colsHtml += `<span class="${statColor} inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-gray-800">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
+                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; const selCb = `<input type="checkbox" class="share-cb w-5 h-5 mr-2 align-middle accent-violet-600" value="${esc(i.id)}" ${shareSelection.has(i.id)?'checked':''} onchange="toggleShareSelection(decArg('${encArg(i.id)}'), this.checked)" aria-label="Selecionar ${esc(i.name)} para copiar ou compartilhar">`; colsHtml += `${selCb}<button type="button" onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Ver as notas em que este produto aparece" class="font-semibold text-[15px] text-left hover:text-teal-700 dark:hover:text-teal-300 hover:underline underline-offset-2">${esc(i.name)}</button>${badge}${dupBadge}${bcTxt}`; }
+                            else if(colKey === 'qty') colsHtml += `<span class="inline-flex items-center gap-1"><button type="button" onclick="adjustQty(decArg('${encArg(i.id)}'), -1)" aria-label="Diminuir quantidade de ${esc(i.name)}" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold">−</button><span class="${statColor} inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-gray-800">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span><button type="button" onclick="adjustQty(decArg('${encArg(i.id)}'), 1)" aria-label="Aumentar quantidade de ${esc(i.name)}" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold">+</button></span>`;
                             else if(colKey === 'cat') colsHtml += `<span class="text-xs text-gray-500"><span class="bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 px-2 py-0.5 rounded-full font-medium">${esc(i.cat||'-')}</span>${i.subcat?` <span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.subcat)}</span>`:''}<div class="mt-1 flex flex-wrap gap-1">${(i.tags||[]).map(t=>`<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[9px] px-1 rounded">${esc(t)}</span>`).join('')}</div></span>`;
                             else if(colKey === 'expiry') colsHtml += i.expiry ? new Date(i.expiry).toLocaleDateString('pt-BR') : '-';
                             else if(colKey === 'establishment') colsHtml += esc(i.establishment || '-');
                             else if(colKey === 'price') colsHtml += i.price ? 'R$ '+parseFloat(i.price).toFixed(2) : '-';
-                            else if(colKey === 'actions') colsHtml += `<div class="text-right"><button onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Notas em que aparece" class="text-teal-600 dark:text-teal-300 p-1.5 bg-teal-50 dark:bg-teal-900/20 rounded mr-2"><i class="fa-solid fa-receipt"></i></button><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div>`;
+                            else if(colKey === 'actions') colsHtml += `<div class="text-right whitespace-nowrap"><span class="item-actions hidden"><button onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Notas em que aparece" class="text-teal-600 dark:text-teal-300 p-2 bg-teal-50 dark:bg-teal-900/20 rounded-full mr-1 min-w-[2.75rem] min-h-[2.75rem]"><i class="fa-solid fa-receipt"></i></button><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-full mr-1 min-w-[2.75rem] min-h-[2.75rem]"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-2 bg-red-50 dark:bg-red-900/20 rounded-full mr-1 min-w-[2.75rem] min-h-[2.75rem]"><i class="fa-solid fa-trash"></i></button></span><button type="button" onclick="toggleItemActions(this)" aria-expanded="false" aria-label="Ações de ${esc(i.name)}" title="Ações" class="text-gray-500 dark:text-gray-300 p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-full min-w-[2.75rem] min-h-[2.75rem]"><i class="fa-solid fa-ellipsis-vertical"></i></button></div>`;
                             colsHtml += `</td>`;
                         }
                     }); tr.innerHTML = colsHtml; tb.appendChild(tr);
@@ -2835,6 +2943,26 @@ Outro item;;1;3,78;Alimentos</pre>
             }
         }
         function sortBy(col) { sortCol=col; sortAsc=!sortAsc; renderItems(); }
+        function toggleItemActions(btn) {
+            const box = btn.parentElement.querySelector('.item-actions');
+            if(!box) return;
+            const open = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            return open;
+        }
+        function adjustQty(id, delta) {
+            const item = (appData.items || []).find(x => x.id === id);
+            if(!item) return;
+            const cur = parseQty(item.qty);
+            if(isNaN(cur)) { toast(`"${item.name}" não tem quantidade numérica para ajustar. Edite o item para anotar uma.`, 'warning'); return; }
+            const old = { ...item };
+            item.qty = fmtQty(Math.max(0, cur + delta));
+            item.lastUpdate = new Date().toISOString();
+            recordQtyMovement(old, item);
+            addLog('Ajuste de quantidade', `${item.name}: ${old.qty} ➔ ${item.qty} ${item.unit || ''}`);
+            renderItems(); renderExpiryPanel(); manualSaveSilent();
+        }
 
         // ================= MANIPULAÇÃO DE ITENS =================
         function renderItemTagsCheckbox(sel=[]) { const container = document.getElementById('itemTagsContainer'); let html = appData.tags.map(t=>`<label class="cursor-pointer"><input type="checkbox" value="${esc(t)}" class="item-tag-cb hidden tag-checkbox" ${sel.includes(t)?'checked':''}><span class="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs rounded-lg border transition shadow-sm">${esc(t)}</span></label>`).join(''); html += `<button type="button" onclick="openModal('tagsModal')" aria-label="Gerenciar tags" class="ml-2 px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-[10px] rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm font-bold"><i class="fa-solid fa-pen"></i></button>`; container.innerHTML = html; }
@@ -2883,12 +3011,12 @@ Outro item;;1;3,78;Alimentos</pre>
         // da lista de compras nem qualquer dado do appData. Tocar num item
         // não faz nada de propósito — editar continua na tela principal.
         const QUICK_VIEW_NONE = '__none__';
-        let quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name' };
+        let quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name', market:false };
         let quickViewFiltersOpen = false; // v3.9.1: recolhidos ao abrir; itens em foco
         function quickViewActiveFilterCount(state) {
             const st = state || quickViewState;
             return ['cat','subcat','tag','status','expiry','establishment','barcode']
-                .filter(key => !!st[key]).length;
+                .filter(key => !!st[key]).length + (st.market ? 1 : 0);
         }
         function updateQuickViewFilterChrome() {
             const active = quickViewActiveFilterCount();
@@ -2906,8 +3034,23 @@ Outro item;;1;3,78;Alimentos</pre>
                 panel.setAttribute('aria-hidden', quickViewFiltersOpen ? 'false' : 'true');
                 panel.inert = !quickViewFiltersOpen;
             }
+            const marketBtn = document.getElementById('quickViewMarketMode');
+            if(marketBtn) {
+                marketBtn.setAttribute('aria-pressed', quickViewState.market ? 'true' : 'false');
+                marketBtn.classList.toggle('bg-orange-500', !!quickViewState.market);
+                marketBtn.classList.toggle('text-white', !!quickViewState.market);
+            }
             const hasRefinement = active > 0 || !!String(quickViewState.query || '').trim() || quickViewState.sort !== 'name';
             if(clear) clear.classList.toggle('hidden', !hasRefinement);
+        }
+        // Modo mercado (v4.0): preset do que falta — crítico + atenção,
+        // ordenado por categoria. Reversível tocando de novo ou em Limpar.
+        function toggleMarketMode(force) {
+            quickViewState.market = typeof force === 'boolean' ? force : !quickViewState.market;
+            if(quickViewState.market) quickViewState.sort = 'category';
+            renderQuickViewFilters();
+            renderQuickView();
+            return quickViewState.market;
         }
         function toggleQuickViewFilters(force) {
             quickViewFiltersOpen = typeof force === 'boolean' ? force : !quickViewFiltersOpen;
@@ -2943,7 +3086,8 @@ Outro item;;1;3,78;Alimentos</pre>
                 const matchesSubcat = !st.subcat || (st.subcat === QUICK_VIEW_NONE ? !String(item.subcat || '').trim() : item.subcat === st.subcat);
                 const tags = Array.isArray(item.tags) ? item.tags : [];
                 const matchesTag = !st.tag || (st.tag === QUICK_VIEW_NONE ? tags.length === 0 : tags.includes(st.tag));
-                const matchesStatus = !st.status || getItemStatus(item) === st.status;
+                const itemStatus = getItemStatus(item);
+            const matchesStatus = st.market ? (itemStatus === 'red' || itemStatus === 'orange') : (!st.status || itemStatus === st.status);
                 const matchesEstablishment = !st.establishment
                     || (st.establishment === QUICK_VIEW_NONE ? !String(item.establishment || '').trim() : item.establishment === st.establishment);
                 const hasBarcode = !!barcodeDigits(item.barcode);
@@ -3015,7 +3159,7 @@ Outro item;;1;3,78;Alimentos</pre>
             renderQuickView();
         }
         function clearQuickViewFilters() {
-            quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name' };
+            quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name', market:false };
             const search = document.getElementById('quickViewSearch'); if(search) search.value = '';
             renderQuickViewFilters();
             renderQuickView();
@@ -3098,7 +3242,7 @@ Outro item;;1;3,78;Alimentos</pre>
         // Seleção p/ compartilhar: conjunto único de ids, compartilhado entre a
         // lista principal e a Visualização rápida. Sem seleção, compartilha o
         // recorte visível/filtrado da tela (rótulo do botão deixa isso claro).
-        let selectionMode = false;
+        let selectionMode = true; // v4.0: checkbox sempre disponível
         let quickViewSelectionMode = false;
         let shareSelection = new Set();
         let lastFilteredItems = [];
@@ -3195,13 +3339,12 @@ Outro item;;1;3,78;Alimentos</pre>
             }
             openModal('productModal');
         }
+        // v4.0: sem botão/modo de seleção — o checkbox fica ao lado de cada
+        // item e a barra Copiar/Compartilhar só aparece com algo marcado.
         function toggleSelectionMode(force) {
-            selectionMode = typeof force === 'boolean' ? force : !selectionMode;
-            const bar = document.getElementById('selectionBar');
-            if(bar) { bar.classList.toggle('hidden', !selectionMode); bar.classList.toggle('flex', selectionMode); }
-            const btn = document.getElementById('btnSelectionMode');
-            if(btn) btn.setAttribute('aria-pressed', selectionMode ? 'true' : 'false');
-            renderItems();
+            selectionMode = true;
+            updateShareUI();
+            return selectionMode;
         }
         function toggleQuickViewSelection(force) {
             quickViewSelectionMode = typeof force === 'boolean' ? force : !quickViewSelectionMode;
@@ -3230,9 +3373,13 @@ Outro item;;1;3,78;Alimentos</pre>
         function updateShareUI() {
             const n = shareSelection.size;
             const count = document.getElementById('selectionCount');
-            if(count) count.textContent = n ? `${n} produto(s) selecionado(s)` : 'Nenhum produto selecionado — compartilhar manda os visíveis';
+            if(count) count.textContent = n ? `${n} produto(s) selecionado(s)` : '';
+            const bar = document.getElementById('selectionBar');
+            if(bar) { bar.classList.toggle('hidden', !n); bar.classList.toggle('flex', !!n); }
             const mainBtn = document.getElementById('btnShareMain');
-            if(mainBtn) mainBtn.innerHTML = `<i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> ${n ? `Compartilhar selecionados (${n})` : `Compartilhar visíveis (${lastFilteredItems.length})`}`;
+            if(mainBtn) mainBtn.innerHTML = `<i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar${n ? ` (${n})` : ''}`;
+            const copyBtn = document.getElementById('btnCopyMain');
+            if(copyBtn) copyBtn.innerHTML = `<i class="fa-solid fa-copy mr-1" aria-hidden="true"></i> Copiar${n ? ` (${n})` : ''}`;
             const qvBtn = document.getElementById('btnShareQuickView');
             if(qvBtn) qvBtn.innerHTML = `<i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> ${n ? `Compartilhar selecionados (${n})` : `Compartilhar filtrados (${lastQuickViewItems.length})`}`;
             const qvInfo = document.getElementById('qvSelectionInfo');
@@ -3281,6 +3428,24 @@ Outro item;;1;3,78;Alimentos</pre>
         }
         function shareFromMain() {
             shareStockList(shareSelection.size ? selectedShareItems() : lastFilteredItems);
+        }
+        async function copyFromMain() {
+            const list = shareSelection.size ? selectedShareItems() : lastFilteredItems;
+            if(!list.length) { toast('Nada para copiar neste recorte.', 'warning'); return; }
+            const dateLabel = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const text = buildShareText(list, dateLabel);
+            try {
+                if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else throw new Error('clipboard indisponível');
+                toast(`Lista com ${list.length} produto(s) copiada! É só colar onde quiser.`, 'success');
+            } catch(e) {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.className = 'fixed opacity-0 pointer-events-none'; ta.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+                try { document.execCommand('copy'); toast(`Lista com ${list.length} produto(s) copiada! É só colar onde quiser.`, 'success'); }
+                catch(err) { toast('Não consegui copiar automaticamente neste aparelho.', 'error'); }
+                ta.remove();
+            }
         }
         function shareFromQuickView() {
             shareStockList(shareSelection.size ? selectedShareItems() : lastQuickViewItems);

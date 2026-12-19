@@ -507,3 +507,30 @@ CORREÇÃO (geral, vale para qualquer par empilhável):
 
 REGRA PARA CONTINUIDADE (soma-se às anteriores):
 • Modal novo não ganha z-index próprio "para ficar na frente": abrir por openModal já empilha certo. Classe z-* no HTML é só valor inicial antes do primeiro restack.
+
+---
+
+## Versão 4.0 — Tela principal reorganizada (2026-12-18)
+
+Pedido do Fábio ("Tem muita informação"), aprovado com as sugestões do Dollinho: a tela principal respira, sem perder nenhuma função — muda a organização, não a capacidade. Nenhum dado apagado; sync Supabase, offline e modo local intactos.
+
+ANTES → DEPOIS:
+• Busca como centro: campo grande e proeminente no topo da lista ("Buscar na despensa...").
+• Resumo da casa em uma linha (houseSummary): "N itens · X críticos · Y vencendo em 7 dias" (ou "nenhum crítico · nada vencendo"; vencidos ganham parte própria). Cada parte é tocável e aplica o filtro correspondente (total limpa status/validade; crítico filtra vermelho; vencido/vencendo aplicam o filtro de validade). Atualiza a cada renderItems via houseSummaryData/renderHouseSummary/applyHouseSummaryFilter.
+• Três portas de cupom com nome próprio: "Adicionar Cupom Fiscal Manual" (formulário item por item, área de colar recolhida), "Adicionar Cupom Fiscal Automatizado" (abre direto no "Colar cupom inteiro" do script Tampermonkey/conversa, formulário para conferir) e "Adicionar Cupom Fiscal Rapidamente" (antigo Cadastro Rápido, espaço próprio para lançar sem nota; nome+quantidade, código de barras soma sozinho). openReceiptDoor('manual'|'auto') titula o modal e mostra/recolhe receiptPasteBox; abrir cupom pela lista/edição continua mostrando a área de colar.
+• Botões recolhidos em grupos combináveis que expandem ao tocar: Consultar (Lista de Compras, Cupons Fiscais, Histórico e movimentações, Compartilhar visíveis), Organizar (Novo Item, Categorias, Tags) e Casa (Configurações, Pessoas e PINs, Sincronização — os dois últimos abrem Configurações já rolando até a seção, ids settingsPeople/settingsSync). Estado aberto/fechado lembrado na sessão (sessionStorage emohouse_group_*), recolhido por padrão.
+• Visualização rápida virou olhinho no topo (header), ao lado do botão de tema; saiu da linha de botões grandes.
+• Seleção sem botão: checkbox discreto ao lado de cada item, sempre disponível; a barra com Copiar (novo, copyFromMain), Compartilhar, Selecionar visíveis e Limpar só aparece com 1+ item marcado. Compartilhar visíveis/filtrados continua acessível (grupo Consultar na principal; recorte filtrado na Visualização rápida). Seleção segue só em memória, compartilhada entre as telas.
+• Arquivos e backup só no menu do nome do usuário/perfil; o menu Gerenciar acabou (grupos absorveram Categorias/Tags).
+• Fora "Salvar Agora": salvamento e sincronização são automáticos; indicador de sincronização permanece e a exportação manual continua em Arquivos e backup.
+• Filtros da tela principal no espírito recolhido da Visualização rápida: chip "Filtros" com contador de ativos (categoria/subcategoria/tag/status/validade), painel expansível compacto, "Limpar filtros" só com filtro ativo e contador "N de M itens". Busca sempre visível.
+• Ações no item sem coluna poluída: toque no nome abre as notas do produto (como antes); notas/editar/excluir ficam atrás de botão discreto de reticências que expande as ações (toggleItemActions, aria-expanded). Ajuste rápido de quantidade com −/+ ao lado da pílula (adjustQty: grava movimentação e log, nunca abaixo de zero, quantidade não numérica avisa e não mexe).
+• Modo mercado na Visualização rápida: chip que filtra crítico + atenção (o que falta) e ordena por categoria (quickViewState.market); reversível tocando de novo ou em Limpar, e conta como filtro ativo.
+• sw.js VERSION v4.0.
+
+REMOVIDOS (só interface eliminada): ids btnManualSave, btnSelectionMode, manageMenu; função manualSaveWithPrompt. toggleSelectionMode virou compatibilidade (checkbox sempre disponível). Novos ids: houseSummary, homeGroup-consultar/organizar/casa (+botões), mainFiltersLabel, btnClearMainFilters, mainCount, btnCopyMain, receiptPasteBox, quickViewMarketMode, settingsSync, settingsPeople. Novas funções: openReceiptDoor, toggleHomeGroup, restoreHomeGroups, openSettingsSection, houseSummaryData, renderHouseSummary, applyHouseSummaryFilter, mainActiveFilterCount, updateMainFilterChrome, clearMainFilters, toggleItemActions, adjustQty, copyFromMain, toggleMarketMode.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Tela principal: busca, resumo, três portas e itens são protagonistas; função nova nasce recolhida num grupo ou atrás de chip, nunca como botão grande novo sem decisão do Fábio.
+• Nada de botão de salvar: salvamento/sync automáticos são o contrato; exportação manual mora em Arquivos e backup, só no menu do perfil.
+• Seleção é checkbox + barra contextual; não recriar modo/botão de seleção.
