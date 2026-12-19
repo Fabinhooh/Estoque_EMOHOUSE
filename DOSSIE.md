@@ -686,3 +686,14 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Cupom tem destino explícito (Só Finanças/Só Despensa/Ambos, Ambos padrão, última escolha lembrada); chave de 44 dígitos é a trava de duplicidade entre áreas e, sem chave, estabelecimento+data+total sempre confirma antes de duplicar.
 • Escrever na gaveta da outra área exige reler + trava otimista/reaplicar; nunca sobrescrever `finance_state` (nem `house_state`) com cópia velha. Offline enfileira com selo visível, nunca finge que enviou.
 • Na unificação (Parte 5), o hub sempre mostra a escolha de área ao entrar, nunca a última área.
+
+---
+
+## Versão 1.0 — Renumeração de lançamento (2026-12-18)
+
+A pedido do Fábio, o Estoque EMOHOUSE (área Mantimentos/Despensa) foi renumerado para **1.0**, na mesma numeração do **Finanças 1.0**, preparando a unificação futura dos dois num projeto só (EMOHOUSE único).
+
+• As versões **v3.0–v5.3** ficam registradas neste dossiê como **pré-lançamento**; o histórico acima não foi reescrito.
+• Mudança somente de versão/identidade de lançamento: versão exibida na tela de login **1.0** e `sw.js` VERSION **"1.0"** (nome de cache novo, garantindo a atualização do PWA instalado).
+• **Nenhum comportamento, dado, ID ou função foi alterado** nesta renumeração; `dados.json` intacto.
+• Próximas versões seguem a numeração 1.x nos dois apps até a unificação.
