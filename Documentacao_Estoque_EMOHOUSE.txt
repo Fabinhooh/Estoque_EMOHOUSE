@@ -453,3 +453,21 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Visualização rápida nunca ganha edição/exclusão nem detalhe pesado sem pedido explícito do Fábio; a graça dela é ser enxuta e segura para conferir.
 • Filtro novo de item deve entrar também aqui quando fizer sentido para conferência (é a tela de "filtrar por tudo que é opção").
 • Não confundir com o modo somente leitura removido na v3.7: aquele escondia ações do app inteiro e continua fora.
+
+---
+
+## Versão 3.9 — Detalhe do produto (notas) + selecionar e compartilhar (2026-12-18)
+
+Pedido do Fábio: clicar num produto e ver as notas em que ele aparece; e selecionar produtos para compartilhar a lista do que tem.
+
+COMO FICOU:
+• Detalhe do produto (#productModal, hidden/flex, X + Fechar, z acima da Visualização rápida): abre ao tocar no nome do produto na lista principal ou na Visualização rápida (nome e botão de cupom no cartão; botão de cupom também na coluna de ações da lista principal). Mostra quantidade em casa, categoria/subcategoria, código de barras, validade, resumo (vezes comprado, última compra, último preço, menor/maior preço) e a lista das notas: estabelecimento, data/hora, total da nota, quantidade comprada, preço unitário, subtotal e botão "Abrir cupom" (abre o cupom existente para ver/editar, empilhado sobre o detalhe). Nome diferente na nota (abreviação) aparece como "Na nota: ...". Produto que nunca apareceu em cupom ganha mensagem amigável, sem resumo.
+• Associação item↔cupom (receiptItemMatchesProduct/productReceiptHistory/summarizeProductHistory): itemId gravado no lançamento do cupom, senão código de barras igual, senão nome normalizado sem caixa/acento (normalizeNameKey). Nome igual com código diferente é variante e NÃO entra — mesma lógica da associação da v3.5. Somente leitura: nada grava no appData/sync. Isto atende ao pedido explícito do Fábio e substitui o ponto da regra da v3.8 "tocar num item não faz nada": continua sem edição na Visualização rápida, só abre a consulta das notas.
+• Selecionar e compartilhar: botão "Selecionar p/ compartilhar" na tela principal abre o modo seleção (checkbox em cada item + barra com contador, "Selecionar visíveis", "Limpar seleção", "Sair da seleção"); na Visualização rápida, "Selecionar produtos" faz o mesmo com os filtrados. A seleção é um conjunto único de ids compartilhado entre as duas telas (shareSelection), só em memória — não grava no appData/sync. Sem seleção, o botão compartilha o recorte visível/filtrado da tela, e o rótulo diz isso ("Compartilhar visíveis (N)" / "Compartilhar filtrados (N)"); com seleção, "Compartilhar selecionados (N)".
+• Texto compartilhado (buildShareText): título "🏠 *O que tem em casa — EMOHOUSE*", data, produtos agrupados por categoria (sem categoria por último), ordenados por categoria e nome, linha "• Nome — qtd unidade" (sem quantidade, só o nome) e total de produtos no fim. Envio via Web Share API (navigator.share) quando disponível; cancelamento do usuário não copia nada; sem Web Share ou com erro, copia para a área de transferência (navigator.clipboard, com fallback textarea + execCommand, mesma técnica estável da Lista de Compras) e avisa com toast.
+• sw.js VERSION v3.9.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Detalhe do produto é consulta: não editar item nem cupom a partir dele além de abrir o cupom existente.
+• Seleção de compartilhamento nunca grava no appData; se um dia virar lista salva, é decisão nova do Fábio.
+• Mudança na lógica de associação item↔cupom vale para lançamento (v3.5) e detalhe (v3.9) juntos: manter as duas coerentes.

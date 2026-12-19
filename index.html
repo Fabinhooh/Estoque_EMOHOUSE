@@ -260,6 +260,7 @@
                 <button onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium px-4 py-2 rounded-lg transition min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-2"></i> Cupons Fiscais</button>
                 <button onclick="openHistory()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-history mr-2"></i> Histórico e movimentações</button>
                 <button onclick="manualSaveWithPrompt()" id="btnManualSave" class="flex-grow sm:flex-none bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Agora</button>
+                <button type="button" id="btnSelectionMode" onclick="toggleSelectionMode()" aria-pressed="false" class="flex-grow sm:flex-none bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/20 dark:hover:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-sm font-medium px-4 py-2 rounded-lg transition min-h-[2.75rem]"><i class="fa-solid fa-list-check mr-2" aria-hidden="true"></i> Selecionar p/ compartilhar</button>
                 <div class="relative flex-grow sm:flex-none">
                     <button onclick="toggleDropdown('manageMenu')" aria-haspopup="true" class="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-bars-progress mr-2"></i> Gerenciar <i class="fa-solid fa-chevron-down ml-2 text-xs"></i></button>
                     <div id="manageMenu" class="absolute left-0 mt-2 w-full sm:w-48 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-xl shadow-xl hidden transition-all z-20">
@@ -270,6 +271,15 @@
                 </div>
             </div>
             
+            <!-- Barra de seleção p/ compartilhar (v3.9): aparece no modo seleção -->
+            <div id="selectionBar" class="hidden flex-wrap items-center gap-2 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 rounded-2xl px-3 py-2" aria-label="Seleção de produtos para compartilhar">
+                <span id="selectionCount" class="text-sm font-bold text-violet-800 dark:text-violet-200" role="status" aria-live="polite">Nenhum produto selecionado</span>
+                <button type="button" onclick="selectVisibleItems()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Selecionar visíveis</button>
+                <button type="button" onclick="clearShareSelection()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Limpar seleção</button>
+                <button type="button" id="btnShareMain" onclick="shareFromMain()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm font-bold min-h-[2.75rem] shadow-sm shadow-violet-600/25"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar lista</button>
+                <button type="button" onclick="toggleSelectionMode(false)" class="px-3 py-2 text-sm font-medium text-violet-700 dark:text-violet-300 min-h-[2.75rem]">Sair da seleção</button>
+            </div>
+
             <button id="btnToggleFilters" onclick="toggleFilters()" class="text-xs text-gray-500 hover:text-primary text-left font-medium mt-1 w-max"><i class="fa-solid fa-filter mr-1"></i> Exibir/Ocultar Filtros Rápidos</button>
         </div>
 
@@ -439,8 +449,30 @@
 
             <div id="quickViewList" class="flex-grow overflow-y-auto space-y-2 border border-indigo-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-4 bg-indigo-50/40 dark:bg-gray-900/30" aria-label="Itens do estoque"></div>
 
-            <div class="flex justify-end">
+            <!-- Seleção e compartilhamento (v3.9): sem seleção, compartilha o recorte filtrado -->
+            <div class="flex flex-wrap items-center gap-2 mb-2" aria-label="Seleção de produtos para compartilhar">
+                <button type="button" id="qvSelectToggle" onclick="toggleQuickViewSelection()" aria-pressed="false" class="px-3 py-2 bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/20 dark:hover:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-list-check mr-1" aria-hidden="true"></i> Selecionar produtos</button>
+                <button type="button" id="qvSelectVisible" onclick="selectQuickViewVisible()" class="hidden px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Selecionar filtrados</button>
+                <button type="button" id="qvClearSelection" onclick="clearShareSelection()" class="hidden px-3 py-2 bg-white dark:bg-gray-800 border border-violet-200 dark:border-violet-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Limpar seleção</button>
+                <span id="qvSelectionInfo" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite"></span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" id="btnShareQuickView" onclick="shareFromQuickView()" class="flex-1 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm font-bold min-h-[2.75rem] shadow-sm shadow-violet-600/25"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar lista</button>
                 <button type="button" onclick="closeModal('quickViewModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhe do Produto (v3.9): notas em que o produto aparece -->
+    <div id="productModal" class="fixed inset-0 bg-black/50 z-[60] hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-5 sm:p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]" role="document" aria-labelledby="productModalTitle"><button type="button" onclick="closeModal('productModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 id="productModalTitle" class="text-xl font-bold mb-1 pr-10"><i class="fa-solid fa-receipt text-teal-600 dark:text-teal-300 mr-2" aria-hidden="true"></i> <span id="productModalName">Produto</span></h2>
+            <div id="productModalMeta" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-3"></div>
+            <div id="productModalSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+            <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">Notas em que aparece</h3>
+            <div id="productModalReceipts" class="flex-grow overflow-y-auto space-y-2 border border-teal-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-4 bg-teal-50/40 dark:bg-gray-900/30" aria-label="Cupons fiscais com este produto"></div>
+            <div class="flex justify-end">
+                <button type="button" onclick="closeModal('productModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
@@ -2703,6 +2735,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 return mt && mTag && mCat && mSub && mStat && matchesExpiryFilter(i);
             });
             filtered.sort((a,b) => { let vA=a[sortCol]; let vB=b[sortCol]; if(typeof vA==='string') vA=vA.toLowerCase(); if(typeof vB==='string') vB=vB.toLowerCase(); if(vA<vB) return sortAsc?-1:1; if(vA>vB) return sortAsc?1:-1; return 0; });
+            lastFilteredItems = filtered; updateShareUI();
             if(filtered.length===0) document.getElementById('emptyState').classList.replace('hidden','block');
             else {
                 document.getElementById('emptyState').classList.replace('block','hidden');
@@ -2713,13 +2746,13 @@ Outro item;;1;3,78;Alimentos</pre>
                         const def = colDefs[colKey];
                         if(def.show) {
                             colsHtml += `<td class="p-3">`;
-                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; colsHtml += `<span class="font-semibold text-[15px]">${esc(i.name)}</span>${badge}${dupBadge}${bcTxt}`; }
+                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; const selCb = selectionMode ? `<input type="checkbox" class="share-cb w-5 h-5 mr-2 align-middle accent-violet-600" value="${esc(i.id)}" ${shareSelection.has(i.id)?'checked':''} onchange="toggleShareSelection(decArg('${encArg(i.id)}'), this.checked)" aria-label="Selecionar ${esc(i.name)} para compartilhar">` : ''; colsHtml += `${selCb}<button type="button" onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Ver as notas em que este produto aparece" class="font-semibold text-[15px] text-left hover:text-teal-700 dark:hover:text-teal-300 hover:underline underline-offset-2">${esc(i.name)}</button>${badge}${dupBadge}${bcTxt}`; }
                             else if(colKey === 'qty') colsHtml += `<span class="${statColor} inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-gray-800">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
                             else if(colKey === 'cat') colsHtml += `<span class="text-xs text-gray-500"><span class="bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 px-2 py-0.5 rounded-full font-medium">${esc(i.cat||'-')}</span>${i.subcat?` <span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.subcat)}</span>`:''}<div class="mt-1 flex flex-wrap gap-1">${(i.tags||[]).map(t=>`<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[9px] px-1 rounded">${esc(t)}</span>`).join('')}</div></span>`;
                             else if(colKey === 'expiry') colsHtml += i.expiry ? new Date(i.expiry).toLocaleDateString('pt-BR') : '-';
                             else if(colKey === 'establishment') colsHtml += esc(i.establishment || '-');
                             else if(colKey === 'price') colsHtml += i.price ? 'R$ '+parseFloat(i.price).toFixed(2) : '-';
-                            else if(colKey === 'actions') colsHtml += `<div class="text-right"><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div>`;
+                            else if(colKey === 'actions') colsHtml += `<div class="text-right"><button onclick="openProductDetail(decArg('${encArg(i.id)}'))" aria-label="Ver notas de ${esc(i.name)}" title="Notas em que aparece" class="text-teal-600 dark:text-teal-300 p-1.5 bg-teal-50 dark:bg-teal-900/20 rounded mr-2"><i class="fa-solid fa-receipt"></i></button><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div>`;
                             colsHtml += `</td>`;
                         }
                     }); tr.innerHTML = colsHtml; tb.appendChild(tr);
@@ -2911,6 +2944,7 @@ Outro item;;1;3,78;Alimentos</pre>
             if(!listEl || !countEl) return;
             const total = (appData.items || []).length;
             const list = getQuickViewItems(appData.items || [], quickViewState);
+            lastQuickViewItems = list; updateShareUI();
             countEl.textContent = `${list.length} de ${total} ${total === 1 ? 'item' : 'itens'}`;
             if(!list.length) {
                 listEl.innerHTML = `<div class="p-8 text-center text-gray-500 dark:text-gray-400"><i class="fa-solid fa-eye-slash text-3xl mb-2 text-indigo-300 dark:text-indigo-700" aria-hidden="true"></i><p class="text-sm font-bold">Nenhum item neste recorte.</p><p class="text-xs mt-1">Tente outra pesquisa ou limpe os filtros.</p></div>`;
@@ -2920,10 +2954,12 @@ Outro item;;1;3,78;Alimentos</pre>
                 const meta = quickViewStatusMeta(getItemStatus(item));
                 const qty = String(item.qty ?? '').trim();
                 const qtyText = qty ? `${qty}${item.unit ? ' ' + item.unit : ''}` : 'sem qtd';
+                const selCb = quickViewSelectionMode ? `<input type="checkbox" class="share-cb w-6 h-6 shrink-0 accent-violet-600" value="${esc(item.id)}" ${shareSelection.has(item.id)?'checked':''} onchange="toggleShareSelection(decArg('${encArg(item.id)}'), this.checked)" aria-label="Selecionar ${esc(item.name || 'item')} para compartilhar">` : '';
                 return `<article class="quick-view-item flex items-center gap-3 bg-white/90 dark:bg-darkcard border border-white dark:border-gray-700 rounded-3xl px-4 py-3 shadow-sm shadow-indigo-100/50 dark:shadow-black/10">
+                    ${selCb}
                     <span class="w-3 h-3 rounded-full shrink-0 ${meta.dot}" aria-hidden="true"></span>
                     <div class="flex-grow min-w-0">
-                        <h3 class="font-bold text-[15px] leading-snug break-words">${esc(item.name || 'Item sem nome')}</h3>
+                        <h3 class="font-bold text-[15px] leading-snug break-words"><button type="button" onclick="openProductDetail(decArg('${encArg(item.id)}'))" aria-label="Ver notas de ${esc(item.name || 'item')}" title="Ver as notas em que este produto aparece" class="text-left hover:text-teal-700 dark:hover:text-teal-300 hover:underline underline-offset-2">${esc(item.name || 'Item sem nome')}</button></h3>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1">
                             <span class="inline-flex px-2 py-0.5 rounded-full border text-[11px] font-bold ${meta.pill}">${esc(meta.label)}</span>
                             ${quickViewExpiryBadge(item)}
@@ -2932,6 +2968,7 @@ Outro item;;1;3,78;Alimentos</pre>
                     <div class="shrink-0 text-right" aria-label="Quantidade: ${esc(qtyText)}">
                         <span class="inline-flex items-baseline px-3 py-1.5 rounded-full bg-indigo-600 text-white font-extrabold text-base leading-none shadow-sm shadow-indigo-600/25">${esc(qtyText)}</span>
                     </div>
+                    <button type="button" onclick="openProductDetail(decArg('${encArg(item.id)}'))" aria-label="Ver notas de ${esc(item.name || 'item')}" title="Notas em que aparece" class="shrink-0 w-11 h-11 flex items-center justify-center rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300"><i class="fa-solid fa-receipt" aria-hidden="true"></i></button>
                 </article>`;
             }).join('');
         }
@@ -2940,6 +2977,205 @@ Outro item;;1;3,78;Alimentos</pre>
             renderQuickView();
             openModal('quickViewModal');
             setTimeout(() => { const search = document.getElementById('quickViewSearch'); if(search) search.focus(); }, 50);
+        }
+
+
+        // ================= DETALHE DO PRODUTO + SELECIONAR E COMPARTILHAR (v3.9) =================
+        // Clicar num produto (lista principal ou Visualização rápida) mostra as
+        // notas/cupons em que ele aparece. Associação item↔cupom: itemId gravado
+        // no lançamento, senão código de barras igual, senão nome normalizado
+        // (sem caixa/acento) — mesma lógica de associação da v3.5: nome igual
+        // com código diferente é variante e NÃO entra. Somente leitura: nada
+        // aqui grava no appData/sync.
+        // Seleção p/ compartilhar: conjunto único de ids, compartilhado entre a
+        // lista principal e a Visualização rápida. Sem seleção, compartilha o
+        // recorte visível/filtrado da tela (rótulo do botão deixa isso claro).
+        let selectionMode = false;
+        let quickViewSelectionMode = false;
+        let shareSelection = new Set();
+        let lastFilteredItems = [];
+        let lastQuickViewItems = [];
+        function normalizeNameKey(value) {
+            return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+        function receiptItemMatchesProduct(item, receiptItem) {
+            if(!item || !receiptItem) return false;
+            if(receiptItem.itemId && item.id && receiptItem.itemId === item.id) return true;
+            const itemCode = barcodeDigits(item.barcode);
+            const lineCode = barcodeDigits(receiptItem.barcode);
+            if(itemCode && lineCode) return itemCode === lineCode;
+            return !!normalizeNameKey(item.name) && normalizeNameKey(item.name) === normalizeNameKey(receiptItem.name);
+        }
+        function productReceiptHistory(item, receipts) {
+            const entries = [];
+            (receipts || []).forEach(receipt => {
+                (receipt.items || []).forEach(line => {
+                    if(receiptItemMatchesProduct(item, line)) entries.push({ receipt, line });
+                });
+            });
+            entries.sort((a, b) => {
+                const ka = `${a.receipt.date || ''} ${a.receipt.time || ''}`;
+                const kb = `${b.receipt.date || ''} ${b.receipt.time || ''}`;
+                return ka < kb ? 1 : ka > kb ? -1 : 0;
+            });
+            return entries;
+        }
+        function summarizeProductHistory(entries) {
+            const list = entries || [];
+            const prices = list.map(e => parseFloat(e.line.price)).filter(v => !isNaN(v) && v > 0);
+            const receiptIds = new Set(list.map(e => e.receipt.id));
+            return {
+                times: receiptIds.size,
+                lines: list.length,
+                last: list.length ? list[0] : null,
+                lastPrice: prices.length ? parseFloat(list.find(e => parseFloat(e.line.price) > 0).line.price) : null,
+                minPrice: prices.length ? Math.min(...prices) : null,
+                maxPrice: prices.length ? Math.max(...prices) : null,
+                totalQty: list.reduce((sum, e) => { const q = parseQty(e.line.qty); return sum + (isNaN(q) ? 0 : q); }, 0)
+            };
+        }
+        function formatReceiptDateBR(receipt) {
+            const date = receipt && receipt.date ? new Date(receipt.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem data';
+            return date + (receipt && receipt.time ? ' às ' + receipt.time : '');
+        }
+        function openProductDetail(id) {
+            const item = (appData.items || []).find(x => x.id === id);
+            if(!item) { toast('Produto não encontrado.', 'warning'); return; }
+            const entries = productReceiptHistory(item, appData.receipts || []);
+            const summary = summarizeProductHistory(entries);
+            document.getElementById('productModalName').textContent = item.name || 'Produto';
+            const qty = String(item.qty ?? '').trim();
+            const meta = [qty ? `Em casa: ${qty}${item.unit ? ' ' + item.unit : ''}` : 'Sem quantidade anotada',
+                item.cat ? `Categoria: ${item.cat}${item.subcat ? ' / ' + item.subcat : ''}` : '',
+                item.barcode ? `Código: ${item.barcode}` : '',
+                item.expiry ? `Validade: ${new Date(item.expiry + 'T12:00:00').toLocaleDateString('pt-BR')}` : ''
+            ].filter(Boolean).join(' · ');
+            document.getElementById('productModalMeta').textContent = meta;
+            const card = (label, value) => `<div class="bg-teal-50/70 dark:bg-gray-800/60 border border-teal-100 dark:border-gray-700 rounded-2xl px-3 py-2"><div class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">${esc(label)}</div><div class="text-sm font-extrabold text-gray-800 dark:text-gray-100 break-words">${esc(value)}</div></div>`;
+            document.getElementById('productModalSummary').innerHTML = summary.times ? [
+                card('Vezes comprado', String(summary.times)),
+                card('Última compra', summary.last ? formatReceiptDateBR(summary.last.receipt) : '-'),
+                card('Último preço', summary.lastPrice !== null ? fmtMoney(summary.lastPrice) : '-'),
+                card('Menor / maior preço', summary.minPrice !== null ? `${fmtMoney(summary.minPrice)} / ${fmtMoney(summary.maxPrice)}` : '-')
+            ].join('') : '';
+            const box = document.getElementById('productModalReceipts');
+            if(!entries.length) {
+                box.innerHTML = `<div class="p-8 text-center text-gray-500 dark:text-gray-400"><i class="fa-solid fa-receipt text-3xl mb-2 text-teal-300 dark:text-teal-700" aria-hidden="true"></i><p class="text-sm font-bold">Este produto ainda não apareceu em nenhum cupom.</p><p class="text-xs mt-1">Quando ele vier num cupom fiscal lançado aqui, as notas aparecem nesta tela.</p></div>`;
+            } else {
+                box.innerHTML = entries.map(({ receipt, line }) => {
+                    const lineQty = parseQty(line.qty);
+                    const qtyTxt = isNaN(lineQty) ? esc(String(line.qty ?? '-')) : esc(fmtQty(lineQty));
+                    const unitPrice = parseFloat(line.price) || 0;
+                    const subtotal = (!isNaN(lineQty) && unitPrice) ? fmtMoney(lineQty * unitPrice) : '-';
+                    const nameNote = normalizeNameKey(line.name) !== normalizeNameKey(item.name) ? `<div class="text-[11px] text-gray-400">Na nota: ${esc(line.name || '')}</div>` : '';
+                    return `<article class="bg-white/90 dark:bg-darkcard border border-white dark:border-gray-700 rounded-3xl px-4 py-3 shadow-sm shadow-teal-100/50 dark:shadow-black/10">
+                        <div class="flex flex-wrap justify-between items-start gap-2">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-[15px] leading-snug break-words">${esc(receipt.establishment || 'Sem estabelecimento')}</h4>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">${esc(formatReceiptDateBR(receipt))} · total da nota ${esc(fmtMoney(receipt.total))}</div>
+                                ${nameNote}
+                            </div>
+                            <button type="button" onclick="editReceipt('${encArg(receipt.id)}')" class="shrink-0 px-3 py-2 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-1" aria-hidden="true"></i> Abrir cupom</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-gray-800 font-bold">Qtd: ${qtyTxt} ${esc(line.unit || item.unit || 'un')}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-gray-800 font-bold">Preço un.: ${unitPrice ? esc(fmtMoney(unitPrice)) : '-'}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-gray-800 font-bold">Subtotal: ${esc(subtotal)}</span>
+                        </div>
+                    </article>`;
+                }).join('');
+            }
+            openModal('productModal');
+        }
+        function toggleSelectionMode(force) {
+            selectionMode = typeof force === 'boolean' ? force : !selectionMode;
+            const bar = document.getElementById('selectionBar');
+            if(bar) { bar.classList.toggle('hidden', !selectionMode); bar.classList.toggle('flex', selectionMode); }
+            const btn = document.getElementById('btnSelectionMode');
+            if(btn) btn.setAttribute('aria-pressed', selectionMode ? 'true' : 'false');
+            renderItems();
+        }
+        function toggleQuickViewSelection(force) {
+            quickViewSelectionMode = typeof force === 'boolean' ? force : !quickViewSelectionMode;
+            const btn = document.getElementById('qvSelectToggle');
+            if(btn) btn.setAttribute('aria-pressed', quickViewSelectionMode ? 'true' : 'false');
+            ['qvSelectVisible', 'qvClearSelection'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.toggle('hidden', !quickViewSelectionMode);
+            });
+            renderQuickView();
+        }
+        function toggleShareSelection(id, checked) {
+            if(checked) shareSelection.add(id); else shareSelection.delete(id);
+            updateShareUI();
+        }
+        function selectVisibleItems() { lastFilteredItems.forEach(i => shareSelection.add(i.id)); renderItems(); }
+        function selectQuickViewVisible() { lastQuickViewItems.forEach(i => shareSelection.add(i.id)); renderQuickView(); }
+        function clearShareSelection() {
+            shareSelection.clear();
+            updateShareUI();
+            document.querySelectorAll('.share-cb:checked').forEach(cb => { cb.checked = false; });
+        }
+        function selectedShareItems() {
+            return (appData.items || []).filter(i => shareSelection.has(i.id));
+        }
+        function updateShareUI() {
+            const n = shareSelection.size;
+            const count = document.getElementById('selectionCount');
+            if(count) count.textContent = n ? `${n} produto(s) selecionado(s)` : 'Nenhum produto selecionado — compartilhar manda os visíveis';
+            const mainBtn = document.getElementById('btnShareMain');
+            if(mainBtn) mainBtn.innerHTML = `<i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> ${n ? `Compartilhar selecionados (${n})` : `Compartilhar visíveis (${lastFilteredItems.length})`}`;
+            const qvBtn = document.getElementById('btnShareQuickView');
+            if(qvBtn) qvBtn.innerHTML = `<i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> ${n ? `Compartilhar selecionados (${n})` : `Compartilhar filtrados (${lastQuickViewItems.length})`}`;
+            const qvInfo = document.getElementById('qvSelectionInfo');
+            if(qvInfo) qvInfo.textContent = n ? `${n} selecionado(s)` : 'Sem seleção: compartilha o recorte filtrado';
+        }
+        function buildShareText(items, dateLabel) {
+            const list = (items || []).slice().sort((a, b) => {
+                const ca = normalizeNameKey(a.cat) || '\uffff';
+                const cb = normalizeNameKey(b.cat) || '\uffff';
+                if(ca !== cb) return ca < cb ? -1 : 1;
+                const na = normalizeNameKey(a.name), nb = normalizeNameKey(b.name);
+                return na < nb ? -1 : na > nb ? 1 : 0;
+            });
+            let txt = `🏠 *O que tem em casa — EMOHOUSE*\n${dateLabel}\n`;
+            let lastCat = null;
+            list.forEach(item => {
+                const cat = String(item.cat || '').trim() || 'Sem categoria';
+                if(cat !== lastCat) { txt += `\n*${cat}*\n`; lastCat = cat; }
+                const qty = String(item.qty ?? '').trim();
+                txt += `• ${item.name || 'Item sem nome'}${qty ? ` — ${qty}${item.unit ? ' ' + item.unit : ''}` : ''}\n`;
+            });
+            txt += `\n${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`;
+            return txt;
+        }
+        async function shareStockList(items) {
+            const list = items || [];
+            if(!list.length) { toast('Nada para compartilhar neste recorte.', 'warning'); return; }
+            const dateLabel = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const text = buildShareText(list, dateLabel);
+            if(navigator.share) {
+                try { await navigator.share({ title: 'O que tem em casa — EMOHOUSE', text }); return; }
+                catch(e) { if(e && e.name === 'AbortError') return; /* cai para copiar */ }
+            }
+            try {
+                if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else throw new Error('clipboard indisponível');
+                toast(`Lista com ${list.length} produto(s) copiada! É só colar onde quiser.`, 'success');
+            } catch(e) {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.className = 'fixed opacity-0 pointer-events-none'; ta.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+                try { document.execCommand('copy'); toast(`Lista com ${list.length} produto(s) copiada! É só colar onde quiser.`, 'success'); }
+                catch(err) { toast('Não consegui copiar automaticamente neste aparelho.', 'error'); }
+                ta.remove();
+            }
+        }
+        function shareFromMain() {
+            shareStockList(shareSelection.size ? selectedShareItems() : lastFilteredItems);
+        }
+        function shareFromQuickView() {
+            shareStockList(shareSelection.size ? selectedShareItems() : lastQuickViewItems);
         }
 
         // ================= CONFIGS E RELATÓRIOS SIMPLES =================
