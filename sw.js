@@ -9,7 +9,7 @@
 // - Arquivos próprios (manifest, ícones): stale-while-revalidate.
 // - Caches antigos são apagados no activate. Para forçar atualização geral,
 //   basta incrementar VERSION abaixo num próximo deploy.
-const VERSION = "v4.0";
+const VERSION = "v5.0";
 const SHELL_CACHE = 'emohouse-shell-' + VERSION;
 const RUNTIME_CACHE = 'emohouse-runtime-' + VERSION;
 const CURRENT_CACHES = [SHELL_CACHE, RUNTIME_CACHE];
@@ -19,7 +19,8 @@ const SHELL_URLS = [
     './index.html',
     './manifest.webmanifest',
     './icon-192.svg',
-    './icon-512.svg'
+    './icon-512.svg',
+    './icon-maskable.svg'
 ];
 
 const CDN_URLS = [

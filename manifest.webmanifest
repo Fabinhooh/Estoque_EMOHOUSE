@@ -1,1 +1,39 @@
-{"background_color":"#111827","description":"Inventário doméstico, cupons fiscais, movimentações e lista de compras.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.svg","type":"image/svg+xml"},{"purpose":"any","sizes":"512x512","src":"icon-512.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"512x512","src":"icon-512.svg","type":"image/svg+xml"}],"lang":"pt-BR","name":"Estoque EMOHOUSE","orientation":"portrait","scope":"./","short_name":"EMOHOUSE","start_url":"./index.html","theme_color":"#4f46e5"}
+{
+  "name": "Estoque EMOHOUSE",
+  "short_name": "EMOHOUSE",
+  "id": "./index.html",
+  "description": "Inventário doméstico, cupons fiscais, movimentações e lista de compras da casa.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#4f46e5",
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

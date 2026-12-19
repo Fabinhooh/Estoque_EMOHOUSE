@@ -8,9 +8,12 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EMOHOUSE">
+    <meta name="application-name" content="EMOHOUSE">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="icon-192.svg">
-    <link rel="apple-touch-icon" href="icon-192.svg">
+    <!-- iPhone: PNG 180x180 embutido (o push de arquivos do GitHub aqui só aceita texto; ver dossiê v5.0) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
     <title>Estoque EMOHOUSE</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -48,6 +51,11 @@
         /* Toasts */
         #toastContainer { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: .5rem; align-items: center; width: min(92vw, 28rem); pointer-events: none; }
         .toast { pointer-events: auto; width: 100%; padding: .75rem 1rem; border-radius: .75rem; box-shadow: 0 10px 25px rgba(0,0,0,.25); font-size: .875rem; font-weight: 600; color: #fff; background: #374151; animation: fadeIn .2s ease-in-out; }
+        .toast { display:flex; align-items:center; gap:.75rem; } .toast .toast-msg { flex:1; }
+        .toast-action { flex:none; background:rgba(255,255,255,.18); color:#fff; font-weight:800; padding:.45rem .8rem; border-radius:.6rem; min-height:2.75rem; }
+        .toast-action:hover { background:rgba(255,255,255,.32); }
+        #btnVoiceSearch.listening { background:#dc2626; color:#fff; animation:pulseMic 1.2s ease-in-out infinite; }
+        @keyframes pulseMic { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
         .toast-success { background: #059669; } .toast-error { background: #dc2626; } .toast-warning { background: #d97706; } .toast-info { background: #2563eb; }
         /* Fechamento padronizado de modais (v3.3.2): X no canto + Fechar/Cancelar no rodapé */
         button.modal-x { position: absolute; top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: .75rem; color: #6b7280; font-size: 1.25rem; line-height: 1; transition: background-color .15s, color .15s; z-index: 5; }
@@ -280,7 +288,8 @@
             
             <div class="relative w-full">
                 <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-12 pr-4 py-4 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-base focus:ring-2 focus:ring-primary outline-none shadow-inner">
+                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-12 pr-14 py-4 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-base focus:ring-2 focus:ring-primary outline-none shadow-inner">
+                <button type="button" id="btnVoiceSearch" onclick="startVoiceSearch()" aria-label="Buscar por voz" title="Buscar por voz" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-indigo-700 dark:text-indigo-200"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
             </div>
 
             <!-- Resumo da casa (v4.0): uma linha, partes tocáveis filtram -->
@@ -303,6 +312,7 @@
                 <button type="button" onclick="openShoppingList()" class="flex-grow sm:flex-none bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-4 py-2 rounded-full transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-cart-shopping mr-1" aria-hidden="true"></i> Lista de Compras</button>
                 <button type="button" onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-1" aria-hidden="true"></i> Cupons Fiscais</button>
                 <button type="button" onclick="openHistory()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-full transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-history mr-1" aria-hidden="true"></i> Histórico e movimentações</button>
+                <button type="button" onclick="openMonthSummary()" class="flex-grow sm:flex-none bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-chart-pie mr-1" aria-hidden="true"></i> Resumo do mês</button>
                 <button type="button" onclick="shareFromMain()" class="flex-grow sm:flex-none bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/20 dark:hover:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar visíveis</button>
             </div>
             <div id="homeGroup-organizar" class="hidden flex-wrap gap-2" aria-label="Organizar">
@@ -454,7 +464,8 @@
             <div class="flex flex-col sm:flex-row sm:justify-between gap-2">
                 <div class="flex gap-2 w-full sm:w-auto">
                     <button onclick="copyShoppingList()" class="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm hover:bg-gray-200 transition min-h-[2.75rem]"><i class="fa-solid fa-copy"></i> Copiar</button>
-                    <button onclick="shareWhatsApp()" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition min-h-[2.75rem]"><i class="fa-brands fa-whatsapp"></i> Enviar</button>
+                    <button onclick="shareWhatsApp()" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition min-h-[2.75rem]"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                    <button onclick="shareShoppingList()" class="flex-1 px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-bold hover:bg-violet-700 transition min-h-[2.75rem]"><i class="fa-solid fa-share-nodes"></i> Compartilhar</button>
                 </div>
                 <button onclick="closeModal('shoppingListModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
@@ -530,6 +541,7 @@
             <h2 id="productModalTitle" class="text-xl font-bold mb-1 pr-10"><i class="fa-solid fa-receipt text-teal-600 dark:text-teal-300 mr-2" aria-hidden="true"></i> <span id="productModalName">Produto</span></h2>
             <div id="productModalMeta" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-3"></div>
             <div id="productModalSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+            <div id="productModalChart" class="mb-3"></div>
             <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">Notas em que aparece</h3>
             <div id="productModalReceipts" class="flex-grow overflow-y-auto space-y-2 border border-teal-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-4 bg-teal-50/40 dark:bg-gray-900/30" aria-label="Cupons fiscais com este produto"></div>
             <div class="flex justify-end">
@@ -565,6 +577,30 @@
                     <p class="text-[11px] text-gray-500 mt-2">Ex.: ciclo no dia 5 = período de 05 de um mês a 04 do mês seguinte, nos relatórios de cupons e movimentações.</p>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
+                    <h3 id="settingsHouse" class="font-semibold mb-2 text-sm uppercase text-gray-500">Casa inteligente</h3>
+                    <label class="flex items-center gap-2 cursor-pointer mb-2"><input type="checkbox" id="setPriceWatch" onchange="updateSettings()" class="w-4 h-4 text-primary rounded"><span class="text-sm">Avisar quando um preço subir muito</span></label>
+                    <div class="flex items-center gap-2 mb-3 pl-6">
+                        <label for="setPriceWatchThreshold" class="text-xs text-gray-500">Avisar a partir de</label>
+                        <input type="number" id="setPriceWatchThreshold" min="1" max="200" step="1" onchange="updateSettings()" class="w-20 p-1.5 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                        <span class="text-xs text-gray-500">% de subida desde a última compra</span>
+                    </div>
+                    <label for="setExpiryMode" class="text-sm block mb-1">Validade dos produtos</label>
+                    <select id="setExpiryMode" onchange="updateSettings()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-1">
+                        <option value="ask">Perguntar uma vez ao lançar cupom (dá para pular)</option>
+                        <option value="perishables">Perguntar só dos perecíveis</option>
+                        <option value="never">Nunca perguntar — ignorar validade</option>
+                    </select>
+                    <p class="text-[11px] text-gray-500 mb-3">Por padrão a validade é opcional: nada é obrigatório. Com "nunca", os avisos de validade somem da tela (o campo continua na edição do item).</p>
+                    <label class="flex items-center gap-2 cursor-pointer mb-2"><input type="checkbox" id="setUndo" onchange="updateSettings()" class="w-4 h-4 text-primary rounded"><span class="text-sm">Desfazer em vez de confirmar (excluir/ajustar)</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="setVoiceSearch" onchange="updateSettings()" class="w-4 h-4 text-primary rounded"><span class="text-sm">Busca por voz no campo principal</span></label>
+                    <p class="text-[11px] text-gray-500 mt-1">O microfone só aparece em navegadores com reconhecimento de voz (ex.: Chrome no Android).</p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
+                    <h3 id="settingsInstall" class="font-semibold mb-2 text-sm uppercase text-gray-500">Instalar o app</h3>
+                    <div id="installHelp" class="text-sm text-gray-600 dark:text-gray-300 space-y-2"></div>
+                    <button type="button" id="btnInstallApp" onclick="installApp()" class="hidden mt-3 px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-download mr-1" aria-hidden="true"></i> Instalar o EMOHOUSE</button>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
                     <h3 id="settingsSync" class="font-semibold mb-2 text-sm uppercase text-gray-500">Sincronização da Casa</h3>
                     <p id="syncSettingsInfo" class="text-xs text-gray-500 dark:text-gray-400 mb-3">Modo local (sem conta).</p>
                     <div class="flex flex-wrap gap-2">
@@ -598,6 +634,34 @@
                 </div>
             </div>
             <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button></div>
+        </div>
+    </div>
+
+    <!-- Modal VALIDADE OPCIONAL (v5.0): uma pergunta única ao lançar cupom -->
+    <div id="expiryAskModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[90vh] overflow-y-auto"><button type="button" onclick="closeModal('expiryAskModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 class="text-xl font-bold mb-2"><i class="fa-solid fa-calendar-day text-amber-500 mr-2" aria-hidden="true"></i> Validade dos produtos</h2>
+            <div id="expiryAskBody"></div>
+            <div class="flex justify-end mt-4"><button type="button" onclick="closeModal('expiryAskModal')" class="btn-fechar">Fechar</button></div>
+        </div>
+    </div>
+
+    <!-- Modal RESUMO DO MÊS (v5.0) -->
+    <div id="monthSummaryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-lg border dark:border-gray-700 shadow-2xl max-h-[90vh] overflow-y-auto"><button type="button" onclick="closeModal('monthSummaryModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-chart-pie text-amber-500 mr-2" aria-hidden="true"></i> Resumo do mês</h2>
+            <div class="flex gap-2 mb-3" role="group" aria-label="Período do resumo">
+                <button type="button" id="monthSummaryModeMonth" onclick="setMonthSummaryMode('month')" aria-pressed="true" class="px-4 py-2 rounded-full text-sm font-bold min-h-[2.75rem] bg-primary text-white">Mês</button>
+                <button type="button" id="monthSummaryModeCycle" onclick="setMonthSummaryMode('cycle')" aria-pressed="false" class="px-4 py-2 rounded-full text-sm font-bold min-h-[2.75rem] bg-gray-100 dark:bg-gray-800">Ciclo de orçamento</button>
+            </div>
+            <div id="monthSummaryBody" class="text-sm"></div>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-2 mt-4">
+                <div class="flex gap-2">
+                    <button type="button" onclick="shareMonthSummary()" class="flex-1 sm:flex-none px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar</button>
+                    <button type="button" onclick="copyMonthSummary()" class="flex-1 sm:flex-none px-4 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-copy mr-1" aria-hidden="true"></i> Copiar</button>
+                </div>
+                <button type="button" onclick="closeModal('monthSummaryModal')" class="btn-fechar">Fechar</button>
+            </div>
         </div>
     </div>
 
@@ -817,6 +881,7 @@ Outro item;;1;3,78;Alimentos</pre>
             settings: { 
                 showExpiry: false, showEstablishment: false, showPrice: false, 
                 enableQuickFilters: true, enableCatFilters: true, budgetCycleDay: 1, defaultAlertRed: 1, defaultAlertOrange: 3,
+                priceWatch: true, priceWatchThreshold: 15, expiryMode: 'ask', undoEnabled: true, voiceSearch: true,
                 colOrder: ['name', 'qty', 'cat', 'expiry', 'establishment', 'price', 'actions']
             }
         };
@@ -1725,10 +1790,17 @@ Outro item;;1;3,78;Alimentos</pre>
         function downloadJSON(obj, filename) { triggerDownload(new Blob([JSON.stringify(obj,null,2)], {type:'application/json'}), filename); }
 
         // Toast (substitui alert)
-        function toast(message, type='info') {
-            const c = document.getElementById('toastContainer'); if(!c) return;
-            const el = document.createElement('div'); el.className = 'toast toast-' + type; el.setAttribute('role','status'); el.textContent = message;
-            c.appendChild(el); setTimeout(() => { el.remove(); }, 4200);
+        function toast(message, type='info', opts={}) {
+            const c = document.getElementById('toastContainer'); if(!c) return null;
+            const el = document.createElement('div'); el.className = 'toast toast-' + type; el.setAttribute('role','status');
+            const msg = document.createElement('span'); msg.className = 'toast-msg'; msg.textContent = message; el.appendChild(msg);
+            if(opts.actionLabel && typeof opts.onAction === 'function') {
+                const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = opts.actionLabel;
+                btn.onclick = () => { el.remove(); opts.onAction(); };
+                el.appendChild(btn);
+            }
+            c.appendChild(el); setTimeout(() => { el.remove(); }, opts.duration || 4200);
+            return el;
         }
         // Modal de confirmação próprio (substitui confirm) — retorna Promise<boolean>
         let confirmResolver = null;
@@ -1798,6 +1870,12 @@ Outro item;;1;3,78;Alimentos</pre>
             st.budgetCycleDay = Math.min(28, Math.max(1, parseInt(st.budgetCycleDay) || 1));
             if(st.defaultAlertRed === undefined) st.defaultAlertRed = 1;
             if(st.defaultAlertOrange === undefined) st.defaultAlertOrange = 3;
+            // v5.0: interruptores da casa inteligente (padrões documentados no dossiê)
+            if(st.priceWatch === undefined) st.priceWatch = true;
+            st.priceWatchThreshold = Math.min(200, Math.max(1, parseFloat(st.priceWatchThreshold) || 15));
+            if(!['ask','perishables','never'].includes(st.expiryMode)) st.expiryMode = 'ask';
+            if(st.undoEnabled === undefined) st.undoEnabled = true;
+            if(st.voiceSearch === undefined) st.voiceSearch = true;
             if(data.lastUpdated === undefined) data.lastUpdated = null;
             return data;
         }
@@ -1861,6 +1939,7 @@ Outro item;;1;3,78;Alimentos</pre>
         function setExpiryFilter(f) { expiryFilter = (expiryFilter === f) ? '' : f; renderExpiryPanel(); renderItems(); }
         function renderExpiryPanel() {
             const el = document.getElementById('expiryPanel'); if(!el) return;
+            if(appData.settings.expiryMode === 'never') { el.className = 'hidden'; el.innerHTML=''; return; }
             let vencidos=0, em7=0, em30=0;
             (appData.items||[]).forEach(i => { const d = expiryDays(i); if(d===null) return; if(d<0) vencidos++; else if(d<=7) em7++; else if(d<=30) em30++; });
             if(!vencidos && !em7 && !em30 && !expiryFilter) { el.className = 'hidden'; el.innerHTML=''; return; }
@@ -2530,18 +2609,30 @@ Outro item;;1;3,78;Alimentos</pre>
                 });
                 receipt.appliedToStock = true;
             }
+            const priorReceipts = (appData.receipts || []).filter(r => r.id !== id);
             if(existing) appData.receipts[appData.receipts.indexOf(existing)] = receipt; else appData.receipts.unshift(receipt);
             addLog(existing ? 'Editou Cupom' : 'Novo Cupom', `${establishment} — ${fmtMoney(receipt.total)} (${rows.length} item(ns))${apply ? ' lançado no estoque' : ''}`);
             renderNameAutocomplete(); renderItems(); renderReceipts(); manualSaveSilent(); closeModal('receiptModal');
             toast(apply ? 'Cupom salvo e quantidades somadas ao estoque.' : 'Cupom salvo.', 'success');
+            if(!existing) {
+                const alerts = priceWatchAlerts(receipt, priorReceipts, appData.settings);
+                if(alerts.length) {
+                    const shown = alerts.slice(0, 3).map(a => `${a.name} subiu ${Math.round(a.pct)}% desde a última compra (${fmtMoney(a.oldPrice)} → ${fmtMoney(a.newPrice)})`).join('; ');
+                    toast('👀 Preço sob vigilância: ' + shown + (alerts.length > 3 ? `; e mais ${alerts.length - 3} item(ns)` : ''), 'warning', { duration: 9000 });
+                }
+                if(apply) maybeAskExpiry(receipt);
+            }
         }
         async function deleteReceipt(encId) {
             const id = decArg(encId);
             const r = (appData.receipts||[]).find(x=>x.id===id); if(!r) return;
-            if(!await confirmDialog(`Excluir o cupom de ${r.establishment} (${fmtMoney(r.total)})?\nAs quantidades já lançadas no estoque NÃO são desfeitas.`, {title:'Excluir cupom', danger:true, okLabel:'Excluir'})) return;
+            if(!undoEnabled() && !await confirmDialog(`Excluir o cupom de ${r.establishment} (${fmtMoney(r.total)})?\nAs quantidades já lançadas no estoque NÃO são desfeitas.`, {title:'Excluir cupom', danger:true, okLabel:'Excluir'})) return;
+            captureUndo('exclusão do cupom');
             appData.receipts = appData.receipts.filter(x=>x.id!==id);
             addLog('Excluiu Cupom', `${r.establishment} — ${fmtMoney(r.total)}`);
-            renderReceipts(); manualSaveSilent(); toast('Cupom excluído.', 'success');
+            renderReceipts(); manualSaveSilent();
+            if(undoEnabled()) toastUndo(`Cupom de ${r.establishment} excluído. As quantidades no estoque não foram desfeitas.`);
+            else toast('Cupom excluído.', 'success');
         }
         function exportReceiptsFiltered(format) {
             const list = filteredReceipts();
@@ -2671,7 +2762,7 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('loginScreen').classList.replace('flex', 'hidden');
             document.getElementById('mainHeader').classList.remove('hidden'); document.getElementById('mainContent').classList.remove('hidden');
             document.getElementById('displayUserName').innerText = currentUser;
-            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); restoreHomeGroups(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
+            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); restoreHomeGroups(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI(); setupVoiceSearch(); renderInstallHelp();
             Sync.setStatus(Sync.session ? Sync.status : 'local');
         }
 
@@ -2764,8 +2855,10 @@ Outro item;;1;3,78;Alimentos</pre>
             const part = (label, action, cls) => `<button type="button" onclick="applyHouseSummaryFilter('${action}')" class="font-bold underline-offset-2 hover:underline ${cls || 'text-gray-700 dark:text-gray-200'}">${esc(label)}</button>`;
             const bits = [part(`${d.total} ${d.total === 1 ? 'item' : 'itens'}`, 'all')];
             bits.push(d.critical ? part(`${d.critical} crítico${d.critical === 1 ? '' : 's'}`, 'red', 'text-red-600 dark:text-red-300') : '<span>nenhum crítico</span>');
-            if(d.expired) bits.push(part(`${d.expired} vencido${d.expired === 1 ? '' : 's'}`, 'expired', 'text-red-600 dark:text-red-300'));
-            bits.push(d.expiring7 ? part(`${d.expiring7} vencendo em 7 dias`, 'expiry7', 'text-orange-600 dark:text-orange-300') : '<span>nada vencendo</span>');
+            if(appData.settings.expiryMode !== 'never') {
+                if(d.expired) bits.push(part(`${d.expired} vencido${d.expired === 1 ? '' : 's'}`, 'expired', 'text-red-600 dark:text-red-300'));
+                bits.push(d.expiring7 ? part(`${d.expiring7} vencendo em 7 dias`, 'expiry7', 'text-orange-600 dark:text-orange-300') : '<span>nada vencendo</span>');
+            }
             el.innerHTML = '<i class="fa-solid fa-house text-primary" aria-hidden="true"></i> ' + bits.join('<span aria-hidden="true">·</span>');
         }
         function applyHouseSummaryFilter(action) {
@@ -2956,12 +3049,15 @@ Outro item;;1;3,78;Alimentos</pre>
             if(!item) return;
             const cur = parseQty(item.qty);
             if(isNaN(cur)) { toast(`"${item.name}" não tem quantidade numérica para ajustar. Edite o item para anotar uma.`, 'warning'); return; }
+            if(Math.max(0, cur + delta) === cur) { toast(`"${item.name}" já está em zero.`, 'warning'); return; }
+            captureUndo('ajuste de quantidade');
             const old = { ...item };
             item.qty = fmtQty(Math.max(0, cur + delta));
             item.lastUpdate = new Date().toISOString();
             recordQtyMovement(old, item);
             addLog('Ajuste de quantidade', `${item.name}: ${old.qty} ➔ ${item.qty} ${item.unit || ''}`);
             renderItems(); renderExpiryPanel(); manualSaveSilent();
+            if(undoEnabled()) toastUndo(`${item.name}: ${old.qty} ➔ ${item.qty} ${item.unit || ''}`);
         }
 
         // ================= MANIPULAÇÃO DE ITENS =================
@@ -2973,16 +3069,23 @@ Outro item;;1;3,78;Alimentos</pre>
             const item = { id: document.getElementById('itemId').value || Date.now().toString(), name: n, qty: document.getElementById('itemQty').value.trim(), alertRed: parseFloat(document.getElementById('itemAlertRed').value)||0, alertOrange: parseFloat(document.getElementById('itemAlertOrange').value)||0, unit: document.getElementById('itemUnit').value, cat: document.getElementById('itemCat').value, subcat: document.getElementById('itemSubcat').value, tags: selTags, expiry: document.getElementById('itemExpiry').value, establishment: document.getElementById('itemEstablishment').value.trim(), price: parseFloat(document.getElementById('itemPrice').value)||0, barcode: barcodeDigits(document.getElementById('itemBarcode').value), lastUpdate: new Date().toISOString() };
             const idx=appData.items.findIndex(x=>x.id===item.id); 
             if(idx===-1) { appData.items.push(item); recordQtyMovement(null, item); addLog("Add Item", `${item.name} (${item.qty||0} ${item.unit})`); } 
-            else { const old = appData.items[idx]; let chg = []; if(old.qty != item.qty) chg.push(`Qtd: ${old.qty||0} ➔ ${item.qty||0}`); if(old.name != item.name) chg.push(`Nome ➔ ${item.name}`); if(old.cat != item.cat) chg.push(`Cat: ${old.cat||'-'} ➔ ${item.cat||'-'}`); if(old.price != item.price) chg.push(`R$ ${old.price||0} ➔ ${item.price||0}`); recordQtyMovement(old, item); appData.items[idx] = item; addLog("Editou", `${item.name} ${chg.length>0 ? `(${chg.join(', ')})` : ''}`); }
+            else { captureUndo('edição do item'); const old = appData.items[idx]; let chg = []; if(old.qty != item.qty) chg.push(`Qtd: ${old.qty||0} ➔ ${item.qty||0}`); if(old.name != item.name) chg.push(`Nome ➔ ${item.name}`); if(old.cat != item.cat) chg.push(`Cat: ${old.cat||'-'} ➔ ${item.cat||'-'}`); if(old.price != item.price) chg.push(`R$ ${old.price||0} ➔ ${item.price||0}`); recordQtyMovement(old, item); appData.items[idx] = item; addLog("Editou", `${item.name} ${chg.length>0 ? `(${chg.join(', ')})` : ''}`); }
             if(!appData.compendium.includes(n)){appData.compendium.push(n); renderNameAutocomplete();}
             closeModal('itemModal'); renderItems(); renderExpiryPanel(); manualSaveSilent();
             const bv = validateBarcode(item.barcode); const bdup = duplicateBarcodeItems(item.barcode, item.id);
             if(bdup.length) toast(`Item salvo. Atenção: o código ${item.barcode} também está em ${bdup.map(x=>x.name).join(', ')} — eles serão associados nos cupons.`, 'warning');
             else if(!bv.valid) toast('Item salvo. ' + bv.warning, 'warning');
+            else if(idx !== -1 && undoEnabled()) toastUndo('Item salvo.');
             else toast('Item salvo.', 'success');
         }
         function editItem(id) { const i=appData.items.find(x=>x.id===id); if(i){ updateVisibility(); toggleExtraColumns(); document.getElementById('itemModalTitle').innerText="Editar Item"; document.getElementById('itemId').value=i.id; document.getElementById('itemName').value=i.name; document.getElementById('itemQty').value=i.qty||""; document.getElementById('itemAlertRed').value=i.alertRed??1; document.getElementById('itemAlertOrange').value=i.alertOrange??3; document.getElementById('itemUnit').value=i.unit; document.getElementById('itemCat').value=i.cat; updateSubcatOptions(); document.getElementById('itemSubcat').value=i.subcat||""; renderItemTagsCheckbox(i.tags||[]); document.getElementById('itemExpiry').value=i.expiry||""; document.getElementById('itemEstablishment').value=i.establishment||""; document.getElementById('itemPrice').value=i.price||""; document.getElementById('itemBarcode').value=i.barcode||""; onItemBarcodeInput(); openModal('itemModal'); } }
-        async function deleteItem(id) { const i=appData.items.findIndex(x=>x.id===id); if(i===-1) return; const item = appData.items[i]; if(await confirmDialog(`Deletar "${item.name}" permanentemente?`, {title:'Excluir item', danger:true, okLabel:'Deletar'})){ const q = parseQty(item.qty); if(!isNaN(q) && q>0) addMovement('saida', item, q, 'manual'); appData.items.splice(i,1); addLog("Deletou", item.name); renderItems(); renderExpiryPanel(); manualSaveSilent(); toast('Item excluído.', 'success'); } }
+        async function deleteItem(id) { const i=appData.items.findIndex(x=>x.id===id); if(i===-1) return; const item = appData.items[i];
+            if(!undoEnabled() && !await confirmDialog(`Deletar "${item.name}" permanentemente?`, {title:'Excluir item', danger:true, okLabel:'Deletar'})) return;
+            captureUndo('exclusão do item');
+            const q = parseQty(item.qty); if(!isNaN(q) && q>0) addMovement('saida', item, q, 'manual');
+            appData.items.splice(i,1); addLog("Deletou", item.name); renderItems(); renderExpiryPanel(); manualSaveSilent();
+            if(undoEnabled()) toastUndo(`"${item.name}" excluído.`); else toast('Item excluído.', 'success');
+        }
 
         // ================= LISTA DE COMPRAS 2.0 =================
         function openShoppingList() { renderShoppingList(); openModal('shoppingListModal'); }
@@ -3001,7 +3104,44 @@ Outro item;;1;3,78;Alimentos</pre>
                 c.innerHTML+=`<label class="flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded border-b border-dashed dark:border-gray-700 text-sm"><input type="checkbox" value="${esc(i.id)}" class="shopping-cb w-4 h-4 text-orange-500 rounded" ${isAl?'checked':''}><span class="flex-grow font-medium">${esc(i.name)} ${estText}</span><span class="text-xs text-gray-500 font-bold">Tem: ${esc(i.qty||'-')}</span></label>`;
             });
         }
-        function getShoppingText() { const checkedIds = Array.from(document.querySelectorAll('.shopping-cb:checked')).map(cb=>cb.value); if(checkedIds.length===0) return "Lista vazia."; const showQtd = document.getElementById('chkShowQtdInList').checked; let txt = "*COMPRAS - EMOHOUSE:*\n\n"; checkedIds.forEach(id => { const it = appData.items.find(x=>x.id===id); if(it) txt += `[ ] ${it.name} ${showQtd ? `(Tem: ${it.qty||0})` : ''}\n`; }); return txt; }
+        function buildShoppingWhatsText(items, showQtd, dateLabel) {
+            const list = (items || []).slice().sort((a, b) => {
+                const ca = normalizeNameKey(a.cat) || '\uffff', cb = normalizeNameKey(b.cat) || '\uffff';
+                if(ca !== cb) return ca < cb ? -1 : 1;
+                const na = normalizeNameKey(a.name), nb = normalizeNameKey(b.name);
+                return na < nb ? -1 : na > nb ? 1 : 0;
+            });
+            let txt = `🛒 *Lista de compras — EMOHOUSE*\n${dateLabel}\n`;
+            let lastCat = null;
+            list.forEach(it => {
+                const cat = String(it.cat || '').trim() || 'Sem categoria';
+                if(cat !== lastCat) { txt += `\n*${cat}*\n`; lastCat = cat; }
+                const qty = String(it.qty ?? '').trim();
+                txt += `☐ ${it.name || 'Item sem nome'}${showQtd && qty ? ` _(tem: ${qty}${it.unit ? ' ' + it.unit : ''})_` : ''}\n`;
+            });
+            txt += `\n${list.length} ${list.length === 1 ? 'item' : 'itens'} para comprar`;
+            return txt;
+        }
+        function checkedShoppingItems() {
+            const checkedIds = Array.from(document.querySelectorAll('.shopping-cb:checked')).map(cb=>cb.value);
+            return checkedIds.map(id => appData.items.find(x=>x.id===id)).filter(Boolean);
+        }
+        function getShoppingText() {
+            const items = checkedShoppingItems();
+            if(!items.length) return "Lista vazia.";
+            const showQtd = document.getElementById('chkShowQtdInList').checked;
+            return buildShoppingWhatsText(items, showQtd, new Date().toLocaleDateString('pt-BR'));
+        }
+        async function shareShoppingList() {
+            const items = checkedShoppingItems();
+            if(!items.length) { toast('Marque ao menos um item para compartilhar.', 'warning'); return; }
+            const text = getShoppingText();
+            if(navigator.share) {
+                try { await navigator.share({ title: 'Lista de compras — EMOHOUSE', text }); return; }
+                catch(e) { if(e && e.name === 'AbortError') return; }
+            }
+            copyShoppingList();
+        }
         function copyShoppingList() { const txt = getShoppingText(); const out = document.getElementById('shoppingTextOutput'); out.value = txt; out.classList.remove('hidden'); out.select(); out.setSelectionRange(0, 99999); try { document.execCommand('copy'); toast("Lista copiada com sucesso!", 'success'); } catch(e) { toast("Erro ao copiar. Selecione o texto e copie manualmente.", 'error'); } }
         function shareWhatsApp() { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(getShoppingText())}`, '_blank'); }
 
@@ -3173,6 +3313,7 @@ Outro item;;1;3,78;Alimentos</pre>
             }[status] || { label:'Sem quantidade', dot:'bg-gray-400', pill:'bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700' };
         }
         function quickViewExpiryBadge(item) {
+            if(appData.settings.expiryMode === 'never') return '';
             const days = expiryDays(item);
             if(days === null || days > 30) return '';
             const date = /^\d{4}-\d{2}-\d{2}/.test(String(item.expiry || ''))
@@ -3304,6 +3445,7 @@ Outro item;;1;3,78;Alimentos</pre>
             ].filter(Boolean).join(' · ');
             document.getElementById('productModalMeta').textContent = meta;
             const card = (label, value) => `<div class="bg-teal-50/70 dark:bg-gray-800/60 border border-teal-100 dark:border-gray-700 rounded-2xl px-3 py-2"><div class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">${esc(label)}</div><div class="text-sm font-extrabold text-gray-800 dark:text-gray-100 break-words">${esc(value)}</div></div>`;
+            document.getElementById('productModalChart').innerHTML = priceChartHtml(entries);
             document.getElementById('productModalSummary').innerHTML = summary.times ? [
                 card('Vezes comprado', String(summary.times)),
                 card('Última compra', summary.last ? formatReceiptDateBR(summary.last.receipt) : '-'),
@@ -3451,9 +3593,413 @@ Outro item;;1;3,78;Alimentos</pre>
             shareStockList(shareSelection.size ? selectedShareItems() : lastQuickViewItems);
         }
 
+        // ================= CASA INTELIGENTE (v5.0) =================
+        // Preço sob vigilância, gráfico de preço, validade opcional de
+        // verdade, desfazer, busca por voz, resumo do mês e PWA instalável.
+        // Todos os interruptores moram em appData.settings (Configurações).
+
+        // ---- Desfazer (snapshot do appData anterior à ação) ----
+        let undoSnapshot = null;
+        function undoEnabled() { return !appData.settings || appData.settings.undoEnabled !== false; }
+        function captureUndo(label) {
+            if(!undoEnabled()) { undoSnapshot = null; return null; }
+            try { undoSnapshot = { label: label || 'ação', data: JSON.parse(JSON.stringify(appData)) }; }
+            catch(e) { undoSnapshot = null; }
+            return undoSnapshot;
+        }
+        function performUndo() {
+            if(!undoSnapshot) return false;
+            const snap = undoSnapshot; undoSnapshot = null;
+            appData = migrateData(snap.data);
+            refreshAllUI(); renderReceipts(); renderHouseSummary(); manualSaveSilent();
+            toast('Desfeito: ' + snap.label + '.', 'success');
+            return true;
+        }
+        function toastUndo(message) {
+            toast(message, 'success', { actionLabel: 'Desfazer', duration: 8000, onAction: performUndo });
+        }
+
+        // ---- Preço sob vigilância ----
+        function previousPurchasePrice(line, priorReceipts) {
+            const pseudo = { id: line.itemId || '', name: line.name || '', barcode: line.barcode || '' };
+            const entries = productReceiptHistory(pseudo, priorReceipts || []);
+            for(const e of entries) {
+                const price = parseFloat(e.line.price);
+                if(!isNaN(price) && price > 0) return { price, receipt: e.receipt };
+            }
+            return null;
+        }
+        function priceWatchAlerts(receipt, priorReceipts, settings) {
+            const st = settings || {};
+            if(st.priceWatch === false) return [];
+            const threshold = Math.min(200, Math.max(1, parseFloat(st.priceWatchThreshold) || 15));
+            const alerts = [];
+            (receipt && receipt.items || []).forEach(line => {
+                const newPrice = parseFloat(line.price);
+                if(isNaN(newPrice) || newPrice <= 0) return;
+                const prev = previousPurchasePrice(line, priorReceipts);
+                if(!prev) return;
+                const pct = ((newPrice - prev.price) / prev.price) * 100;
+                if(pct > threshold) alerts.push({ name: line.name || 'Item', oldPrice: prev.price, newPrice, pct });
+            });
+            return alerts.sort((a, b) => b.pct - a.pct);
+        }
+
+        // ---- Gráfico de preço (SVG inline, sem biblioteca) ----
+        function priceChartPoints(entries) {
+            return (entries || []).slice().reverse()
+                .map(e => ({ date: e.receipt.date || '', price: parseFloat(e.line.price) }))
+                .filter(pt => !isNaN(pt.price) && pt.price > 0);
+        }
+        function priceChartHtml(entries) {
+            const pts = priceChartPoints(entries);
+            if(pts.length < 2) return '';
+            const W = 320, H = 110, PAD = 14;
+            const prices = pts.map(p => p.price);
+            let min = Math.min(...prices), max = Math.max(...prices);
+            if(min === max) { min *= 0.95; max *= 1.05; }
+            const x = i => PAD + (W - PAD * 2) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
+            const y = v => H - PAD - (H - PAD * 2) * ((v - min) / (max - min));
+            const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(' ');
+            const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
+            const circles = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="3.5" fill="#0d9488"><title>${esc(fmtDate(p.date))}: ${esc(fmtMoney(p.price))}</title></circle>`).join('');
+            return `<div class="bg-teal-50/70 dark:bg-gray-800/60 border border-teal-100 dark:border-gray-700 rounded-2xl px-3 py-2">
+                <div class="flex justify-between items-baseline gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Preço ao longo das compras</span>
+                    <span class="text-[11px] font-bold text-teal-700 dark:text-teal-300">${esc(fmtMoney(pts[0].price))} → ${esc(fmtMoney(pts[pts.length - 1].price))}</span>
+                </div>
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Gráfico do preço unitário em ${pts.length} compras, de ${esc(fmtMoney(pts[0].price))} a ${esc(fmtMoney(pts[pts.length - 1].price))}">
+                    <polyline points="${line}" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${circles}
+                </svg>
+                <div class="flex justify-between text-[10px] text-gray-400"><span>${esc(fmtDate(pts[0].date))}</span><span>mín ${esc(fmtMoney(Math.min(...prices)))} · máx ${esc(fmtMoney(Math.max(...prices)))}</span><span>${esc(fmtDate(pts[pts.length - 1].date))}</span></div>
+            </div>`;
+        }
+
+        // ---- Validade opcional de verdade ----
+        const PERISHABLE_CATS = ['alimentos','hortifruti','frios','laticinios','carnes','padaria','congelados','mercearia perecivel'];
+        function isPerishable(item, line) {
+            const tags = (item && item.tags) || [];
+            if(tags.some(t => normalizeNameKey(t) === 'perecivel')) return true;
+            const cat = normalizeNameKey((line && line.cat) || (item && item.cat) || '');
+            return PERISHABLE_CATS.includes(cat);
+        }
+        function expiryCandidates(receipt, items, mode) {
+            const byId = {};
+            (items || []).forEach(i => { byId[i.id] = i; });
+            const seen = new Set(); const out = [];
+            (receipt && receipt.items || []).forEach(line => {
+                const item = line.itemId ? byId[line.itemId] : null;
+                if(!item || seen.has(item.id)) return;
+                const needs = !item.expiry || String(item.expiry).slice(0, 10) < String(receipt.date || '');
+                if(!needs) return;
+                if(mode === 'perishables' && !isPerishable(item, line)) return;
+                seen.add(item.id); out.push({ item, line });
+            });
+            return out;
+        }
+        function suggestedExpiry(item, line, receipt, receipts) {
+            // Validade típica: dias entre uma compra anterior e a validade
+            // anotada nela, aplicados à data desta compra.
+            const base = receipt && receipt.date ? new Date(receipt.date + 'T12:00:00') : null;
+            if(!base || isNaN(base)) return '';
+            const pseudo = { id: item.id || line.itemId || '', name: line.name || item.name || '', barcode: line.barcode || item.barcode || '' };
+            const entries = productReceiptHistory(pseudo, (receipts || []).filter(r => r.id !== receipt.id));
+            for(const e of entries) {
+                const exp = e.line.expiry || '';
+                if(exp && e.receipt.date) {
+                    const days = Math.round((new Date(exp + 'T12:00:00') - new Date(e.receipt.date + 'T12:00:00')) / 86400000);
+                    if(days > 0) return new Date(base.getTime() + days * 86400000).toISOString().slice(0, 10);
+                }
+            }
+            if(item.expiry && entries.length && entries[0].receipt.date) {
+                const days = Math.round((new Date(item.expiry + 'T12:00:00') - new Date(entries[0].receipt.date + 'T12:00:00')) / 86400000);
+                if(days > 0) return new Date(base.getTime() + days * 86400000).toISOString().slice(0, 10);
+            }
+            return '';
+        }
+        let expiryAskState = null;
+        function maybeAskExpiry(receipt) {
+            const mode = (appData.settings && appData.settings.expiryMode) || 'ask';
+            if(mode === 'never') return false;
+            const candidates = expiryCandidates(receipt, appData.items || [], mode);
+            if(!candidates.length) return false;
+            expiryAskState = { receiptId: receipt.id, candidates };
+            const body = document.getElementById('expiryAskBody');
+            if(!body) return false;
+            body.innerHTML = `
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-1">Quer informar a validade dos produtos deste cupom ou continuar sem informar?</p>
+                <p class="text-xs text-gray-400 mb-4">É opcional: ${candidates.length} produto(s) sem validade anotada. Pular não muda nada no estoque.</p>
+                <div class="flex flex-col gap-2">
+                    <button type="button" onclick="showExpiryForm()" class="w-full px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl text-sm font-bold min-h-[2.75rem]">Informar validades</button>
+                    <button type="button" onclick="closeModal('expiryAskModal')" class="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-2xl text-sm font-bold min-h-[2.75rem]">Continuar sem informar</button>
+                    <button type="button" onclick="neverAskExpiry()" class="w-full px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 min-h-[2.75rem]">Não perguntar de novo</button>
+                </div>`;
+            openModal('expiryAskModal');
+            return true;
+        }
+        function neverAskExpiry() {
+            appData.settings.expiryMode = 'never';
+            applySettingsUI(); renderExpiryPanel(); renderHouseSummary(); manualSaveSilent();
+            closeModal('expiryAskModal');
+            toast('Combinado: validade ignorada. Dá para mudar em Configurações → Casa inteligente.', 'success');
+        }
+        function showExpiryForm() {
+            if(!expiryAskState) return;
+            const receipt = (appData.receipts || []).find(r => r.id === expiryAskState.receiptId);
+            const body = document.getElementById('expiryAskBody');
+            if(!receipt || !body) return;
+            const rows = expiryAskState.candidates.map(({ item, line }) => {
+                const sug = suggestedExpiry(item, line, receipt, appData.receipts || []);
+                return `<div class="flex items-center gap-2 py-2 border-b border-dashed dark:border-gray-700">
+                    <span class="flex-grow text-sm font-medium min-w-0 break-words">${esc(item.name)}${sug ? `<span class="block text-[11px] text-gray-400">sugestão pela compra anterior</span>` : ''}</span>
+                    <label class="sr-only" for="expiryInput-${esc(item.id)}">Validade de ${esc(item.name)}</label>
+                    <input type="date" id="expiryInput-${esc(item.id)}" data-item-id="${esc(item.id)}" value="${esc(sug)}" class="expiry-ask-input p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                </div>`;
+            }).join('');
+            body.innerHTML = `
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">Preencha só o que quiser — campo vazio é pulado.</p>
+                <div class="mb-4">${rows}</div>
+                <div class="flex flex-col gap-2">
+                    <button type="button" onclick="saveExpiryForm()" class="w-full px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl text-sm font-bold min-h-[2.75rem]">Salvar validades</button>
+                    <button type="button" onclick="closeModal('expiryAskModal')" class="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-2xl text-sm font-bold min-h-[2.75rem]">Pular tudo</button>
+                </div>`;
+        }
+        function saveExpiryForm() {
+            if(!expiryAskState) return 0;
+            const receipt = (appData.receipts || []).find(r => r.id === expiryAskState.receiptId);
+            let saved = 0;
+            document.querySelectorAll('.expiry-ask-input').forEach(inp => {
+                const value = inp.value;
+                if(!value) return;
+                const item = (appData.items || []).find(i => i.id === inp.getAttribute('data-item-id'));
+                if(!item) return;
+                item.expiry = value; saved++;
+                if(receipt) (receipt.items || []).forEach(line => { if(line.itemId === item.id) line.expiry = value; });
+            });
+            expiryAskState = null;
+            closeModal('expiryAskModal');
+            if(saved) {
+                addLog('Validades informadas', `${saved} produto(s) do cupom${receipt ? ' de ' + receipt.establishment : ''}`);
+                renderItems(); renderExpiryPanel(); renderHouseSummary(); manualSaveSilent();
+                toast(`Validade anotada em ${saved} produto(s).`, 'success');
+            }
+            return saved;
+        }
+
+        // ---- Busca por voz (Web Speech API, pt-BR) ----
+        function voiceSearchSupported() {
+            return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        }
+        function setupVoiceSearch() {
+            const btn = document.getElementById('btnVoiceSearch');
+            if(!btn) return false;
+            const show = voiceSearchSupported() && (!appData.settings || appData.settings.voiceSearch !== false);
+            btn.classList.toggle('hidden', !show);
+            btn.classList.toggle('flex', show);
+            return show;
+        }
+        function startVoiceSearch() {
+            if(!voiceSearchSupported()) { toast('Busca por voz não é suportada neste navegador.', 'warning'); return; }
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const rec = new Recognition();
+            rec.lang = 'pt-BR'; rec.interimResults = false; rec.maxAlternatives = 1;
+            const btn = document.getElementById('btnVoiceSearch');
+            if(btn) { btn.classList.add('listening'); btn.setAttribute('aria-label', 'Ouvindo… fale o produto'); }
+            const done = () => { if(btn) { btn.classList.remove('listening'); btn.setAttribute('aria-label', 'Buscar por voz'); } };
+            rec.onresult = (event) => {
+                const text = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+                const input = document.getElementById('searchInput');
+                if(input && text) { input.value = text.trim(); renderItems(); input.focus(); }
+                done();
+            };
+            rec.onerror = (event) => {
+                done();
+                if(event && event.error === 'not-allowed') toast('Permissão do microfone negada. Libere o microfone para buscar por voz.', 'warning');
+                else if(event && event.error !== 'aborted') toast('Não consegui ouvir. Tente de novo.', 'warning');
+            };
+            rec.onend = done;
+            try { rec.start(); } catch(e) { done(); }
+        }
+
+        // ---- Resumo do mês / ciclo ----
+        let monthSummaryMode = 'month';
+        let lastMonthSummary = null;
+        function computeMonthSummary(receipts, items, mode, refDate, settings) {
+            const range = getPeriodRange(mode === 'cycle' ? 'cycle' : 'month', refDate ? refDate.toISOString().slice(0, 10) : undefined);
+            const inPeriod = (receipts || []).filter(r => dateInRange(r.date, range));
+            const total = inPeriod.reduce((sum, r) => sum + (parseFloat(r.total) || 0), 0);
+            const byEst = {};
+            inPeriod.forEach(r => {
+                const name = String(r.establishment || 'Sem estabelecimento').trim() || 'Sem estabelecimento';
+                byEst[name] = (byEst[name] || 0) + (parseFloat(r.total) || 0);
+            });
+            const establishments = Object.entries(byEst).map(([name, value]) => ({ name, value }))
+                .sort((a, b) => b.value - a.value);
+            const itemCount = inPeriod.reduce((sum, r) => sum + (r.items || []).length, 0);
+            // Maiores altas: cada linha do período contra a compra anterior dela.
+            const risersMap = {};
+            inPeriod.forEach(r => {
+                const prior = (receipts || []).filter(x => x.id !== r.id && String(x.date || '') < String(r.date || ''));
+                (r.items || []).forEach(line => {
+                    const newPrice = parseFloat(line.price);
+                    if(isNaN(newPrice) || newPrice <= 0) return;
+                    const prev = previousPurchasePrice(line, prior);
+                    if(!prev) return;
+                    const pct = ((newPrice - prev.price) / prev.price) * 100;
+                    if(pct <= 0) return;
+                    const key = normalizeNameKey(line.name);
+                    if(!risersMap[key] || pct > risersMap[key].pct) risersMap[key] = { name: line.name || 'Item', oldPrice: prev.price, newPrice, pct };
+                });
+            });
+            const risers = Object.values(risersMap).sort((a, b) => b.pct - a.pct).slice(0, 5);
+            const expiring = (!settings || settings.expiryMode !== 'never')
+                ? (items || []).map(i => ({ item: i, days: expiryDays(i) }))
+                    .filter(x => x.days !== null && x.days <= 30)
+                    .sort((a, b) => a.days - b.days).slice(0, 8)
+                : [];
+            return {
+                mode: mode === 'cycle' ? 'cycle' : 'month',
+                label: range ? range.label : '',
+                total: Math.round(total * 100) / 100,
+                receipts: inPeriod.length,
+                items: itemCount,
+                establishments, risers, expiring
+            };
+        }
+        function buildMonthSummaryText(summary) {
+            const s = summary || lastMonthSummary;
+            if(!s) return '';
+            let txt = `🏠 *Resumo ${s.mode === 'cycle' ? 'do ciclo' : 'do mês'} — EMOHOUSE*\n${s.label}\n\n`;
+            txt += `💰 Total gasto: *${fmtMoney(s.total)}*\n🧾 ${s.receipts} cupom(ns) · ${s.items} item(ns) comprados\n`;
+            if(s.establishments.length) {
+                txt += `\n*Onde a casa comprou*\n`;
+                s.establishments.forEach(e => { txt += `• ${e.name}: ${fmtMoney(e.value)}\n`; });
+            }
+            if(s.risers.length) {
+                txt += `\n*Maiores altas de preço*\n`;
+                s.risers.forEach(r => { txt += `• ${r.name}: ${fmtMoney(r.oldPrice)} → ${fmtMoney(r.newPrice)} (+${Math.round(r.pct)}%)\n`; });
+            }
+            if(s.expiring.length) {
+                txt += `\n*Validade próxima*\n`;
+                s.expiring.forEach(x => {
+                    const when = x.days < 0 ? `vencido há ${Math.abs(x.days)} dia(s)` : x.days === 0 ? 'vence hoje' : `vence em ${x.days} dia(s)`;
+                    txt += `• ${x.item.name}: ${when}\n`;
+                });
+            }
+            return txt.trim();
+        }
+        function renderMonthSummary() {
+            lastMonthSummary = computeMonthSummary(appData.receipts || [], appData.items || [], monthSummaryMode, new Date(), appData.settings);
+            const s = lastMonthSummary;
+            const body = document.getElementById('monthSummaryBody');
+            if(!body) return s;
+            const section = (title, inner) => inner ? `<h3 class="font-bold text-sm mt-4 mb-1">${esc(title)}</h3>${inner}` : '';
+            body.innerHTML = `
+                <p class="text-xs text-gray-500 dark:text-gray-400 capitalize">${esc(s.label)}</p>
+                <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+                    <div class="bg-amber-50 dark:bg-gray-800/60 border border-amber-100 dark:border-gray-700 rounded-2xl px-2 py-3"><div class="text-[10px] font-bold uppercase text-gray-500">Total gasto</div><div class="font-extrabold">${esc(fmtMoney(s.total))}</div></div>
+                    <div class="bg-amber-50 dark:bg-gray-800/60 border border-amber-100 dark:border-gray-700 rounded-2xl px-2 py-3"><div class="text-[10px] font-bold uppercase text-gray-500">Cupons</div><div class="font-extrabold">${s.receipts}</div></div>
+                    <div class="bg-amber-50 dark:bg-gray-800/60 border border-amber-100 dark:border-gray-700 rounded-2xl px-2 py-3"><div class="text-[10px] font-bold uppercase text-gray-500">Itens</div><div class="font-extrabold">${s.items}</div></div>
+                </div>
+                ${s.receipts ? '' : '<p class="text-sm text-gray-500 mt-4 text-center">Nenhum cupom neste período ainda. Lance um cupom e o resumo nasce sozinho.</p>'}
+                ${section('Onde a casa comprou', s.establishments.map(e => `<div class="flex justify-between gap-2 py-1 border-b border-dashed dark:border-gray-700"><span class="break-words">${esc(e.name)}</span><b>${esc(fmtMoney(e.value))}</b></div>`).join(''))}
+                ${section('Maiores altas de preço', s.risers.map(r => `<div class="flex justify-between gap-2 py-1 border-b border-dashed dark:border-gray-700"><span class="break-words">${esc(r.name)}</span><span class="text-right"><span class="text-gray-400 line-through">${esc(fmtMoney(r.oldPrice))}</span> <b>${esc(fmtMoney(r.newPrice))}</b> <span class="text-red-600 dark:text-red-300 font-bold">+${Math.round(r.pct)}%</span></span></div>`).join(''))}
+                ${section('Validade próxima', s.expiring.map(x => `<div class="flex justify-between gap-2 py-1 border-b border-dashed dark:border-gray-700"><span class="break-words">${esc(x.item.name)}</span><b>${x.days < 0 ? 'vencido há ' + Math.abs(x.days) + ' dia(s)' : x.days === 0 ? 'vence hoje' : 'vence em ' + x.days + ' dia(s)'}</b></div>`).join(''))}`;
+            return s;
+        }
+        function setMonthSummaryMode(mode) {
+            monthSummaryMode = mode === 'cycle' ? 'cycle' : 'month';
+            const m = document.getElementById('monthSummaryModeMonth'), c = document.getElementById('monthSummaryModeCycle');
+            if(m) { m.setAttribute('aria-pressed', monthSummaryMode === 'month' ? 'true' : 'false'); m.className = 'px-4 py-2 rounded-full text-sm font-bold min-h-[2.75rem] ' + (monthSummaryMode === 'month' ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-800'); }
+            if(c) { c.setAttribute('aria-pressed', monthSummaryMode === 'cycle' ? 'true' : 'false'); c.className = 'px-4 py-2 rounded-full text-sm font-bold min-h-[2.75rem] ' + (monthSummaryMode === 'cycle' ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-800'); }
+            renderMonthSummary();
+        }
+        function openMonthSummary() { setMonthSummaryMode(monthSummaryMode); openModal('monthSummaryModal'); }
+        async function copyTextToClipboard(text, okMessage) {
+            try {
+                if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else throw new Error('clipboard indisponível');
+                toast(okMessage, 'success'); return true;
+            } catch(e) {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.className = 'fixed opacity-0 pointer-events-none'; ta.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch(err) {}
+                ta.remove();
+                toast(ok ? okMessage : 'Não consegui copiar automaticamente neste aparelho.', ok ? 'success' : 'error');
+                return ok;
+            }
+        }
+        function copyMonthSummary() { return copyTextToClipboard(buildMonthSummaryText(), 'Resumo copiado! É só colar onde quiser.'); }
+        async function shareMonthSummary() {
+            const text = buildMonthSummaryText();
+            if(navigator.share) {
+                try { await navigator.share({ title: 'Resumo do mês — EMOHOUSE', text }); return; }
+                catch(e) { if(e && e.name === 'AbortError') return; }
+            }
+            copyMonthSummary();
+        }
+
+        // ---- PWA instalável (Android + iPhone) ----
+        let deferredInstallPrompt = null;
+        if(typeof window !== 'undefined' && window.addEventListener) {
+            window.addEventListener('beforeinstallprompt', (event) => {
+                event.preventDefault();
+                deferredInstallPrompt = event;
+                renderInstallHelp();
+            });
+            window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; renderInstallHelp(); });
+        }
+        function detectPlatform(ua) {
+            const agent = String(ua || (typeof navigator !== 'undefined' ? navigator.userAgent : '') || '');
+            if(/iPhone|iPad|iPod/i.test(agent)) return 'ios';
+            if(/Android/i.test(agent)) return 'android';
+            return 'other';
+        }
+        function isStandaloneApp() {
+            try {
+                return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+                    || window.navigator.standalone === true;
+            } catch(e) { return false; }
+        }
+        function installHelpHtml(platform, standalone) {
+            if(standalone) return '<p>✅ O EMOHOUSE já está instalado neste aparelho, abrindo como aplicativo.</p>';
+            const android = `<div class="${platform === 'android' ? 'border-2 border-primary rounded-2xl p-3' : ''}"><p class="font-bold">📱 Android (Chrome)</p><ol class="list-decimal ml-5 mt-1 space-y-1"><li>Abra o EMOHOUSE no Chrome.</li><li>Toque no menu <b>⋮</b> do navegador.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Confirme — o ícone da casinha aparece na tela inicial.</li></ol></div>`;
+            const ios = `<div class="${platform === 'ios' ? 'border-2 border-primary rounded-2xl p-3' : ''}"><p class="font-bold">🍎 iPhone (Safari)</p><ol class="list-decimal ml-5 mt-1 space-y-1"><li>Abra o EMOHOUSE no <b>Safari</b> (no iPhone precisa ser ele).</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> — abre em tela cheia, como app.</li></ol></div>`;
+            const other = '<p>No computador, procure o ícone de instalar na barra de endereço do Chrome/Edge, ou use o menu do navegador → <b>Instalar aplicativo</b>.</p>';
+            return (platform === 'ios' ? ios + android : android + ios) + other
+                + '<p class="text-[11px] text-gray-400">Instalado ou não, os dados são os mesmos: sincronizam pela conta da casa e funcionam offline.</p>';
+        }
+        function renderInstallHelp() {
+            const el = document.getElementById('installHelp');
+            if(el) el.innerHTML = installHelpHtml(detectPlatform(), isStandaloneApp());
+            const btn = document.getElementById('btnInstallApp');
+            if(btn) btn.classList.toggle('hidden', !deferredInstallPrompt);
+        }
+        async function installApp() {
+            if(!deferredInstallPrompt) { toast('Use o passo a passo acima para instalar neste aparelho.', 'info'); return; }
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch(e) {}
+            deferredInstallPrompt = null;
+            renderInstallHelp();
+        }
+
         // ================= CONFIGS E RELATÓRIOS SIMPLES =================
-        function applySettingsUI() { document.getElementById('setExpiry').checked=appData.settings.showExpiry; document.getElementById('setEstablishment').checked=appData.settings.showEstablishment; document.getElementById('setPrice').checked=appData.settings.showPrice; document.getElementById('setEnableQuickFilters').checked=appData.settings.enableQuickFilters; document.getElementById('setEnableCatFilters').checked=appData.settings.enableCatFilters; document.getElementById('setBudgetCycleDay').value=appData.settings.budgetCycleDay ?? 1; document.getElementById('setDefaultAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('setDefaultAlertOrange').value=appData.settings.defaultAlertOrange ?? 3; toggleExtraColumns(); }
-        function updateSettings() { appData.settings.showExpiry=document.getElementById('setExpiry').checked; appData.settings.showEstablishment=document.getElementById('setEstablishment').checked; appData.settings.showPrice=document.getElementById('setPrice').checked; appData.settings.enableQuickFilters=document.getElementById('setEnableQuickFilters').checked; appData.settings.enableCatFilters=document.getElementById('setEnableCatFilters').checked; appData.settings.budgetCycleDay=Math.min(28,Math.max(1,parseInt(document.getElementById('setBudgetCycleDay').value)||1)); appData.settings.defaultAlertRed=parseFloat(document.getElementById('setDefaultAlertRed').value)||0; appData.settings.defaultAlertOrange=parseFloat(document.getElementById('setDefaultAlertOrange').value)||0; renderTableHeaders(); renderQuickFilters(); renderItems(); manualSaveSilent(); }
+        function applySettingsUI() { document.getElementById('setExpiry').checked=appData.settings.showExpiry; document.getElementById('setEstablishment').checked=appData.settings.showEstablishment; document.getElementById('setPrice').checked=appData.settings.showPrice; document.getElementById('setEnableQuickFilters').checked=appData.settings.enableQuickFilters; document.getElementById('setEnableCatFilters').checked=appData.settings.enableCatFilters; document.getElementById('setBudgetCycleDay').value=appData.settings.budgetCycleDay ?? 1; document.getElementById('setDefaultAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('setDefaultAlertOrange').value=appData.settings.defaultAlertOrange ?? 3;
+            const pw=document.getElementById('setPriceWatch'); if(pw) pw.checked=appData.settings.priceWatch !== false;
+            const pwt=document.getElementById('setPriceWatchThreshold'); if(pwt) pwt.value=appData.settings.priceWatchThreshold ?? 15;
+            const em=document.getElementById('setExpiryMode'); if(em) em.value=appData.settings.expiryMode || 'ask';
+            const un=document.getElementById('setUndo'); if(un) un.checked=appData.settings.undoEnabled !== false;
+            const vs=document.getElementById('setVoiceSearch'); if(vs) vs.checked=appData.settings.voiceSearch !== false;
+            renderInstallHelp(); setupVoiceSearch(); toggleExtraColumns(); }
+        function updateSettings() { appData.settings.showExpiry=document.getElementById('setExpiry').checked; appData.settings.showEstablishment=document.getElementById('setEstablishment').checked; appData.settings.showPrice=document.getElementById('setPrice').checked; appData.settings.enableQuickFilters=document.getElementById('setEnableQuickFilters').checked; appData.settings.enableCatFilters=document.getElementById('setEnableCatFilters').checked; appData.settings.budgetCycleDay=Math.min(28,Math.max(1,parseInt(document.getElementById('setBudgetCycleDay').value)||1)); appData.settings.defaultAlertRed=parseFloat(document.getElementById('setDefaultAlertRed').value)||0; appData.settings.defaultAlertOrange=parseFloat(document.getElementById('setDefaultAlertOrange').value)||0;
+            const pw=document.getElementById('setPriceWatch'); if(pw) appData.settings.priceWatch=pw.checked;
+            const pwt=document.getElementById('setPriceWatchThreshold'); if(pwt) appData.settings.priceWatchThreshold=Math.min(200,Math.max(1,parseFloat(pwt.value)||15));
+            const em=document.getElementById('setExpiryMode'); if(em) appData.settings.expiryMode=em.value;
+            const un=document.getElementById('setUndo'); if(un) appData.settings.undoEnabled=un.checked;
+            const vs=document.getElementById('setVoiceSearch'); if(vs) appData.settings.voiceSearch=vs.checked;
+            renderTableHeaders(); renderQuickFilters(); renderItems(); renderExpiryPanel(); renderHouseSummary(); setupVoiceSearch(); manualSaveSilent(); }
         function renderLogs() { const el=document.getElementById('logsContainer'); if(!el) return; if(!(appData.logs||[]).length) { el.innerHTML = '<p class="text-sm text-gray-500 p-4 text-center">Nenhuma ação registrada ainda.</p>'; return; } el.innerHTML = (appData.logs||[]).map(l=>`<div class="border-b dark:border-gray-700 pb-2 text-sm"><div class="text-[10px] text-gray-500">${esc(l.date)} - <b class="text-gray-800 dark:text-gray-300">${esc(l.user)}</b></div><div><span class="font-semibold text-primary">${esc(l.action)}:</span> ${esc(l.details)}</div></div>`).join(''); }
         function exportReport(format) {
             if(format==='csv') downloadCSV([['Nome','Quantidade','Unidade','Categoria','Estabelecimento','Preco','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.establishment||'',i.price||0,i.barcode||''])), `Relatorio_EMOHOUSE_${getFormattedDateString()}.csv`);
