@@ -542,10 +542,33 @@
         <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('receiptModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <h2 class="text-xl font-bold mb-4" id="receiptModalTitle">Novo Cupom Fiscal</h2>
             <input type="hidden" id="receiptId">
+            <div class="mb-4 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-xl p-3">
+                <label for="receiptPasteText" class="text-sm font-bold block mb-1"><i class="fa-solid fa-paste mr-1 text-teal-600"></i>Colar cupom inteiro</label>
+                <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Cole o bloco gerado pelo script (Tampermonkey) ou montado à mão e o formulário inteiro se preenche: cabeçalho em <code>chave=valor</code> e um item por linha, <code>nome;código;quantidade;preço;categoria</code>.</p>
+                <textarea id="receiptPasteText" rows="5" placeholder="estabelecimento=Combo Atacadista&#10;data=13/12/2026&#10;hora=13:31:35&#10;total=81,38&#10;chave=4226 1283 6484 7700 2906 6501 2000 0179 4010 0437 5917&#10;Saco de algodão;00602883290181;2;6,68;Utilidades&#10;Batata palha;07898432070707;2;11,98;Alimentos" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-xs font-mono"></textarea>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <button type="button" onclick="pasteReceiptFromClipboard()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-teal-300 dark:border-teal-700 text-teal-700 dark:text-teal-300 rounded-lg text-xs font-bold min-h-[2.75rem]"><i class="fa-solid fa-clipboard mr-1"></i>Colar da área de transferência</button>
+                    <button type="button" onclick="applyReceiptPaste()" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold min-h-[2.75rem]"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Preencher formulário</button>
+                    <button type="button" onclick="clearReceiptPaste()" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-xs font-bold min-h-[2.75rem]">Limpar</button>
+                </div>
+                <div id="receiptPasteInfo" class="hidden text-xs mt-2 rounded-lg p-2 border" role="status"></div>
+                <details class="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                    <summary class="cursor-pointer font-bold">Formato do bloco (contrato com o script)</summary>
+                    <pre class="mt-1 whitespace-pre-wrap bg-white/60 dark:bg-gray-900/40 rounded-lg p-2 font-mono">estabelecimento=Nome da loja
+data=13/12/2026
+hora=13:31:35
+total=81,38
+chave=44 dígitos da chave de acesso
+observacoes=texto livre (opcional)
+Nome do item;código de barras;qtd;preço un.;categoria
+Outro item;;1;3,78;Alimentos</pre>
+                    <p class="mt-1">Cabeçalho é opcional (dá para colar só os itens). Categoria é opcional e pode ser nova — ela é criada ao salvar. Preço aceita vírgula ou ponto. Sem código de barras, deixe o campo vazio entre os <code>;;</code>.</p>
+                </details>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="sm:col-span-2"><label for="receiptEstablishment" class="text-xs text-gray-500 uppercase block mb-1">Estabelecimento *</label><input type="text" id="receiptEstablishment" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div><label for="receiptDate" class="text-xs text-gray-500 uppercase block mb-1">Data *</label><input type="date" id="receiptDate" onchange="this.dataset.auto=''" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
-                <div><label for="receiptTime" class="text-xs text-gray-500 uppercase block mb-1">Horário</label><input type="time" id="receiptTime" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
+                <div><label for="receiptTime" class="text-xs text-gray-500 uppercase block mb-1">Horário (com segundos)</label><input type="time" step="1" id="receiptTime" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div><label for="receiptTotal" class="text-xs text-gray-500 uppercase block mb-1">Valor total (R$)</label><input type="number" step="0.01" min="0" id="receiptTotal" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"></div>
                 <div class="sm:col-span-2"><label for="receiptAccessKey" class="text-xs text-gray-500 uppercase block mb-1">Chave de acesso (44 dígitos) — é o registro oficial do cupom</label><input type="text" inputmode="numeric" id="receiptAccessKey" maxlength="70" placeholder="Cole a chave, com ou sem espaços: 0000 0000 0000 ..." oninput="onAccessKeyInput()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                     <div id="accessKeyInfo" class="hidden text-xs mt-1 rounded-lg p-2 border"></div>
@@ -559,6 +582,7 @@
             </div>
             <h3 class="font-bold text-sm mt-5 mb-2">Itens do cupom</h3>
             <div class="grid grid-cols-12 gap-1 text-[10px] uppercase text-gray-500 mb-1 px-1"><span class="col-span-4">Nome</span><span class="col-span-3">Cód. barras</span><span class="col-span-1">Qtd</span><span class="col-span-1">Un.</span><span class="col-span-2">Preço un. (R$)</span><span class="col-span-1"></span></div>
+            <p class="text-[11px] text-gray-500 mb-1 px-1">Cada item tem categoria própria abaixo do nome — existente ou nova, criada na hora ao salvar. Item que já existe no estoque mantém a categoria dele.</p>
             <div id="receiptItemsRows" class="space-y-1"></div>
             <button type="button" onclick="addReceiptItemRow()" class="mt-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Adicionar item</button>
             <label class="flex items-center gap-2 mt-4 cursor-pointer text-sm bg-teal-50 dark:bg-teal-900/20 p-2 rounded border border-teal-100 dark:border-teal-800">
@@ -1574,7 +1598,7 @@
             if(!Array.isArray(data.receipts)) data.receipts = [];
             if(!Array.isArray(data.movements)) data.movements = [];
             data.items.forEach(i => { if(!Array.isArray(i.tags)) i.tags = []; i.barcode = String(i.barcode || '').replace(/\D/g,''); });
-            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; r.items.forEach(i => { i.barcode = String(i.barcode || '').replace(/\D/g,''); }); });
+            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; r.time = normalizeReceiptTime(r.time) || r.time || ''; r.items.forEach(i => { i.barcode = String(i.barcode || '').replace(/\D/g,''); i.cat = i.cat || ''; }); });
             if(!data.settings || typeof data.settings !== 'object') data.settings = {};
             const st = data.settings;
             delete st.useFolders; delete st.ghToken; delete st.ghRepo; delete st.ghPath; delete st.ghSha;
@@ -1780,6 +1804,9 @@
                 const cur = parseQty(existing.qty);
                 existing.qty = isNaN(cur) ? fmtQty(parsed.qty) : fmtQty(cur + parsed.qty);
                 if(barcode && !barcodeDigits(existing.barcode)) existing.barcode = barcode;
+                // Categoria escolhida no cupom (v3.6) só preenche item sem categoria;
+                // item existente mantém a dele (nunca sobrescreve sem aviso).
+                if(opts.cat && !existing.cat) existing.cat = opts.cat;
                 if(opts.establishment) existing.establishment = opts.establishment;
                 if(opts.price) existing.price = opts.price;
                 existing.lastUpdate = new Date().toISOString();
@@ -1806,6 +1833,233 @@
             addLog('Cadastro Rápido', `${created} novo(s), ${summed} somado(s) ao estoque.`);
             renderCompendium(); renderItems(); manualSaveSilent(); closeModal('quickAddModal');
             toast(`Pronto: ${created} item(ns) novo(s) e ${summed} somado(s) ao estoque.`, 'success');
+        }
+
+        // ================= CUPOM INTEIRO COLÁVEL + SEGUNDOS + CATEGORIA (v3.6) =================
+        // Contrato com o script Tampermonkey (parte 4): bloco de texto com cabeçalho
+        // chave=valor (opcional) e um item por linha separado por ponto e vírgula:
+        //   estabelecimento=Combo Atacadista
+        //   data=13/12/2026
+        //   hora=13:31:35
+        //   total=81,38
+        //   chave=4226 1283 6484 7700 2906 6501 2000 0179 4010 0437 5917
+        //   observacoes=texto livre (opcional)
+        //   Saco de algodão;00602883290181;2;6,68;Utilidades
+        //   Farinha de mandioca;07896363800042;1;3,78;Alimentos
+        // Item: nome;código;qtd;preço;categoria[;unidade] — código e categoria
+        // opcionais (código vazio = ";;"). Vírgula como separador também é aceita
+        // quando não há ponto e vírgula, inclusive preço com vírgula decimal.
+        function normalizeReceiptTime(raw) {
+            const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if(!m) return '';
+            const h = parseInt(m[1], 10), min = parseInt(m[2], 10), s = m[3] === undefined ? null : parseInt(m[3], 10);
+            if(h > 23 || min > 59 || (s !== null && s > 59)) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return pad(h) + ':' + pad(min) + (s === null ? '' : ':' + pad(s));
+        }
+        function parseMoneyBR(raw) {
+            if(raw === null || raw === undefined) return NaN;
+            let v = String(raw).trim().replace(/R\$\s*/gi, '').replace(/\s/g, '');
+            if(!v) return NaN;
+            if(v.includes(',') && v.includes('.')) v = v.replace(/\./g, '').replace(',', '.');
+            else if(v.includes(',')) v = v.replace(',', '.');
+            return parseFloat(v);
+        }
+        function parseReceiptDateBR(raw) {
+            const v = String(raw || '').trim();
+            let m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if(m) return v;
+            m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if(!m) return '';
+            const d = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+            let y = parseInt(m[3], 10); if(y < 100) y += 2000;
+            if(d < 1 || d > 31 || mo < 1 || mo > 12) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return y + '-' + pad(mo) + '-' + pad(d);
+        }
+        function splitDelimited(line, sep) {
+            const out = []; let cur = '', inQuotes = false;
+            for(let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if(inQuotes) {
+                    if(ch === '"') { if(line[i+1] === '"') { cur += '"'; i++; } else inQuotes = false; }
+                    else cur += ch;
+                } else if(ch === '"') inQuotes = true;
+                else if(ch === sep) { out.push(cur.trim()); cur = ''; }
+                else cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+        function ensureCategory(name) {
+            const n = String(name || '').trim(); if(!n) return { name: '', created: false };
+            const found = appData.categories.find(c => c.name.toLowerCase() === n.toLowerCase());
+            if(found) return { name: found.name, created: false };
+            appData.categories.push({ name: n, subcats: [] });
+            return { name: n, created: true };
+        }
+        const RECEIPT_HEADER_KEYS = {
+            estabelecimento: 'establishment', loja: 'establishment', mercado: 'establishment', emitente: 'establishment', establishment: 'establishment',
+            data: 'date', date: 'date',
+            hora: 'time', horario: 'time', time: 'time',
+            total: 'total', valor: 'total', valortotal: 'total', valordacompra: 'total',
+            chave: 'accessKey', chavedeacesso: 'accessKey', chaveacesso: 'accessKey', accesskey: 'accessKey',
+            observacoes: 'notes', observacao: 'notes', obs: 'notes', notes: 'notes'
+        };
+        function normalizeHeaderKey(raw) {
+            return String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+        }
+        function parseReceiptPasteItem(parts, lineNo, errors, warnings) {
+            // Vírgula como separador + preço com vírgula decimal sem aspas:
+            // "Nome,00602883290181,2,6,68,Utilidades" chega aqui com 6 campos;
+            // funde inteiro+centavos quando o padrão é inequívoco.
+            const isInt = v => /^\d+$/.test(String(v || '').trim());
+            const isCents = v => /^\d{2}$/.test(String(v || '').trim());
+            if(parts.length > 5) {
+                for(let i = 3; i + 1 < parts.length; i++) {
+                    if(isInt(parts[i]) && isCents(parts[i+1]) && (i + 2 === parts.length || !isInt(parts[i+2]))) {
+                        parts = parts.slice(0, i).concat([parts[i] + ',' + parts[i+1]], parts.slice(i + 2));
+                        break;
+                    }
+                }
+            } else if(parts.length === 5 && isInt(parts[3]) && isCents(parts[4]) && (parts[1] === '' || /^\d{8,14}$/.test(parts[1].replace(/\D/g, '')))) {
+                parts = parts.slice(0, 3).concat([parts[3] + ',' + parts[4]]);
+            } else if(parts.length === 4 && isInt(parts[2]) && isCents(parts[3]) && !/^\d{8,14}$/.test(parts[1].replace(/\D/g, '')) && parts[1] !== '') {
+                parts = [parts[0], parts[1], parts[2] + ',' + parts[3]];
+            }
+            let name = '', barcode = '', qtyRaw = '', priceRaw = '', cat = '', unit = '';
+            const secondIsBarcode = parts[1] === '' || /^\d{8,14}$/.test(String(parts[1] || '').replace(/\D/g, ''));
+            if(parts.length >= 4 && secondIsBarcode) {
+                [name, barcode, qtyRaw, priceRaw, cat = '', unit = ''] = parts;
+            } else if(parts.length === 3 && /^\d{8,14}$/.test(String(parts[1] || '').replace(/\D/g, ''))) {
+                [name, barcode, qtyRaw] = parts;
+            } else if(parts.length >= 3) {
+                [name, qtyRaw, priceRaw, cat = '', unit = ''] = parts;
+            } else if(parts.length === 2) {
+                [name, qtyRaw] = parts;
+            } else {
+                errors.push({ line: lineNo, msg: 'linha sem separador reconhecido (esperado nome;código;qtd;preço;categoria)' });
+                return null;
+            }
+            name = String(name || '').trim();
+            if(!name) { errors.push({ line: lineNo, msg: 'item sem nome' }); return null; }
+            const qty = qtyRaw === '' || qtyRaw === undefined ? 1 : parseQty(qtyRaw);
+            if(isNaN(qty) || qty <= 0) { errors.push({ line: lineNo, msg: `quantidade inválida em "${name}": "${qtyRaw}"` }); return null; }
+            let price = 0;
+            if(priceRaw !== '' && priceRaw !== undefined) {
+                price = parseMoneyBR(priceRaw);
+                if(isNaN(price) || price < 0) { errors.push({ line: lineNo, msg: `preço inválido em "${name}": "${priceRaw}"` }); return null; }
+            }
+            barcode = barcodeDigits(barcode);
+            if(barcode && ![8,12,13,14].includes(barcode.length)) warnings.push({ line: lineNo, msg: `código de "${name}" tem ${barcode.length} dígitos (pode ser código interno da loja; mantido)` });
+            cat = String(cat || '').trim(); unit = String(unit || '').trim().toLowerCase();
+            if(unit && !UNIT_ALIASES[unit] && !['un','kg','g','L','ml','pct','cx'].includes(unit)) { warnings.push({ line: lineNo, msg: `unidade "${unit}" de "${name}" não reconhecida; usando "un"` }); unit = 'un'; }
+            return { name, barcode, qty, price: Math.round(price * 100) / 100, cat, unit: UNIT_ALIASES[unit] || unit || 'un' };
+        }
+        function parseReceiptPasteBlock(text) {
+            const header = {}; const items = []; const errors = []; const warnings = [];
+            const raw = String(text || '').trim();
+            if(!raw) return { header, items, errors: [{ line: 0, msg: 'nada colado ainda' }], warnings };
+            if(raw.startsWith('{')) {
+                try {
+                    const j = JSON.parse(raw);
+                    const hj = j.cabecalho || j.header || j;
+                    if(hj.estabelecimento || hj.establishment) header.establishment = String(hj.estabelecimento || hj.establishment);
+                    const dj = parseReceiptDateBR(hj.data || hj.date || ''); if(dj) header.date = dj;
+                    const tj = normalizeReceiptTime(hj.hora || hj.horario || hj.time || ''); if(tj) header.time = tj;
+                    const vj = parseMoneyBR(hj.total ?? hj.valor ?? ''); if(!isNaN(vj)) header.total = vj;
+                    const kj = String(hj.chave || hj.accessKey || '').replace(/\D/g, ''); if(kj) header.accessKey = kj;
+                    if(hj.observacoes || hj.notes) header.notes = String(hj.observacoes || hj.notes);
+                    (j.itens || j.items || []).forEach((it, idx) => {
+                        const parsed = parseReceiptPasteItem([it.nome || it.name || '', it.codigo || it.barcode || '', String(it.quantidade ?? it.qty ?? 1), String(it.preco ?? it.price ?? ''), it.categoria || it.cat || '', it.unidade || it.unit || ''], idx + 1, errors, warnings);
+                        if(parsed) items.push(parsed);
+                    });
+                    return { header, items, errors, warnings };
+                } catch(e) { warnings.push({ line: 0, msg: 'parecia JSON mas não consegui ler; tentando como texto' }); }
+            }
+            raw.split(/\r?\n/).forEach((lineRaw, idx) => {
+                const lineNo = idx + 1;
+                const line = lineRaw.trim();
+                if(!line || line.startsWith('#') || line.startsWith('//')) return;
+                if(/^(itens?|produtos?)\s*:?$/i.test(line)) return;
+                const hm = line.match(/^([^=;:]{2,30})\s*[=:]\s*(.*)$/);
+                if(hm && RECEIPT_HEADER_KEYS[normalizeHeaderKey(hm[1])]) {
+                    const field = RECEIPT_HEADER_KEYS[normalizeHeaderKey(hm[1])];
+                    const value = hm[2].trim();
+                    if(field === 'date') { const d = parseReceiptDateBR(value); if(d) header.date = d; else errors.push({ line: lineNo, msg: `data não reconhecida: "${value}" (use DD/MM/AAAA)` }); }
+                    else if(field === 'time') { const t = normalizeReceiptTime(value); if(t) header.time = t; else errors.push({ line: lineNo, msg: `horário não reconhecido: "${value}" (use HH:MM:SS)` }); }
+                    else if(field === 'total') { const v = parseMoneyBR(value); if(!isNaN(v)) header.total = Math.round(v * 100) / 100; else errors.push({ line: lineNo, msg: `total não reconhecido: "${value}"` }); }
+                    else if(field === 'accessKey') { header.accessKey = value.replace(/\D/g, ''); if(header.accessKey.length !== 44) warnings.push({ line: lineNo, msg: `chave com ${header.accessKey.length} dígitos (o esperado é 44)` }); }
+                    else header[field] = value;
+                    return;
+                }
+                if(hm && !line.includes(';') && !line.includes('\t')) { warnings.push({ line: lineNo, msg: `campo de cabeçalho desconhecido ignorado: "${hm[1].trim()}"` }); return; }
+                const sep = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : ',');
+                const parts = splitDelimited(line, sep);
+                if(/^(nome|item|produto)$/i.test(parts[0] || '') && /c[oó]d/i.test(parts[1] || '')) return; // linha de título do CSV
+                const parsed = parseReceiptPasteItem(parts, lineNo, errors, warnings);
+                if(parsed) items.push(parsed);
+            });
+            return { header, items, errors, warnings };
+        }
+        function clearReceiptPaste() {
+            const ta = document.getElementById('receiptPasteText'); if(ta) ta.value = '';
+            const info = document.getElementById('receiptPasteInfo');
+            if(info) { info.className = 'hidden text-xs mt-2 rounded-lg p-2 border'; info.innerHTML = ''; }
+        }
+        function applyReceiptPaste() {
+            const ta = document.getElementById('receiptPasteText');
+            const result = parseReceiptPasteBlock(ta ? ta.value : '');
+            const info = document.getElementById('receiptPasteInfo');
+            const { header, items, errors, warnings } = result;
+            if(!items.length && !Object.keys(header).length) {
+                if(info) {
+                    info.className = 'text-xs mt-2 rounded-lg p-2 border bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-300';
+                    info.innerHTML = '<b>Não entendi o bloco colado.</b>' + errors.map(e => `<br>Linha ${e.line}: ${esc(e.msg)}`).join('') + '<br>Confira o formato no exemplo acima — nada do formulário foi alterado.';
+                }
+                toast('Não entendi o bloco colado; veja o aviso na área de colar.', 'warning');
+                return result;
+            }
+            if(header.establishment) document.getElementById('receiptEstablishment').value = header.establishment;
+            if(header.date) { const d = document.getElementById('receiptDate'); d.value = header.date; d.dataset.auto = ''; }
+            if(header.time) document.getElementById('receiptTime').value = header.time;
+            if(header.total !== undefined) document.getElementById('receiptTotal').value = header.total.toFixed(2);
+            if(header.accessKey) { document.getElementById('receiptAccessKey').value = header.accessKey; onAccessKeyInput(); }
+            if(header.notes) document.getElementById('receiptNotes').value = header.notes;
+            if(items.length) {
+                document.getElementById('receiptItemsRows').innerHTML = '';
+                items.forEach(i => addReceiptItemRow(i));
+            }
+            const newCats = [...new Set(items.map(i => i.cat).filter(c => c && !appData.categories.some(x => x.name.toLowerCase() === c.toLowerCase())))];
+            const parts = [];
+            if(header.establishment) parts.push(`estabelecimento <b>${esc(header.establishment)}</b>`);
+            if(header.date) parts.push(`data <b>${esc(new Date(header.date + 'T12:00:00').toLocaleDateString('pt-BR'))}</b>`);
+            if(header.time) parts.push(`hora <b>${esc(header.time)}</b>`);
+            if(header.total !== undefined) parts.push(`total <b>${esc(fmtMoney(header.total))}</b>`);
+            if(header.accessKey) parts.push('chave de acesso');
+            if(items.length) parts.push(`<b>${items.length} item(ns)</b>`);
+            if(info) {
+                info.className = 'text-xs mt-2 rounded-lg p-2 border ' + (errors.length ? 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-300' : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-900/20 dark:border-emerald-800 dark:text-emerald-300');
+                info.innerHTML = `✅ Entendi: ${parts.join(' · ') || 'cabeçalho'}. Confira abaixo e salve.` +
+                    (newCats.length ? `<br>Categoria(s) nova(s) serão criadas ao salvar: <b>${newCats.map(esc).join(', ')}</b>.` : '') +
+                    errors.map(e => `<br>⚠️ Linha ${e.line} ignorada: ${esc(e.msg)}`).join('') +
+                    warnings.map(w => `<br>⚠️ Linha ${w.line}: ${esc(w.msg)}`).join('');
+            }
+            toast(`Formulário preenchido: ${items.length} item(ns)${errors.length ? `, ${errors.length} linha(s) ignorada(s)` : ''}. Confira e salve.`, errors.length ? 'warning' : 'success');
+            return result;
+        }
+        async function pasteReceiptFromClipboard() {
+            const ta = document.getElementById('receiptPasteText');
+            try {
+                if(!navigator.clipboard || !navigator.clipboard.readText) throw new Error('clipboard indisponível');
+                const text = await navigator.clipboard.readText();
+                if(!text || !text.trim()) { toast('A área de transferência está vazia. Copie o bloco no script e tente de novo.', 'warning'); return; }
+                if(ta) ta.value = text;
+                applyReceiptPaste();
+            } catch(e) {
+                if(ta) ta.focus();
+                toast('Não consegui ler a área de transferência aqui. Toque e segure na caixa acima e escolha Colar, depois "Preencher formulário".', 'warning');
+            }
         }
 
         // ================= CUPONS FISCAIS (v3.0) =================
@@ -1954,16 +2208,34 @@
                 </div>`;
             }).join('');
         }
+        function onReceiptCatChange(sel) {
+            const row = sel.closest('.receipt-item-row'); if(!row) return;
+            const input = row.querySelector('.ri-cat-new');
+            if(input) { input.classList.toggle('hidden', sel.value !== '__new__'); if(sel.value === '__new__') input.focus(); }
+        }
         function addReceiptItemRow(data={}) {
             const wrap = document.getElementById('receiptItemsRows');
-            const row = document.createElement('div'); row.className = 'grid grid-cols-12 gap-1 receipt-item-row';
+            const row = document.createElement('div'); row.className = 'receipt-item-row border border-gray-100 dark:border-gray-700 rounded-lg p-1.5 space-y-1';
             const units = ['un','kg','g','L','ml','pct','cx'];
-            row.innerHTML = `<input type="text" list="compendiumList" aria-label="Nome do item do cupom" placeholder="Nome" value="${esc(data.name||'')}" class="ri-name col-span-4 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+            const cat = String(data.cat || '').trim();
+            const catExists = cat && appData.categories.some(c => c.name.toLowerCase() === cat.toLowerCase());
+            const catValue = catExists ? appData.categories.find(c => c.name.toLowerCase() === cat.toLowerCase()).name : (cat ? '__new__' : '');
+            row.innerHTML = `<div class="grid grid-cols-12 gap-1">
+                <input type="text" list="compendiumList" aria-label="Nome do item do cupom" placeholder="Nome" value="${esc(data.name||'')}" class="ri-name col-span-4 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                 <input type="text" inputmode="numeric" aria-label="Código de barras do item do cupom" placeholder="Cód. barras" value="${esc(data.barcode||'')}" class="ri-barcode col-span-3 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                 <input type="number" step="any" min="0" aria-label="Quantidade" placeholder="Qtd" value="${esc(data.qty ?? '')}" class="ri-qty col-span-1 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                 <select aria-label="Unidade" class="ri-unit col-span-1 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">${units.map(u=>`<option value="${u}" ${data.unit===u?'selected':''}>${u}</option>`).join('')}</select>
                 <input type="number" step="0.01" min="0" aria-label="Preço unitário" placeholder="R$" value="${esc(data.price ?? '')}" class="ri-price col-span-2 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
-                <button type="button" aria-label="Remover item do cupom" class="col-span-1 text-red-500" onclick="this.closest('.receipt-item-row').remove()"><i class="fa-solid fa-trash"></i></button>`;
+                <button type="button" aria-label="Remover item do cupom" class="col-span-1 text-red-500" onclick="this.closest('.receipt-item-row').remove()"><i class="fa-solid fa-trash"></i></button></div>
+                <div class="grid grid-cols-12 gap-1 items-center">
+                <label class="col-span-3 sm:col-span-2 text-[10px] uppercase text-gray-500 px-1">Categoria</label>
+                <select aria-label="Categoria do item do cupom" onchange="onReceiptCatChange(this)" class="ri-cat col-span-9 sm:col-span-5 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                    <option value="" ${catValue===''?'selected':''}>Automática (inferir pelo nome)</option>
+                    ${appData.categories.map(c=>`<option value="${esc(c.name)}" ${catValue===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}
+                    <option value="__new__" ${catValue==='__new__'?'selected':''}>＋ Nova categoria…</option>
+                </select>
+                <input type="text" aria-label="Nome da nova categoria" placeholder="Nome da nova categoria" value="${esc(catExists ? '' : cat)}" class="ri-cat-new col-span-12 sm:col-span-5 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm ${catValue==='__new__' ? '' : 'hidden'}">
+                </div>`;
             wrap.appendChild(row);
         }
         function openReceiptModal(receipt=null) {
@@ -1973,7 +2245,8 @@
             document.getElementById('receiptId').value = receipt ? receipt.id : '';
             document.getElementById('receiptEstablishment').value = receipt ? (receipt.establishment||'') : '';
             const dateEl = document.getElementById('receiptDate'); dateEl.value = receipt ? (receipt.date||'') : new Date().toISOString().slice(0,10); dateEl.dataset.auto = receipt ? '' : '1';
-            document.getElementById('receiptTime').value = receipt ? (receipt.time||'') : '';
+            document.getElementById('receiptTime').value = receipt ? (normalizeReceiptTime(receipt.time) || '') : '';
+            clearReceiptPaste();
             document.getElementById('receiptTotal').value = receipt ? (receipt.total ?? '') : '';
             document.getElementById('receiptAccessKey').value = receipt ? (receipt.accessKey||'') : '';
             document.getElementById('receiptNotes').value = receipt ? (receipt.notes||'') : '';
@@ -2029,23 +2302,36 @@
                     if(!await confirmDialog(`Já existe um cupom com esta chave de acesso: ${dup.establishment || 'sem estabelecimento'}${dup.date ? ' em ' + new Date(dup.date+'T12:00:00').toLocaleDateString('pt-BR') : ''} (${fmtMoney(dup.total)}).\nSalvar mesmo assim, duplicando o cupom?`, {title:'Cupom duplicado', okLabel:'Salvar mesmo assim'})) return;
                 }
             }
-            const rows = Array.from(document.querySelectorAll('.receipt-item-row')).map(row => ({
-                name: row.querySelector('.ri-name').value.trim(),
-                barcode: barcodeDigits(row.querySelector('.ri-barcode') ? row.querySelector('.ri-barcode').value : ''),
-                qty: parseQty(row.querySelector('.ri-qty').value),
-                unit: row.querySelector('.ri-unit').value,
-                price: parseFloat(row.querySelector('.ri-price').value) || 0
-            })).filter(i => i.name);
+            const rows = Array.from(document.querySelectorAll('.receipt-item-row')).map(row => {
+                const catSel = row.querySelector('.ri-cat');
+                const catNew = row.querySelector('.ri-cat-new');
+                const cat = catSel && catSel.value === '__new__' ? (catNew ? catNew.value.trim() : '') : (catSel ? catSel.value : '');
+                return {
+                    name: row.querySelector('.ri-name').value.trim(),
+                    barcode: barcodeDigits(row.querySelector('.ri-barcode') ? row.querySelector('.ri-barcode').value : ''),
+                    qty: parseQty(row.querySelector('.ri-qty').value),
+                    unit: row.querySelector('.ri-unit').value,
+                    price: parseFloat(row.querySelector('.ri-price').value) || 0,
+                    cat
+                };
+            }).filter(i => i.name);
             rows.forEach(i => { if(isNaN(i.qty)) i.qty = 1; });
+            // Categoria nova digitada/colada no cupom nasce aqui, ao salvar (v3.6).
+            let createdCat = false;
+            rows.forEach(i => { if(i.cat) { const r = ensureCategory(i.cat); i.cat = r.name; if(r.created) createdCat = true; } });
+            if(createdCat) renderCategories();
+            const timeRaw = document.getElementById('receiptTime').value;
+            const time = normalizeReceiptTime(timeRaw);
+            if(timeRaw && !time) { toast('Horário inválido. Use HH:MM:SS, ex.: 13:31:35.', 'warning'); return; }
             let total = parseFloat(document.getElementById('receiptTotal').value);
             if(isNaN(total)) total = rows.reduce((s,i)=>s + i.qty*i.price, 0);
             const id = document.getElementById('receiptId').value || (Date.now().toString() + Math.random().toString(36).slice(2,7));
             const existing = (appData.receipts||[]).find(r=>r.id===id);
-            const receipt = { id, establishment, date, time: document.getElementById('receiptTime').value || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, barcode: i.barcode || '', qty: i.qty, unit: i.unit, price: i.price })), appliedToStock: existing ? !!existing.appliedToStock : false };
+            const receipt = { id, establishment, date, time: time || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, barcode: i.barcode || '', qty: i.qty, unit: i.unit, price: i.price, cat: i.cat || '' })), appliedToStock: existing ? !!existing.appliedToStock : false };
             const apply = document.getElementById('receiptApplyStock').checked && !receipt.appliedToStock;
             if(apply) {
                 receipt.items.forEach(i => {
-                    const r = upsertItemByName({ name: i.name, qty: i.qty, unit: i.unit, barcode: i.barcode || '' }, { source: 'cupom', receiptId: id, establishment, price: i.price || undefined, barcode: i.barcode || '' });
+                    const r = upsertItemByName({ name: i.name, qty: i.qty, unit: i.unit, barcode: i.barcode || '' }, { source: 'cupom', receiptId: id, establishment, price: i.price || undefined, barcode: i.barcode || '', cat: i.cat || undefined });
                     i.itemId = r.item.id;
                 });
                 receipt.appliedToStock = true;
@@ -2067,10 +2353,10 @@
             const list = filteredReceipts();
             if(format === 'json') downloadJSON({ exportedAt: new Date().toISOString(), receipts: list }, `Cupons_EMOHOUSE_${getFormattedDateString()}.json`);
             else {
-                const rows = [['Data','Horario','Estabelecimento','ValorTotal','ChaveAcesso','Item','CodigoBarras','Quantidade','Unidade','PrecoUnitario','Observacoes']];
+                const rows = [['Data','Horario','Estabelecimento','ValorTotal','ChaveAcesso','Item','CodigoBarras','Categoria','Quantidade','Unidade','PrecoUnitario','Observacoes']];
                 list.forEach(r => {
-                    if(!(r.items||[]).length) rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', '', '', '', '', '', r.notes||'']);
-                    (r.items||[]).forEach(i => rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', i.name||'', i.barcode||'', i.qty ?? '', i.unit||'', i.price||0, r.notes||'']));
+                    if(!(r.items||[]).length) rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', '', '', '', '', '', '', r.notes||'']);
+                    (r.items||[]).forEach(i => rows.push([r.date||'', r.time||'', r.establishment||'', r.total||0, r.accessKey||'', i.name||'', i.barcode||'', i.cat||'', i.qty ?? '', i.unit||'', i.price||0, r.notes||'']));
                 });
                 downloadCSV(rows, `Cupons_EMOHOUSE_${getFormattedDateString()}.csv`);
             }

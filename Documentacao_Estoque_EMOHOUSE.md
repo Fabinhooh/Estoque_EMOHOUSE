@@ -315,3 +315,45 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • barcode é sempre só dígitos, em items e em receipts[].items; formatação é só exibição.
 • Associação por código nunca renomeia o item existente nem cria duplicado quando o código já é conhecido.
 • Validação de código nunca bloqueia salvamento (código interno de loja é legítimo).
+
+---
+
+## Versão 3.6 — Segundos no cupom, categoria por item e "Colar cupom inteiro" (2026-12-18)
+
+Três pedidos do Fábio ao conferir o primeiro lançamento por conversa: campo de segundos (o cupom do Combo era 13:31:35 e só coube 13:31), poder adicionar categoria na hora da criação do cupom (saco de algodão e jarra caíram em Alimentos) e um campo para colar tudo de uma vez, separado por vírgula como CSV, gerado pelo futuro script Tampermonkey — "game change".
+
+SEGUNDOS:
+• #receiptTime virou input type=time com step=1 (rótulo "Horário (com segundos)").
+• normalizeReceiptTime() aceita HH:MM e HH:MM:SS, valida faixas e normaliza (9:05:03 -> 09:05:03). receipts[].time guarda "HH:MM:SS" quando informado e "HH:MM" quando não — cupons antigos sem segundos continuam válidos (migrateData normaliza sem inventar segundos). Lista de cupons e CSV exibem como guardado.
+
+CATEGORIA POR ITEM DO CUPOM:
+• receipts[].items[].cat: string opcional ('' = automática). migrateData preenche '' em itens antigos. Viaja no appData/sync/JSON.
+• Cada linha do formulário ganhou seletor .ri-cat (Automática + categorias existentes + "＋ Nova categoria…", que revela .ri-cat-new para digitar na hora; onReceiptCatChange). Categoria vinda de fora (colar/edição) que ainda não existe abre já como "nova" com o nome preenchido.
+• Ao SALVAR o cupom, ensureCategory() cria em categories[] toda categoria nova citada (comparação sem caixa: "utilidades" reaproveita "Utilidades", sem duplicar) e renderCategories() atualiza os seletores. Cancelar o formulário não cria categoria.
+• Ao somar ao estoque: item NOVO nasce na categoria escolhida (opts.cat do upsertItemByName); item EXISTENTE associado por código/nome MANTÉM a categoria dele — nunca sobrescreve sem aviso. Única exceção: item existente sem categoria nenhuma recebe a escolhida. Sem categoria escolhida, vale a inferência pelo nome de sempre.
+• CSV de cupons ganha coluna Categoria (após CodigoBarras).
+
+COLAR CUPOM INTEIRO (contrato com o script Tampermonkey, parte 4):
+• Área no topo do modal Novo/Editar Cupom: #receiptPasteText + botões "Colar da área de transferência" (navigator.clipboard.readText quando disponível; sem permissão, orienta colar manualmente), "Preencher formulário" (applyReceiptPaste) e "Limpar". Resumo do entendido em #receiptPasteInfo, com erros por linha — linha ruim é ignorada e reportada, nunca derruba o resto nem altera o formulário se nada for entendido. Colar NÃO salva: preenche para conferência; quem salva é o botão Salvar Cupom.
+• FORMATO DO BLOCO (o script deve gerar exatamente isto):
+```
+estabelecimento=Combo Atacadista (Giassi Cia Ltda)
+data=13/12/2026
+hora=13:31:35
+total=81,38
+chave=4226 1283 6484 7700 2906 6501 2000 0179 4010 0437 5917
+observacoes=Desconto de R$ 1,80 já aplicado
+Saco de algodão;00602883290181;2;6,68;Utilidades
+Batata palha;07898432070707;2;11,98;Alimentos
+Farinha de mandioca;07896363800042;1;3,78;Alimentos
+```
+• Cabeçalho opcional, uma chave=valor por linha (também aceita chave: valor). Chaves: estabelecimento (loja/mercado/emitente), data (DD/MM/AAAA ou AAAA-MM-DD), hora/horario (HH:MM:SS ou HH:MM), total/valor, chave/chave de acesso (com ou sem espaços), observacoes/obs. Sem cabeçalho, colar só os itens também funciona. Campo de cabeçalho desconhecido é avisado e ignorado.
+• Item: nome;código;qtd;preço;categoria[;unidade] — código e categoria opcionais (código vazio = ";;"), unidade opcional (un/kg/g/L/ml/pct/cx). Preço e total aceitam vírgula ou ponto decimal e "R$". Categoria pode ser nova: é criada ao salvar.
+• Tolerâncias do parser (parseReceiptPasteBlock/parseReceiptPasteItem): separador ponto e vírgula (principal), tabulação ou vírgula quando não há ponto e vírgula — inclusive preço com vírgula decimal sem aspas (Nome,00602883290181,2,6,68,Utilidades) e com aspas ("11,98"); campos entre aspas podem conter o separador; linha de título de CSV (nome;codigo;...) e comentários com # ou // são ignorados; JSON equivalente ({estabelecimento,data,hora,total,chave,itens:[{nome,codigo,quantidade,preco,categoria}]}) também é aceito. Quantidade/preço inválidos ou linha sem separador viram erro daquela linha; código com tamanho fora de 8/12/13/14 vira aviso e é mantido (código interno de loja).
+• sw.js VERSION v3.6.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• O formato do bloco colável é contrato com o script Tampermonkey: mudar campo/ordem exige atualizar script, dossiê e o exemplo dentro do modal juntos. Acrescentar campo opcional no fim da linha de item é compatível; reordenar não é.
+• Colar nunca salva direto nem cria categoria: preenche o formulário para conferência; categoria nova só nasce no Salvar.
+• Categoria do cupom nunca sobrescreve a categoria de item já existente no estoque.
+• Horário sem segundos continua válido para sempre (bases antigas).
