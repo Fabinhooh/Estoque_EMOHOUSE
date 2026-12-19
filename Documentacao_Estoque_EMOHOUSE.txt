@@ -587,3 +587,60 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Administrativo não volta para dentro de Arquivos e backup sem decisão do Fábio; Arquivos é backup/relatório, Painel Administrativo é lote/manutenção.
 • Rapidamente nunca finge ser cupom fiscal: o aviso de que informações fiscais não são registradas faz parte da tela e do retorno.
 • Cartão de item compacto é o padrão; controle novo no cartão precisa caber sem voltar a "engordar" o item.
+
+---
+
+## Versão 5.2 — Acesso de verdade: login, offline rotulado, convites e primeiro vínculo sem perda (2026-12-18)
+
+Pedido do Fábio: o login de verdade é a entrada; tirar o login local como caminho normal; offline só como opção "tô sem internet"; adicionar novo usuário via convite da casa; dados locais ao sincronizar sem perder; medidor de armazenamento; e recuperação de senha funcionando, nada para depois. Nenhum dado real alterado; `dados.json` intacto.
+
+ENTRADA:
+• Com sessão neste aparelho: PIN por pessoa, como antes ("Quem está acessando?", lembrar última pessoa, PIN único legado com migração).
+• Sem sessão: tela de login e-mail/senha. O pseudo-login local por nome saiu da entrada: o nome antigo guardado (`inv_user`) não abre mais o app.
+• REMOVIDOS (só os do login local): painel `localPanel`, campo `loginName` e função `login()`. Nenhum outro ID/função removido.
+• O modal de importação JSON (`startupModal`) não abre mais sozinho em nenhum fluxo; importar/exportar JSON continua em Arquivos e backup. O elemento foi mantido oculto por compatibilidade de IDs, sem caminho de abertura automática.
+
+OFFLINE:
+• Já logado + sem internet: entra com PIN e usa normalmente. Faixa visível na tela principal: "📴 Você está offline — pode usar normalmente, sincroniza quando a internet voltar", indicador 📴 no estado de sincronização, edições geram pendência (`dirty`) e sobem quando a rede volta (evento `online` + polling/foco de sempre).
+• Nunca logou neste aparelho: botão discreto "Estou sem internet" na tela de login abre modo local temporário com faixa permanente "Modo local neste aparelho — nada aqui sincroniza ainda" e botão "Entrar na conta" na faixa. Sem PIN fingindo conta; o nome dos registros é "Neste aparelho" ou um nome opcional digitado, que não vira identidade (não grava `inv_user`). O modo é temporário: ao fechar/reabrir, volta para a tela de login (os dados locais ficam no aparelho e o botão reabre o modo).
+• Ao entrar na conta a partir do modo local, vale a regra do primeiro vínculo abaixo (escolha sem perda).
+
+CONVITES DA CASA (Adicionar Novo Usuário sem abrir o painel):
+• SQL novo no repositório: `schema-supabase-convites.sql` (cópia do desenho das Finanças): tabela `house_invites` + RPC `create_house_invite(p_display_name)` (código de 8 caracteres, validade de 7 dias, uso único) + RPC `redeem_house_invite(p_code, p_display_name)`. O Fábio ainda vai rodar esse SQL no Supabase; até lá o app falha com elegância: "Convites ainda não ativados no servidor" (detecta HTTP 404 / código `PGRST202`), sem quebrar login nem sincronização.
+• Configurações → "Pessoas e acesso" (seção renomeada; `settingsPeople` mantido, "Pessoas e PINs neste aparelho" virou subtítulo): lista de membros da casa (`house_members` da casa; se a RLS só deixar ver o próprio vínculo, mostra o que vier, sem erro), botão "Convidar pessoa" (nome opcional via `promptDialog`, POST `/rest/v1/rpc/create_house_invite` com `apikey` + `Bearer`), código + validade de 7 dias na tela, botões copiar/compartilhar texto pronto.
+• Login: "Criar conta com convite" abre painel nome + e-mail + senha (olhinho) + código. Fluxo: POST `/auth/v1/signup`; com sessão, POST `/rest/v1/rpc/redeem_house_invite` e segue o fluxo normal (sincronização + oferta de PIN). Se o signup exigir confirmação de e-mail (sem sessão), o app avisa para confirmar, guarda código/nome (`inv_pending_invite`) e orienta entrar depois com "Já tenho conta e código de convite" (campo de código no login; o resgate acontece logo após o login).
+• Usuário logado que ainda não é membro da casa vê o painel "Você ainda não entrou na casa" com campo de código para resgatar, em vez de erro seco. Código inválido/expirado/já usado tem mensagem clara.
+• Remover membro da casa NÃO foi implementado: não há caminho seguro no app hoje (exigiria RPC/RLS próprios e decisão sobre o que acontece com os dados/PINs da pessoa). Fica registrado como limitação consciente; remoção, se um dia necessária, é pelo painel do Supabase até existir desenho aprovado.
+
+PRIMEIRO LOGIN / DESTINO DOS DADOS LOCAIS (login normal e pós-convite):
+• Nuvem vazia (sem itens e sem cupons) → sobe a base local. Local vazio/irrelevante (sem itens e sem cupons) → baixa a nuvem. Ambos com dados reais → modal com 3 escolhas: "Mesclar registros", "Usar dados da nuvem", "Usar dados deste aparelho" (sem fechar no backdrop: a escolha protege os dados), com contagens dos dois lados e botão para baixar cópia JSON deste aparelho antes.
+• Antes de substituir qualquer lado, cópia recuperável local em `inv_backup_pre_sync_local_<data>` e `inv_backup_pre_sync_nuvem_<data>` (ponteiro `inv_backup_pre_sync_latest`), com aviso na tela de onde ficou.
+• Regras da mescla: une `items`/`receipts`/`movements`/`logs`/`categories`/`tags`/`compendium` por id ou nome normalizado (sem acento/caixa/espaços); mesmo item (id, código de barras ou nome) mantém o da nuvem, sem somar quantidades, e conta como aviso; cupom repetido por id ou chave de acesso fica o da nuvem; subcategorias unidas; `settings` da nuvem vencem; `lastUpdated` = agora. Depois da escolha, o resultado sincroniza.
+• Aparelho já vinculado à casa (`inv_linked_house` ou meta de sincronização anterior da mesma casa) NÃO vê esse modal a cada login: segue o comportamento de sempre (mais novo vence, pendência sobe). O modal só aparece em divergência real de primeiro vínculo ou vindo do modo local com dados.
+
+ARMAZENAMENTO:
+• Configurações → "Armazenamento neste aparelho": tamanho aproximado da base local (bytes do JSON em `localStorage`, formatado em B/KB/MB), quanto disso é fotos de cupons (quantidade e tamanho), barra de uso e aviso amigável acima de ~3,5 MB sugerindo exportar backup e remover fotos.
+• Botão "Remover fotos dos cupons (manter chaves)" em massa, com confirmação e estimativa do espaço liberado (a remoção por cupom continua existindo). Texto na tela: foto é opcional; a chave de acesso de 44 dígitos é o registro durável.
+
+RECUPERAÇÃO DE SENHA (completa, nada para depois):
+• "Esqueci minha senha" envia POST `/auth/v1/recover` com `redirect_to` para o endereço do próprio app (`location.origin + location.pathname`), ou seja, o link volta para o app e abre direto a tela "Definir nova senha" — fragmento (`#access_token=...&type=recovery`) e PKCE (`?code=...` com `code_verifier`), com token/código limpos da URL na hora.
+• Mensagens claras: e-mail faltando, sem internet, erro do servidor, e limite de e-mails do plano gratuito (HTTP 429 / rate limit: cerca de 2 e-mails por hora, aguardar antes de pedir outro). A mensagem de sucesso avisa que a senha nova vale para Estoque e Finanças (mesma conta) e que os PINs do aparelho não mudam.
+• Configurações → Pessoas e acesso ganhou o item de ajuda "Recuperação de senha" explicando o caminho do link e a conta única das duas áreas.
+• Para o painel do Supabase (Authentication → URL Configuration), as Redirect URLs exatas dos dois apps são:
+  - `https://fabinhooh.github.io/Estoque_EMOHOUSE/`
+  - `https://fabinhooh.github.io/Estoque_EMOHOUSE/index.html`
+  - `https://fabinhooh.github.io/Soberania-Financeira/`
+  - `https://fabinhooh.github.io/Soberania-Financeira/index.html`
+  Sem essas URLs cadastradas (e a Site URL apontando para um dos apps), o Supabase pode mandar o link para `localhost` ou recusar o retorno.
+
+VERSÃO E TESTES:
+• `sw.js` VERSION v5.2; versão visível na tela de login (v5.2). Zero diálogos nativos (só `confirmDialog`/`promptDialog` próprios).
+• Novos IDs: invitePanel, inviteName, inviteEmail, invitePassword, inviteCode, inviteError, btnInviteSignup, joinPanel, joinName, joinCode, joinError, btnJoinHouse, redeemCodeBox, redeemCodeInput, btnBackToLocal, accessBanner, houseMembersList, btnInvitePerson, inviteResult, passwordRecoveryHelp, settingsStorage, storageMeterText, storageMeterBar, storageMeterWarning, btnRemoveAllPhotos, firstSyncModal, firstSyncTitle, firstSyncInfo, btnFirstSyncMerge, btnFirstSyncCloud, btnFirstSyncLocal, btnFirstSyncBackup.
+• Novas funções: renderAccessBanner, enterLocalMode, backToLocalMode, toggleRedeemCodeField, isInviteRpcMissing, inviteErrorMessage, getPendingInvite, setPendingInvite, clearPendingInvite, redeemInviteCode, showJoinHousePanel, joinHouseSubmit, logoutFromJoin, inviteSignup, invitePersonFlow, copyInviteText, shareInviteText, loadHouseMembers, renderHouseMembers, dataHasRealRecords, isDeviceLinkedToHouse, markDeviceLinked, decideFirstSync, normalizeRecordName, cloneData, mergeHouseData, savePreSyncBackup, askFirstSyncChoice, chooseFirstSync, downloadPreSyncBackup, applyFirstSyncChoice, formatBytes, storageUsage, renderStorageMeter, removeAllReceiptPhotos, refreshSettingsAccess, proceedAfterAccountAccess, passwordRecoveryRedirectUrl; `Sync.signUp` e `Sync.rpc` novos; erros de `Sync.api`/`Sync.authRequest` agora carregam `status`/`code`.
+• Testes (harness Node com stubs de DOM/rede, sem tocar dados reais): sem sessão → login (nome antigo não abre, sem painel local); sessão offline entra com PIN, faixa/indicador offline e edição gerando pendência; modo local rotulado com e sem nome; convite gerar OK e RPC ausente; resgatar OK, código inválido e RPC ausente; login de não-membro → painel da casa → resgate; signup com confirmação de e-mail guardando o código; primeiro login nos 3 cenários + vinculado sem modal + modo local perguntando; mescla sem duplicar/somar com backup pré-sync e sincronização do resultado; medidor calcula, avisa acima de 3,5 MB e remoção de fotos em massa mantém chaves; recuperação com `redirect_to` correto, mensagem de limite e tela "Definir nova senha" com token limpo da URL; lista de membros. `node --check` no script e no `sw.js`; servidor local responde 200.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Entrada sem sessão é sempre conta/convite; modo local é exceção offline rotulada, nunca caminho normal nem identidade.
+• Primeiro vínculo nunca substitui um lado sem cópia recuperável e, havendo dados reais dos dois lados, sem escolha explícita da pessoa.
+• Convite é o caminho de adicionar pessoa; enquanto o SQL de convites não rodar no Supabase, a mensagem é "Convites ainda não ativados no servidor", sem quebrar o resto.
+• Recuperação de senha sempre volta para o próprio app (`origin+pathname`); as Redirect URLs dos dois apps acima são parte do contrato com o painel do Supabase.

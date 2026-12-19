@@ -176,7 +176,7 @@
         <div class="bg-white/90 dark:bg-darkcard p-8 rounded-[2rem] shadow-2xl shadow-indigo-200/50 dark:shadow-black/40 w-full max-w-sm text-center border border-white dark:border-gray-700">
             <div class="mx-auto mb-4 w-16 h-16 rounded-3xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center"><i class="fa-solid fa-house-chimney text-3xl text-primary"></i></div>
             <h1 class="text-2xl font-bold mb-1">Estoque EMOHOUSE</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">A despensa da casa, organizada com carinho</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">A despensa da casa, organizada com carinho · v5.2</p>
 
             <!-- Login com conta (sincronização Supabase, v3.2) -->
             <div id="authPanel">
@@ -189,7 +189,15 @@
                 </form>
                 <button onclick="forgotPassword()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci minha senha</button>
                 <p id="authInfo" class="hidden text-xs text-gray-500 font-medium mt-3" role="status"></p>
-                <button onclick="showLoginPanel('local')" class="mt-4 block mx-auto text-xs text-gray-500 hover:text-primary underline font-medium">Continuar sem conta (modo local, sem sincronização)</button>
+                <button onclick="showLoginPanel('invite')" class="mt-4 block mx-auto text-xs text-primary hover:underline font-bold">Criar conta com convite</button>
+                <button onclick="toggleRedeemCodeField()" class="mt-2 block mx-auto text-xs text-gray-500 hover:text-primary underline font-medium">Já tenho conta e código de convite</button>
+                <div id="redeemCodeBox" class="hidden mt-3 text-left">
+                    <label for="redeemCodeInput" class="text-[11px] text-gray-500 uppercase block mb-1">Código de convite da casa</label>
+                    <input type="text" id="redeemCodeInput" autocomplete="off" maxlength="16" placeholder="Ex.: AB12CD34" class="w-full p-3 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-center font-bold tracking-widest uppercase">
+                    <p class="text-[11px] text-gray-500 mt-1">Digite o código e entre com e-mail e senha acima: a entrada na casa acontece logo após o login.</p>
+                </div>
+                <button id="btnBackToLocal" onclick="backToLocalMode()" class="hidden mt-4 mx-auto text-xs text-amber-600 hover:underline font-bold">Voltar ao modo local neste aparelho</button>
+                <button onclick="enterLocalMode()" class="mt-6 block mx-auto text-[11px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 underline font-medium">Estou sem internet</button>
             </div>
 
             <!-- Definir nova senha (link de recuperação do Supabase, v3.3.1) -->
@@ -226,14 +234,32 @@
                 <button onclick="pinForgot()" class="mt-4 ml-3 text-xs text-gray-500 hover:text-primary underline font-medium">Esqueci o PIN — entrar com e-mail e senha</button>
             </div>
 
-            <!-- Modo local clássico (sem conta) -->
-            <div id="localPanel" class="hidden">
-                <p class="text-xs text-gray-500 mb-6">Modo local: apenas para identificar quem faz as alterações. Sem sincronização automática.</p>
-                <form onsubmit="event.preventDefault(); login(); return false;">
-                    <label for="loginName" class="sr-only">Seu nome</label><input type="text" id="loginName" autocomplete="name" placeholder="Seu Nome (Ex: Fábio, Bruna)" required class="w-full p-3 border rounded-lg mb-4 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
-                    <button type="submit" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Acessar <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            <!-- Criar conta com convite da casa (v5.2) -->
+            <div id="invitePanel" class="hidden">
+                <p class="text-sm font-bold mb-1">Criar conta com convite</p>
+                <p class="text-xs text-gray-500 mb-4">Quem já mora na casa gera um código em Configurações → Pessoas e acesso. Com ele, você cria sua conta e já entra na casa.</p>
+                <form onsubmit="event.preventDefault(); inviteSignup(); return false;">
+                    <label for="inviteName" class="sr-only">Seu nome</label><input type="text" id="inviteName" autocomplete="name" placeholder="Seu nome (Ex: Fábio, Bruna)" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <label for="inviteEmail" class="sr-only">E-mail</label><input type="email" id="inviteEmail" autocomplete="username" placeholder="Seu e-mail" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <label for="invitePassword" class="sr-only">Senha</label><div class="relative mb-3"><input type="password" id="invitePassword" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6 caracteres)" required class="w-full p-3 pr-11 border rounded-lg dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium"><button type="button" onclick="toggleShowPassword('invitePassword', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-primary transition"><i class="fa-solid fa-eye"></i></button></div>
+                    <label for="inviteCode" class="sr-only">Código de convite</label><input type="text" id="inviteCode" autocomplete="off" maxlength="16" placeholder="Código de convite (8 caracteres)" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-bold tracking-widest uppercase">
+                    <p id="inviteError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
+                    <button type="submit" id="btnInviteSignup" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Criar conta e entrar na casa <i class="fa-solid fa-house-chimney ml-1"></i></button>
                 </form>
-                <button onclick="showLoginPanel('auth')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Entrar com conta para sincronizar</button>
+                <button onclick="showLoginPanel('auth')" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Já tenho conta — voltar para o login</button>
+            </div>
+
+            <!-- Conta criada/logada, mas ainda fora da casa (v5.2) -->
+            <div id="joinPanel" class="hidden">
+                <p class="text-sm font-bold mb-1">Você ainda não entrou na casa</p>
+                <p class="text-xs text-gray-500 mb-4">Sua conta existe, mas ainda não está ligada à casa EMOHOUSE. Digite o código de convite que alguém da casa gerou para você entrar.</p>
+                <form onsubmit="event.preventDefault(); joinHouseSubmit(); return false;">
+                    <label for="joinName" class="sr-only">Seu nome</label><input type="text" id="joinName" autocomplete="name" placeholder="Seu nome (opcional)" class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-medium">
+                    <label for="joinCode" class="sr-only">Código de convite</label><input type="text" id="joinCode" autocomplete="off" maxlength="16" placeholder="Código de convite (8 caracteres)" required class="w-full p-3 border rounded-lg mb-3 dark:bg-gray-800 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white text-center font-bold tracking-widest uppercase">
+                    <p id="joinError" class="hidden text-xs text-red-500 font-medium mb-3" role="alert"></p>
+                    <button type="submit" id="btnJoinHouse" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-indigo-600 transition font-bold text-lg shadow-md">Entrar na casa <i class="fa-solid fa-house-chimney ml-1"></i></button>
+                </form>
+                <button onclick="logoutFromJoin()" class="mt-4 text-xs text-gray-500 hover:text-primary underline font-medium">Sair e usar outra conta</button>
             </div>
         </div>
     </div>
@@ -273,6 +299,8 @@
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main id="mainContent" class="hidden flex-grow max-w-6xl w-full mx-auto p-2 sm:p-4">
+        <!-- Faixa de acesso (v5.2): offline com sessão ou modo local temporário -->
+        <div id="accessBanner" class="hidden mb-3 px-4 py-3 rounded-2xl border text-sm font-medium items-center justify-between gap-3" role="status"></div>
         
         <!-- Indicador de Versão do Banco -->
         <div class="mb-3 px-4 flex justify-between items-center bg-white/70 dark:bg-white/5 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-900/50">
@@ -325,7 +353,7 @@
             </div>
             <div id="homeGroup-casa" class="hidden flex-wrap gap-2" aria-label="Casa">
                 <button type="button" onclick="openModal('settingsModal')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-gear mr-1" aria-hidden="true"></i> Configurações</button>
-                <button type="button" onclick="openSettingsSection('settingsPeople')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-user-group mr-1" aria-hidden="true"></i> Pessoas e PINs</button>
+                <button type="button" onclick="openSettingsSection('settingsPeople')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-user-group mr-1" aria-hidden="true"></i> Pessoas e acesso</button>
                 <button type="button" onclick="openSettingsSection('settingsSync')" class="flex-grow sm:flex-none bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-full transition min-h-[2.75rem]"><i class="fa-solid fa-cloud-arrow-up mr-1" aria-hidden="true"></i> Sincronização</button>
             </div>
 
@@ -373,7 +401,24 @@
 
     <!-- ================= MODAIS ================= -->
     
-    <!-- Modal Startup: Importação inicial -->
+    <!-- Modal PRIMEIRO LOGIN (v5.2): destino dos dados locais sem perder nada -->
+    <div id="firstSyncModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="firstSyncTitle">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-700">
+            <i class="fa-solid fa-cloud-arrow-up text-4xl text-primary mb-3 block text-center"></i>
+            <h2 id="firstSyncTitle" class="text-xl font-bold mb-2 text-center">Este aparelho tem dados próprios</h2>
+            <p id="firstSyncInfo" class="text-sm text-gray-600 dark:text-gray-300 mb-3"></p>
+            <p class="text-xs text-gray-500 mb-4">Antes de qualquer escolha, guardamos uma cópia recuperável da base deste aparelho (e da nuvem) no armazenamento local. Você também pode baixar o JSON agora, para guardar fora do aparelho.</p>
+            <div class="flex flex-col gap-2">
+                <button type="button" id="btnFirstSyncMerge" onclick="chooseFirstSync('merge')" class="w-full bg-primary text-white p-3 rounded-lg font-bold shadow-md hover:bg-indigo-600 transition min-h-[2.75rem]">Mesclar registros <span class="block text-[11px] font-medium opacity-90">junta os dois lados; item repetido fica o da nuvem, sem somar quantidades</span></button>
+                <button type="button" id="btnFirstSyncCloud" onclick="chooseFirstSync('cloud')" class="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 p-3 rounded-lg font-bold hover:bg-gray-200 dark:hover:bg-gray-700 transition min-h-[2.75rem]">Usar dados da nuvem</button>
+                <button type="button" id="btnFirstSyncLocal" onclick="chooseFirstSync('local')" class="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 p-3 rounded-lg font-bold hover:bg-gray-200 dark:hover:bg-gray-700 transition min-h-[2.75rem]">Usar dados deste aparelho</button>
+                <button type="button" id="btnFirstSyncBackup" onclick="downloadPreSyncBackup()" class="w-full text-primary underline p-2 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-download mr-1" aria-hidden="true"></i> Baixar cópia JSON deste aparelho antes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Startup: Importação inicial (v5.2: não abre mais sozinho;
+         importar JSON continua em Arquivos e backup) -->
     <div id="startupModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade backdrop-blur-sm">
         <div class="relative bg-white dark:bg-darkcard p-8 rounded-2xl w-full max-w-md shadow-2xl text-center border border-gray-100 dark:border-gray-700"><button type="button" onclick="closeModal('startupModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <i class="fa-solid fa-file-import text-5xl text-primary mb-4"></i>
@@ -617,7 +662,24 @@
                     <p class="text-[11px] text-gray-500 mt-2">Com a conta conectada, a base sincroniza automaticamente entre os aparelhos. Exportar/importar JSON e CSV continua disponível como rede de segurança. Sair da conta apaga a sessão e os PINs deste aparelho.</p>
                 </div>
                 <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
-                    <h3 id="settingsPeople" class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e PINs</h3>
+                    <h3 id="settingsPeople" class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e acesso</h3>
+                    <p class="text-xs font-bold mb-1">Quem está na casa</p>
+                    <div id="houseMembersList" class="flex flex-col gap-2 mb-2"><p class="text-xs text-gray-500">Entre na conta para ver quem está na casa.</p></div>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button type="button" id="btnInvitePerson" onclick="invitePersonFlow()" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-user-plus mr-1" aria-hidden="true"></i> Convidar pessoa</button>
+                        <button type="button" onclick="loadHouseMembers(true)" class="px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Atualizar lista</button>
+                    </div>
+                    <div id="inviteResult" class="hidden mb-3 p-3 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-900/20 text-sm"></div>
+                    <p class="text-[11px] text-gray-500 mb-3">O convite gera um código de 8 caracteres, válido por 7 dias e de uso único. A pessoa cria a conta no app em “Criar conta com convite” e já entra na casa — sem precisar abrir o painel do Supabase.</p>
+                    <details id="passwordRecoveryHelp" class="mb-4 p-3 rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-900/20">
+                        <summary class="text-sm font-bold cursor-pointer">Recuperação de senha</summary>
+                        <div class="text-xs text-gray-600 dark:text-gray-300 mt-2 space-y-2">
+                            <p>Esqueceu a senha? Na tela de login, toque em <b>“Esqueci minha senha”</b> com o seu e-mail preenchido. Enviamos um link que <b>volta para este app</b> e abre direto a tela <b>“Definir nova senha”</b>.</p>
+                            <p>A conta é a mesma para todas as áreas: a senha nova vale para o <b>Estoque EMOHOUSE</b> e para as <b>Finanças (Soberania Financeira)</b>. Os PINs deste aparelho não mudam.</p>
+                            <p>O plano gratuito do Supabase manda poucos e-mails por hora (cerca de 2). Se o link não chegar, confira o spam e aguarde um pouco antes de pedir outro, para não estourar o limite.</p>
+                        </div>
+                    </details>
+                    <p class="text-xs font-bold mb-1">Pessoas e PINs neste aparelho</p>
                     <p class="text-[11px] text-gray-500 mb-3">Cada pessoa tem o seu PIN de 4 dígitos neste aparelho. Na abertura, o app pergunta “Quem está acessando?” e registra as alterações no nome de quem entrou. O login com e-mail e senha continua sendo o que sincroniza e protege a base.</p>
                     <div id="legacyPinMigration" class="hidden mb-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-900/20">
                         <p class="text-xs text-amber-700 dark:text-amber-300 mb-2 font-medium">Este aparelho ainda usa o PIN único antigo da casa. Quer transformar ele no PIN da pessoa da conta?</p>
@@ -635,6 +697,14 @@
                     <label class="flex items-center gap-2 cursor-pointer mt-3"><input type="checkbox" id="rememberLastPerson" onchange="toggleRememberLast(this.checked)" class="w-4 h-4 text-primary rounded"><span class="text-sm">Lembrar a última pessoa neste aparelho</span></label>
                     <p class="text-[11px] text-gray-500 mt-1">Com isso ligado, a abertura pula a escolha e pede só o PIN da última pessoa. Dá para trocar de pessoa no menu do perfil.</p>
                     <button id="btnSwitchPersonSettings" onclick="closeModal('settingsModal'); switchPersonFlow()" class="hidden mt-3 px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium"><i class="fa-solid fa-user-group mr-1"></i> Trocar de pessoa agora</button>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border dark:border-gray-700">
+                    <h3 id="settingsStorage" class="font-semibold mb-2 text-sm uppercase text-gray-500">Armazenamento neste aparelho</h3>
+                    <p id="storageMeterText" class="text-xs text-gray-600 dark:text-gray-300 mb-2">Calculando…</p>
+                    <div class="h-2.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden mb-2" role="img" aria-label="Uso aproximado do armazenamento local"><div id="storageMeterBar" class="h-full bg-primary rounded-full transition-all" style="width:0%"></div></div>
+                    <p id="storageMeterWarning" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300 mb-2"></p>
+                    <p class="text-[11px] text-gray-500 mb-3">A foto do cupom é opcional e é o que mais ocupa espaço; a <b>chave de acesso de 44 dígitos</b> é o registro durável e continua guardada sem a foto.</p>
+                    <button type="button" id="btnRemoveAllPhotos" onclick="removeAllReceiptPhotos()" class="px-3 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-image mr-1" aria-hidden="true"></i> Remover fotos dos cupons (manter chaves)</button>
                 </div>
             </div>
             <div class="flex justify-end mt-4"><button onclick="closeModal('settingsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button></div>
@@ -953,8 +1023,8 @@ Outro item;;1;3,78;Alimentos</pre>
                     this.lastRemoteUpdatedAt = meta.lastRemoteUpdatedAt || null;
                     this.dirty = !!meta.pendingPush;
                 } catch(e) {}
-                window.addEventListener('online', () => { if(this.session) this.syncNow(false); });
-                window.addEventListener('offline', () => { if(this.session) this.setStatus('offline'); });
+                window.addEventListener('online', () => { renderAccessBanner(); if(this.session) this.syncNow(false); });
+                window.addEventListener('offline', () => { if(this.session) this.setStatus('offline'); renderAccessBanner(); });
                 document.addEventListener('visibilitychange', () => { if(!document.hidden && this.session) this.pull(); });
                 window.addEventListener('focus', () => { if(this.session) this.pull(); });
                 this.setStatus(this.session ? (navigator.onLine ? 'sincronizando' : 'offline') : 'local');
@@ -970,7 +1040,7 @@ Outro item;;1;3,78;Alimentos</pre>
             },
             setStatus(st) {
                 this.status = st;
-                const labels = { local: '🏠 Modo local', sincronizado: '☁️ Sincronizado', sincronizando: '🔄 Sincronizando…', offline: '📴 Offline — sincroniza ao voltar', erro: '⚠️ Erro de sincronização' };
+                const labels = { local: '🏠 Modo local', sincronizado: '☁️ Sincronizado', sincronizando: '🔄 Sincronizando…', offline: '📴 Offline', erro: '⚠️ Erro de sincronização' };
                 const el = document.getElementById('syncStatus');
                 if(el) el.textContent = labels[st] || '';
                 const info = document.getElementById('syncSettingsInfo');
@@ -986,6 +1056,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 show('btnPinRemove', !!this.session && pinEnabled());
                 show('btnSyncLogout', !!this.session);
                 if(typeof renderPeopleSettings === 'function') renderPeopleSettings();
+                if(typeof renderAccessBanner === 'function') renderAccessBanner();
             },
             headers(auth) {
                 const h = { 'apikey': this.config.publishableKey, 'Content-Type': 'application/json' };
@@ -995,7 +1066,11 @@ Outro item;;1;3,78;Alimentos</pre>
             async authRequest(path, body) {
                 const r = await fetch(this.config.url + path, { method: 'POST', headers: this.headers(false), body: JSON.stringify(body) });
                 const data = await r.json().catch(() => ({}));
-                if(!r.ok) throw new Error(data.error_description || data.msg || data.message || ('HTTP ' + r.status));
+                if(!r.ok) {
+                    const err = new Error(data.error_description || data.msg || data.message || ('HTTP ' + r.status));
+                    err.status = r.status; err.code = data.error_code || data.code || '';
+                    throw err;
+                }
                 return data;
             },
             storeTokens(data) {
@@ -1012,6 +1087,17 @@ Outro item;;1;3,78;Alimentos</pre>
                 this.storeTokens(data);
                 await this.loadMembership();
                 return this.session;
+            },
+            // Criar conta (v5.2, convite): se o Supabase exigir confirmação de
+            // e-mail, volta sem sessão — quem chama avisa e guarda o código.
+            async signUp(email, password, displayName) {
+                const data = await this.authRequest('/auth/v1/signup', { email, password, data: { display_name: displayName || '' } });
+                if(data && data.access_token) this.storeTokens(data);
+                return data;
+            },
+            // RPC do PostgREST (convites da casa, v5.2)
+            async rpc(name, params) {
+                return this.api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(params || {}) });
             },
             async ensureFreshToken() {
                 if(!this.session) return false;
@@ -1036,7 +1122,11 @@ Outro item;;1;3,78;Alimentos</pre>
                 }
                 const text = await r.text();
                 let data = null; try { data = text ? JSON.parse(text) : null; } catch(e) {}
-                if(!r.ok) throw new Error((data && (data.message || data.hint)) || ('HTTP ' + r.status));
+                if(!r.ok) {
+                    const err = new Error((data && (data.message || data.hint)) || ('HTTP ' + r.status));
+                    err.status = r.status; err.code = (data && data.code) || '';
+                    throw err;
+                }
                 return data;
             },
             async loadMembership() {
@@ -1045,6 +1135,8 @@ Outro item;;1;3,78;Alimentos</pre>
                 if(rows && rows.length) {
                     this.houseId = rows[0].house_id;
                     if(rows[0].display_name) this.displayName = rows[0].display_name;
+                } else {
+                    this.houseId = null; // conta ainda fora da casa (convite pendente)
                 }
                 if(!this.displayName) this.displayName = displayNameFromEmail(this.session && this.session.user ? this.session.user.email : '');
                 this.saveMeta();
@@ -1073,31 +1165,59 @@ Outro item;;1;3,78;Alimentos</pre>
                 refreshAllUI();
                 if(announce) toast('Base atualizada pelo outro aparelho.', 'info');
             },
-            // Primeira sincronização ao abrir/entrar: decide quem está mais novo.
+            // Primeira sincronização ao abrir/entrar (v5.2):
+            // - conta fora da casa -> painel de convite (sem erro seco);
+            // - aparelho já vinculado -> comportamento de sempre (mais novo vence);
+            // - primeiro vínculo/modo local com dados dos dois lados -> a pessoa
+            //   escolhe nuvem/aparelho/mesclar, com cópia recuperável antes.
             async initialSync() {
-                if(!this.session) return;
-                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                if(!this.session) return { ok: false };
+                if(!navigator.onLine) { this.setStatus('offline'); renderAccessBanner(); return { ok: false, offline: true }; }
                 this.setStatus('sincronizando');
                 try {
+                    const prevHouseId = this.houseId, prevRemote = this.lastRemoteUpdatedAt;
+                    await this.loadMembership();
+                    if(!this.houseId) {
+                        this.setStatus('erro');
+                        showJoinHousePanel();
+                        return { ok: false, needsInvite: true };
+                    }
                     const remote = await this.fetchRemote();
-                    const localTs = appData.lastUpdated ? Date.parse(appData.lastUpdated) : 0;
-                    const remoteTs = remote.updated_at ? Date.parse(remote.updated_at) : 0;
-                    if(this.remoteIsEmpty(remote)) {
-                        // Casa recém-criada no servidor: sobe a base deste aparelho.
+                    const linked = isDeviceLinkedToHouse(this.houseId) || (prevHouseId === this.houseId && !!prevRemote);
+                    const decision = decideFirstSync(appData, remote.data, { linked, localOnly: localOnlyMode, remoteUpdatedAt: remote.updated_at });
+                    if(decision === 'choose') {
+                        const choice = await askFirstSyncChoice(remote);
+                        await applyFirstSyncChoice(choice, remote);
+                    } else if(decision === 'upload') {
+                        savePreSyncBackup(appData, 'local');
                         this.dirty = true; await this.push();
-                    } else if(this.dirty || localTs > remoteTs) {
-                        await this.push();
-                    } else if(remoteTs > localTs || remote.updated_at !== this.lastRemoteUpdatedAt) {
+                    } else if(decision === 'download') {
+                        savePreSyncBackup(appData, 'local');
                         this.applyRemote(remote, false);
                         this.setStatus('sincronizado');
                     } else {
-                        this.lastRemoteUpdatedAt = remote.updated_at; this.saveMeta();
-                        this.setStatus('sincronizado');
+                        const localTs = appData.lastUpdated ? Date.parse(appData.lastUpdated) : 0;
+                        const remoteTs = remote.updated_at ? Date.parse(remote.updated_at) : 0;
+                        if(this.remoteIsEmpty(remote)) {
+                            this.dirty = true; await this.push();
+                        } else if(this.dirty || localTs > remoteTs) {
+                            await this.push();
+                        } else if(remoteTs > localTs || remote.updated_at !== this.lastRemoteUpdatedAt) {
+                            this.applyRemote(remote, false);
+                            this.setStatus('sincronizado');
+                        } else {
+                            this.lastRemoteUpdatedAt = remote.updated_at; this.saveMeta();
+                            this.setStatus('sincronizado');
+                        }
                     }
-                } catch(e) { this.handleError(e); }
+                    if(this.status === 'sincronizado') markDeviceLinked(this.houseId);
+                    localOnlyMode = false;
+                    renderAccessBanner();
+                    return { ok: this.status === 'sincronizado', decision };
+                } catch(e) { this.handleError(e); return { ok: false, error: e }; }
             },
             async pull() {
-                if(!this.session || this.busy || document.hidden) return;
+                if(!this.session || !this.houseId || this.busy || document.hidden) return;
                 if(!navigator.onLine) { this.setStatus('offline'); return; }
                 try {
                     const remote = await this.fetchRemote();
@@ -1132,6 +1252,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 this.busy = true; this.setStatus('sincronizando');
                 try {
                     if(!this.houseId) await this.loadMembership();
+                    if(!this.houseId) { this.setStatus('erro'); return; }
                     const ts = new Date().toISOString();
                     const payloadData = { ...appData, lastUpdated: ts };
                     const rows = await this.api(`/rest/v1/house_state?id=eq.${encodeURIComponent(this.houseId)}`, {
@@ -1403,7 +1524,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 }
                 resetPinAttempts();
             }
-            if(!(await confirmDialog(`Remover ${name} das pessoas com PIN neste aparelho?`, { title: 'Pessoas e PINs', okLabel: 'Remover', danger: true }))) return;
+            if(!(await confirmDialog(`Remover ${name} das pessoas com PIN neste aparelho?`, { title: 'Pessoas e acesso', okLabel: 'Remover', danger: true }))) return;
             const wasCurrent = currentPersonName().trim().toLowerCase() === name.trim().toLowerCase();
             removePerson(name);
             renderPeopleSettings(); Sync.setStatus(Sync.status);
@@ -1446,7 +1567,7 @@ Outro item;;1;3,78;Alimentos</pre>
             pinClear();
             setCurrentPerson(name);
             renderPeopleSettings(); Sync.setStatus(Sync.status);
-            toast(`Pronto! Esse PIN agora é o PIN de ${name}. Cadastre a outra pessoa em Configurações → Pessoas e PINs.`, 'success');
+            toast(`Pronto! Esse PIN agora é o PIN de ${name}. Cadastre a outra pessoa em Configurações → Pessoas e acesso.`, 'success');
             return true;
         }
         async function migrateLegacyPinFlow() {
@@ -1466,14 +1587,14 @@ Outro item;;1;3,78;Alimentos</pre>
         async function maybeOfferPin() {
             // Após login completo: oferece PIN por pessoa / migração, sem travar.
             if(pinEnabled() && !peopleEnabled()) {
-                if(await confirmDialog('Este aparelho usa o PIN único antigo da casa. Quer transformar ele no PIN da sua pessoa? Você pode definir depois em Configurações → Pessoas e PINs.', { title: 'Pessoas e PINs', okLabel: 'Transformar agora', cancelLabel: 'Definir depois' })) {
+                if(await confirmDialog('Este aparelho usa o PIN único antigo da casa. Quer transformar ele no PIN da sua pessoa? Você pode definir depois em Configurações → Pessoas e acesso.', { title: 'Pessoas e acesso', okLabel: 'Transformar agora', cancelLabel: 'Definir depois' })) {
                     await migrateLegacyPinFlow();
                 }
                 return;
             }
             const name = Sync.displayName || currentUser;
             if(name && !findPerson(name)) {
-                if(await confirmDialog(`Quer definir um PIN de 4 dígitos para ${name} abrir o app nas próximas vezes, sem digitar a senha? Depois dá para cadastrar a outra pessoa em Configurações → Pessoas e PINs.`, { title: 'Pessoas e PINs', okLabel: 'Definir meu PIN', cancelLabel: 'Agora não' })) {
+                if(await confirmDialog(`Quer definir um PIN de 4 dígitos para ${name} abrir o app nas próximas vezes, sem digitar a senha? Depois dá para cadastrar a outra pessoa em Configurações → Pessoas e acesso.`, { title: 'Pessoas e acesso', okLabel: 'Definir meu PIN', cancelLabel: 'Agora não' })) {
                     await personPinChangeFlow(name);
                 }
             }
@@ -1541,7 +1662,7 @@ Outro item;;1;3,78;Alimentos</pre>
             showLoginScreen('pin');
         }
         function switchPersonFlow() {
-            if(!peopleEnabled()) { toast('Nenhuma pessoa com PIN neste aparelho. Cadastre em Configurações → Pessoas e PINs.', 'info'); return; }
+            if(!peopleEnabled()) { toast('Nenhuma pessoa com PIN neste aparelho. Cadastre em Configurações → Pessoas e acesso.', 'info'); return; }
             try {
                 sessionStorage.removeItem('inv_person_unlocked');
                 sessionStorage.removeItem('inv_pin_unlocked');
@@ -1549,13 +1670,18 @@ Outro item;;1;3,78;Alimentos</pre>
             showPeoplePanel();
         }
 
-        // ---- Telas de entrada (conta / pessoas / PIN / local) ----
+        // ---- Telas de entrada (conta / convite / pessoas / PIN) ----
+        // v5.2: o pseudo-login local por nome saiu da entrada; sem sessão, a
+        // entrada é a conta (ou o convite). Offline sem conta é exceção
+        // rotulada ("Estou sem internet"), não um painel de identidade.
         function showLoginPanel(panel) {
-            ['authPanel','resetPanel','peoplePanel','pinPanel','localPanel'].forEach(id => {
+            ['authPanel','resetPanel','peoplePanel','pinPanel','invitePanel','joinPanel'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.classList.toggle('hidden', id !== panel + 'Panel');
             });
-            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'reset' ? 'resetPassword' : (panel === 'pin' ? 'pinInput' : (panel === 'local' ? 'loginName' : '')));
+            const back = document.getElementById('btnBackToLocal');
+            if(back) back.classList.toggle('hidden', !localOnlyMode);
+            const focusId = panel === 'auth' ? 'loginEmail' : (panel === 'reset' ? 'resetPassword' : (panel === 'pin' ? 'pinInput' : (panel === 'invite' ? 'inviteName' : (panel === 'join' ? 'joinCode' : ''))));
             if(focusId) setTimeout(() => { const f = document.getElementById(focusId); if(f) f.focus(); }, 50);
         }
 
@@ -1667,6 +1793,13 @@ Outro item;;1;3,78;Alimentos</pre>
             recoveryToken = ''; recoveryEmail = '';
             showLoginPanel('auth');
         }
+        // Recuperação de senha (v5.2, completa): o link volta para o endereço
+        // do próprio app (origin+pathname) e abre "Definir nova senha" —
+        // fragmento ou PKCE, token limpo da URL em detectPasswordRecovery().
+        // A conta é única: a senha nova vale para Estoque e Finanças.
+        function passwordRecoveryRedirectUrl() {
+            return location.origin + location.pathname;
+        }
         async function forgotPassword() {
             const emailInput = document.getElementById('loginEmail');
             const err = document.getElementById('authError');
@@ -1679,14 +1812,34 @@ Outro item;;1;3,78;Alimentos</pre>
                 emailInput.focus();
                 return;
             }
+            if(!navigator.onLine) {
+                err.textContent = 'Você está sem internet agora. Conecte e peça o link de novo — ele volta para este app, na tela "Definir nova senha".';
+                err.classList.remove('hidden');
+                return;
+            }
             try {
-                await fetch(Sync.config.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {
+                const r = await fetch(Sync.config.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(passwordRecoveryRedirectUrl()), {
                     method: 'POST',
                     headers: { 'apikey': Sync.config.publishableKey, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email })
                 });
-            } catch(e) { /* resposta genérica de propósito */ }
-            info.textContent = 'Se esse e-mail tiver conta, enviamos um link para definir uma nova senha. Atenção: o plano gratuito só manda 2 e-mails por hora — se não chegar, aguarde um pouco antes de pedir de novo, para não estourar o limite.';
+                const data = await r.json().catch(() => ({}));
+                if(!r.ok) {
+                    const msg = data.msg || data.message || data.error_description || '';
+                    if(r.status === 429 || /rate|too many|limit/i.test(msg)) {
+                        err.textContent = 'Limite de e-mails do plano gratuito atingido (cerca de 2 por hora). Aguarde um pouco antes de pedir outro link, para não estourar o limite.';
+                    } else {
+                        err.textContent = 'Não foi possível enviar o link agora' + (msg ? ': ' + msg : '') + '. Confira o e-mail e tente de novo.';
+                    }
+                    err.classList.remove('hidden');
+                    return;
+                }
+            } catch(e) {
+                err.textContent = 'Não foi possível falar com o servidor agora. Confira a internet e tente de novo.';
+                err.classList.remove('hidden');
+                return;
+            }
+            info.textContent = 'Se esse e-mail tiver conta, enviamos um link que volta para este app e abre a tela "Definir nova senha". A senha nova vale para o Estoque e para as Finanças (mesma conta). Atenção: o plano gratuito só manda cerca de 2 e-mails por hora — se não chegar, confira o spam e aguarde um pouco antes de pedir de novo.';
             info.classList.remove('hidden');
         }
         function showLoginScreen(panel) {
@@ -1718,16 +1871,21 @@ Outro item;;1;3,78;Alimentos</pre>
                 await Sync.signIn(email, password);
                 resetPinAttempts();
                 try { sessionStorage.setItem('inv_fresh_login', 'true'); } catch(e) {}
-                currentUser = Sync.displayName || displayNameFromEmail(email);
-                localStorage.setItem('inv_user', currentUser);
-                if(findPerson(currentUser)) setCurrentPerson(findPerson(currentUser).name);
-                else { try { sessionStorage.setItem('inv_pin_unlocked', 'true'); } catch(e) {} }
                 document.getElementById('loginPassword').value = '';
-                iniciarInterfacePrincipal();
-                toast(`Bem-vindo(a), ${currentUser}! Sincronizando a base da casa…`, 'success');
-                await Sync.initialSync();
-                Sync.startPolling();
-                await maybeOfferPin();
+                // "Já tenho conta e código": resgata logo após o login.
+                const pending = getPendingInvite();
+                const typedEl = document.getElementById('redeemCodeInput');
+                const code = ((typedEl && typedEl.value) || '').trim() || pending.code;
+                if(!Sync.houseId && code) {
+                    try {
+                        await redeemInviteCode(code, pending.name);
+                    } catch(e2) {
+                        showJoinHousePanel(inviteErrorMessage(e2));
+                        return;
+                    }
+                }
+                if(!Sync.houseId) { showJoinHousePanel(); return; }
+                await proceedAfterAccountAccess(Sync.displayName || displayNameFromEmail(email));
             } catch(e) {
                 err.textContent = 'Não foi possível entrar: ' + ((e && e.message) || e);
                 err.classList.remove('hidden');
@@ -1735,6 +1893,20 @@ Outro item;;1;3,78;Alimentos</pre>
                 btn.disabled = false;
                 btn.innerHTML = 'Entrar e sincronizar <i class="fa-solid fa-arrow-right ml-1"></i>';
             }
+        }
+        // Depois que a conta está dentro da casa (login, convite ou resgate):
+        // interface, sincronização (com escolha do primeiro vínculo, se for o
+        // caso) e oferta de PIN.
+        async function proceedAfterAccountAccess(preferredName) {
+            currentUser = preferredName || Sync.displayName || currentUser || 'Usuário';
+            localStorage.setItem('inv_user', currentUser);
+            if(findPerson(currentUser)) setCurrentPerson(findPerson(currentUser).name);
+            else { try { sessionStorage.setItem('inv_pin_unlocked', 'true'); } catch(e) {} }
+            iniciarInterfacePrincipal();
+            toast(`Bem-vindo(a), ${currentUser}! Sincronizando a base da casa…`, 'success');
+            await Sync.initialSync();
+            Sync.startPolling();
+            await maybeOfferPin();
         }
         async function pinUnlock() {
             const inp = document.getElementById('pinInput');
@@ -1772,7 +1944,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 currentUser = Sync.displayName || localStorage.getItem('inv_user') || currentUser;
                 iniciarInterfacePrincipal();
                 Sync.initialSync(); Sync.startPolling();
-                if(await confirmDialog(`Quer transformar esse PIN no PIN de ${currentUser}? Depois dá para cadastrar a outra pessoa com o PIN dela em Configurações → Pessoas e PINs.`, { title: 'Pessoas e PINs', okLabel: 'Transformar', cancelLabel: 'Definir depois' })) {
+                if(await confirmDialog(`Quer transformar esse PIN no PIN de ${currentUser}? Depois dá para cadastrar a outra pessoa com o PIN dela em Configurações → Pessoas e acesso.`, { title: 'Pessoas e acesso', okLabel: 'Transformar', cancelLabel: 'Definir depois' })) {
                     await migrateLegacyPinWithPin(pin);
                 }
             } else {
@@ -1793,7 +1965,501 @@ Outro item;;1;3,78;Alimentos</pre>
                 sessionStorage.removeItem('inv_pin_unlocked');
             } catch(e) {}
             showLoginPanel('auth');
-            toast('Entre com e-mail e senha. Depois você pode redefinir os PINs em Configurações → Pessoas e PINs.', 'info');
+            toast('Entre com e-mail e senha. Depois você pode redefinir os PINs em Configurações → Pessoas e acesso.', 'info');
+        }
+
+        // ================= ACESSO v5.2 =================
+        // Login de verdade é a entrada. Offline com sessão usa normalmente;
+        // sem nunca ter logado, "Estou sem internet" abre um modo local
+        // temporário e rotulado. Convites adicionam pessoa sem abrir o
+        // painel. Primeiro vínculo não perde dados locais nem da nuvem.
+        let localOnlyMode = false;
+        let pendingFirstSync = null;
+        let lastInviteText = '';
+        let houseMembersCache = [];
+        let houseMembersFetchedAt = 0;
+
+        function renderAccessBanner() {
+            const el = document.getElementById('accessBanner');
+            if(!el) return;
+            if(localOnlyMode && !Sync.session) {
+                el.className = 'mb-3 px-4 py-3 rounded-2xl border text-sm font-medium flex items-center justify-between gap-3 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200';
+                el.innerHTML = '<span>🏠 Modo local neste aparelho — nada aqui sincroniza ainda. Quando entrar na conta, você escolhe o que fazer com estes dados, sem perder nada.</span>'
+                    + '<button type="button" onclick="showLoginScreen(\'auth\')" class="shrink-0 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-bold min-h-[2.75rem]">Entrar na conta</button>';
+                return;
+            }
+            if(Sync.session && !navigator.onLine) {
+                el.className = 'mb-3 px-4 py-3 rounded-2xl border text-sm font-medium flex items-center justify-between gap-3 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200';
+                el.innerHTML = '<span>📴 Você está offline — pode usar normalmente, sincroniza quando a internet voltar.</span>';
+                return;
+            }
+            el.className = 'hidden mb-3 px-4 py-3 rounded-2xl border text-sm font-medium items-center justify-between gap-3';
+            el.innerHTML = '';
+        }
+        // "Estou sem internet": modo local temporário, sem PIN fingindo conta
+        // e sem virar identidade — o nome é só para os registros deste aparelho.
+        async function enterLocalMode() {
+            const name = await promptDialog('Modo local neste aparelho (sem sincronizar ainda). Seu nome para os registros aqui (opcional):', '');
+            if(name === null) return;
+            localOnlyMode = true;
+            currentUser = name.trim() || 'Neste aparelho';
+            Sync.setStatus('local');
+            iniciarInterfacePrincipal();
+            toast('Modo local neste aparelho — nada aqui sincroniza ainda. Ao entrar na conta, você decide o destino destes dados.', 'warning');
+        }
+        function backToLocalMode() {
+            const ls = document.getElementById('loginScreen');
+            if(ls) ls.classList.replace('flex', 'hidden');
+            renderAccessBanner();
+        }
+        function toggleRedeemCodeField() {
+            const box = document.getElementById('redeemCodeBox');
+            if(!box) return;
+            box.classList.toggle('hidden');
+            if(!box.classList.contains('hidden')) {
+                const inp = document.getElementById('redeemCodeInput');
+                if(inp) inp.focus();
+            }
+        }
+
+        // ---- Convites da casa ----
+        function isInviteRpcMissing(e) {
+            return !!e && (e.status === 404 || e.code === 'PGRST202' || /PGRST202|Could not find the function|schema cache/i.test(e.message || ''));
+        }
+        function inviteErrorMessage(e) {
+            if(isInviteRpcMissing(e)) return 'Convites ainda não ativados no servidor. Peça para o Fábio rodar o SQL de convites (schema-supabase-convites.sql) no Supabase e tente de novo — o login e a sincronização seguem normais.';
+            const msg = (e && e.message) || String(e || '');
+            if(/invalid_invite/i.test(msg)) return 'Código de convite inválido, expirado ou já usado. Confira o código com quem convidou e tente de novo.';
+            if(/not_a_member/i.test(msg)) return 'Sua conta ainda não é membro da casa, então não dá para gerar convite.';
+            if(/not_logged_in/i.test(msg)) return 'Entre na conta primeiro para usar o convite.';
+            return msg || 'Algo deu errado com o convite. Tente de novo.';
+        }
+        function getPendingInvite() {
+            try {
+                const p = JSON.parse(localStorage.getItem('inv_pending_invite') || '{}');
+                return { code: p.code || '', name: p.name || '' };
+            } catch(e) { return { code: '', name: '' }; }
+        }
+        function setPendingInvite(code, name) {
+            try { localStorage.setItem('inv_pending_invite', JSON.stringify({ code: code || '', name: name || '' })); } catch(e) {}
+        }
+        function clearPendingInvite() {
+            try { localStorage.removeItem('inv_pending_invite'); } catch(e) {}
+        }
+        async function redeemInviteCode(code, name) {
+            const clean = String(code || '').trim().toUpperCase();
+            if(!clean) throw new Error('Informe o código de convite.');
+            await Sync.rpc('redeem_house_invite', { p_code: clean, p_display_name: (name || '').trim() || null });
+            clearPendingInvite();
+            await Sync.loadMembership();
+            if(name && name.trim()) Sync.displayName = name.trim();
+            Sync.saveMeta();
+            return Sync.houseId;
+        }
+        function showJoinHousePanel(errorMessage) {
+            const header = document.getElementById('mainHeader');
+            const main = document.getElementById('mainContent');
+            if(header) header.classList.add('hidden');
+            if(main) main.classList.add('hidden');
+            showLoginScreen('join');
+            const nameEl = document.getElementById('joinName');
+            if(nameEl && !nameEl.value) nameEl.value = getPendingInvite().name || Sync.displayName || '';
+            const codeEl = document.getElementById('joinCode');
+            if(codeEl && !codeEl.value) codeEl.value = getPendingInvite().code || '';
+            const err = document.getElementById('joinError');
+            if(err) {
+                if(errorMessage) { err.textContent = errorMessage; err.classList.remove('hidden'); }
+                else err.classList.add('hidden');
+            }
+        }
+        async function joinHouseSubmit() {
+            const name = document.getElementById('joinName').value.trim();
+            const code = document.getElementById('joinCode').value.trim();
+            const err = document.getElementById('joinError');
+            const btn = document.getElementById('btnJoinHouse');
+            err.classList.add('hidden');
+            if(!code) return;
+            btn.disabled = true; btn.textContent = 'Entrando na casa…';
+            try {
+                await redeemInviteCode(code, name);
+                toast('Pronto! Você entrou na casa EMOHOUSE.', 'success');
+                await proceedAfterAccountAccess(name || Sync.displayName);
+            } catch(e) {
+                err.textContent = inviteErrorMessage(e);
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Entrar na casa <i class="fa-solid fa-house-chimney ml-1"></i>';
+            }
+        }
+        async function logoutFromJoin() {
+            await Sync.signOut();
+            localOnlyMode = false;
+            showLoginScreen('auth');
+        }
+        async function inviteSignup() {
+            const name = document.getElementById('inviteName').value.trim();
+            const email = document.getElementById('inviteEmail').value.trim();
+            const password = document.getElementById('invitePassword').value;
+            const code = document.getElementById('inviteCode').value.trim().toUpperCase();
+            const err = document.getElementById('inviteError');
+            const btn = document.getElementById('btnInviteSignup');
+            err.classList.add('hidden');
+            if(!name || !email || !code) return;
+            if(password.length < 6) {
+                err.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+                err.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true; btn.textContent = 'Criando conta…';
+            try {
+                const data = await Sync.signUp(email, password, name);
+                if(!(data && data.access_token)) {
+                    // Confirmação de e-mail ligada: guarda o código para resgatar
+                    // logo após o primeiro login ("Já tenho conta e código").
+                    setPendingInvite(code, name);
+                    showLoginPanel('auth');
+                    document.getElementById('loginEmail').value = email;
+                    const box = document.getElementById('redeemCodeBox');
+                    if(box) box.classList.remove('hidden');
+                    const codeEl = document.getElementById('redeemCodeInput');
+                    if(codeEl) codeEl.value = code;
+                    const info = document.getElementById('authInfo');
+                    if(info) {
+                        info.textContent = 'Conta criada! Confirme o e-mail pelo link que enviamos, depois entre aqui com e-mail e senha — o código de convite já ficou preenchido em "Já tenho conta e código de convite" e a entrada na casa acontece logo após o login.';
+                        info.classList.remove('hidden');
+                    }
+                    return;
+                }
+                try { sessionStorage.setItem('inv_fresh_login', 'true'); } catch(e) {}
+                document.getElementById('invitePassword').value = '';
+                try {
+                    await redeemInviteCode(code, name);
+                } catch(e2) {
+                    setPendingInvite(code, name);
+                    showJoinHousePanel(inviteErrorMessage(e2));
+                    return;
+                }
+                toast('Conta criada e você já entrou na casa EMOHOUSE!', 'success');
+                await proceedAfterAccountAccess(name);
+            } catch(e) {
+                err.textContent = 'Não foi possível criar a conta: ' + inviteErrorMessage(e);
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Criar conta e entrar na casa <i class="fa-solid fa-house-chimney ml-1"></i>';
+            }
+        }
+        async function invitePersonFlow() {
+            if(!Sync.session) { toast('Entre na conta para convidar alguém para a casa.', 'warning'); return; }
+            if(!Sync.houseId) { toast('Sua conta ainda não entrou na casa. Use um código de convite primeiro.', 'warning'); return; }
+            const name = await promptDialog('Nome da pessoa convidada (opcional):', '');
+            if(name === null) return;
+            try {
+                const result = await Sync.rpc('create_house_invite', { p_display_name: name.trim() || null });
+                const code = String(Array.isArray(result) ? (result[0] && (result[0].create_house_invite || result[0].code)) || '' : result || '').trim().toUpperCase();
+                if(!code) throw new Error('O servidor não devolveu o código. Tente de novo.');
+                const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+                const expiresText = expires.toLocaleDateString('pt-BR');
+                lastInviteText = `Oi${name.trim() ? ', ' + name.trim() : ''}! Você foi convidado(a) para a casa EMOHOUSE no Estoque. Abra o app, toque em "Criar conta com convite" e use o código ${code} (válido até ${expiresText}, uso único).`;
+                const box = document.getElementById('inviteResult');
+                if(box) {
+                    box.classList.remove('hidden');
+                    box.innerHTML = `<p class="mb-1">Código de convite${name.trim() ? ' para <b>' + esc(name.trim()) + '</b>' : ''}: <b class="tracking-widest text-lg">${esc(code)}</b></p>`
+                        + `<p class="text-xs text-gray-500 mb-2">Válido por 7 dias (até ${esc(expiresText)}), uso único. A pessoa usa em “Criar conta com convite” na tela de login.</p>`
+                        + '<div class="flex flex-wrap gap-2"><button type="button" onclick="copyInviteText()" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-copy mr-1" aria-hidden="true"></i> Copiar texto pronto</button>'
+                        + '<button type="button" onclick="shareInviteText()" class="px-3 py-2 bg-white dark:bg-gray-800 border border-emerald-300 dark:border-emerald-700 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i> Compartilhar</button></div>';
+                }
+                toast('Convite criado! Código válido por 7 dias.', 'success');
+            } catch(e) {
+                toast(inviteErrorMessage(e), 'error');
+            }
+        }
+        function copyInviteText() {
+            if(lastInviteText) copyTextToClipboard(lastInviteText, 'Texto do convite copiado!');
+        }
+        async function shareInviteText() {
+            if(!lastInviteText) return;
+            if(navigator.share) {
+                try { await navigator.share({ title: 'Convite — casa EMOHOUSE', text: lastInviteText }); return; }
+                catch(e) { if(e && e.name === 'AbortError') return; }
+            }
+            copyInviteText();
+        }
+        async function loadHouseMembers(force) {
+            const box = document.getElementById('houseMembersList');
+            if(!box) return;
+            if(!Sync.session) {
+                box.innerHTML = '<p class="text-xs text-gray-500">Entre na conta para ver quem está na casa.</p>';
+                return;
+            }
+            if(!force && Date.now() - houseMembersFetchedAt < 10000 && houseMembersCache.length) {
+                renderHouseMembers(houseMembersCache);
+                return;
+            }
+            try {
+                if(!Sync.houseId) await Sync.loadMembership();
+                if(!Sync.houseId) {
+                    box.innerHTML = '<p class="text-xs text-gray-500">Sua conta ainda não entrou na casa. Use um código de convite para entrar.</p>';
+                    return;
+                }
+                const rows = await Sync.api(`/rest/v1/house_members?select=display_name,user_id&house_id=eq.${encodeURIComponent(Sync.houseId)}`);
+                houseMembersCache = Array.isArray(rows) ? rows : [];
+                houseMembersFetchedAt = Date.now();
+                renderHouseMembers(houseMembersCache);
+            } catch(e) {
+                // RLS pode deixar ver só o próprio vínculo: mostra o que der, sem erro.
+                const own = Sync.displayName || currentUser;
+                box.innerHTML = own
+                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div><p class="text-[11px] text-gray-500">Não consegui listar os demais membros agora.</p>`
+                    : '<p class="text-xs text-gray-500">Não consegui listar os membros agora.</p>';
+            }
+        }
+        function renderHouseMembers(rows) {
+            const box = document.getElementById('houseMembersList');
+            if(!box) return;
+            const myId = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            if(!rows.length) {
+                const own = Sync.displayName || currentUser;
+                box.innerHTML = own
+                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div>`
+                    : '<p class="text-xs text-gray-500">Nenhum membro listado ainda.</p>';
+                return;
+            }
+            box.innerHTML = rows.map(r => {
+                const name = r.display_name || 'Pessoa da casa';
+                const isMe = myId && r.user_id === myId;
+                return `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(name)}</span>${isMe ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span>' : ''}</div>`;
+            }).join('');
+        }
+
+        // ---- Primeiro vínculo: destino dos dados locais ----
+        function dataHasRealRecords(data) {
+            return !!data && (((data.items || []).length > 0) || ((data.receipts || []).length > 0));
+        }
+        function isDeviceLinkedToHouse(houseId) {
+            try { return !!houseId && localStorage.getItem('inv_linked_house') === houseId; } catch(e) { return false; }
+        }
+        function markDeviceLinked(houseId) {
+            try { if(houseId) localStorage.setItem('inv_linked_house', houseId); } catch(e) {}
+        }
+        // Decide sem tocar em nada: 'upload' | 'download' | 'choose' | 'normal'
+        function decideFirstSync(localData, remoteData, opts) {
+            opts = opts || {};
+            if(opts.linked && !opts.localOnly) return 'normal';
+            const localReal = dataHasRealRecords(localData);
+            const remoteReal = dataHasRealRecords(remoteData);
+            if(!remoteReal) return 'upload';
+            if(!localReal) return 'download';
+            if(localData && localData.lastUpdated && opts.remoteUpdatedAt && localData.lastUpdated === opts.remoteUpdatedAt) return 'normal';
+            return 'choose';
+        }
+        function normalizeRecordName(name) {
+            return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+        function cloneData(data) {
+            return JSON.parse(JSON.stringify(data || {}));
+        }
+        // Mescla sem duplicar e sem somar: repetido (id, código de barras ou
+        // nome normalizado) fica o da nuvem e conta como aviso.
+        function mergeHouseData(localData, remoteData) {
+            const local = cloneData(localData);
+            const remote = cloneData(remoteData);
+            let warnings = 0;
+            const merged = { ...remote };
+            // Itens
+            const items = Array.isArray(remote.items) ? remote.items.slice() : [];
+            const itemKeys = new Set();
+            items.forEach(i => {
+                if(i.id) itemKeys.add('id:' + i.id);
+                if(i.barcode) itemKeys.add('barcode:' + String(i.barcode).replace(/\D/g, ''));
+                itemKeys.add('name:' + normalizeRecordName(i.name));
+            });
+            (local.items || []).forEach(i => {
+                const keys = [];
+                if(i.id) keys.push('id:' + i.id);
+                if(i.barcode) keys.push('barcode:' + String(i.barcode).replace(/\D/g, ''));
+                keys.push('name:' + normalizeRecordName(i.name));
+                if(keys.some(k => itemKeys.has(k))) { warnings++; return; }
+                keys.forEach(k => itemKeys.add(k));
+                items.push(i);
+            });
+            merged.items = items;
+            // Cupons (id ou chave de acesso)
+            const receipts = Array.isArray(remote.receipts) ? remote.receipts.slice() : [];
+            const receiptKeys = new Set();
+            receipts.forEach(r => {
+                if(r.id) receiptKeys.add('id:' + r.id);
+                if(r.accessKey) receiptKeys.add('key:' + String(r.accessKey).replace(/\D/g, ''));
+            });
+            (local.receipts || []).forEach(r => {
+                const keys = [];
+                if(r.id) keys.push('id:' + r.id);
+                if(r.accessKey) keys.push('key:' + String(r.accessKey).replace(/\D/g, ''));
+                if(keys.length && keys.some(k => receiptKeys.has(k))) { warnings++; return; }
+                keys.forEach(k => receiptKeys.add(k));
+                receipts.push(r);
+            });
+            merged.receipts = receipts;
+            // Movimentações e logs (id ou assinatura do registro)
+            const mergeBySignature = (remoteList, localList, signature) => {
+                const out = Array.isArray(remoteList) ? remoteList.slice() : [];
+                const seen = new Set(out.map(signature));
+                (localList || []).forEach(entry => {
+                    const sig = signature(entry);
+                    if(seen.has(sig)) { warnings++; return; }
+                    seen.add(sig);
+                    out.push(entry);
+                });
+                return out;
+            };
+            merged.movements = mergeBySignature(remote.movements, local.movements,
+                m => m.id ? 'id:' + m.id : [m.date || '', normalizeRecordName(m.itemName), m.type || '', m.qty ?? ''].join('|'));
+            merged.logs = mergeBySignature(remote.logs, local.logs,
+                l => [l.date || '', normalizeRecordName(l.user), l.action || '', l.details || ''].join('|'));
+            // Categorias: união por nome, subcategorias unidas
+            const categories = (Array.isArray(remote.categories) ? remote.categories : []).map(c => ({ name: c.name, subcats: Array.isArray(c.subcats) ? c.subcats.slice() : [] }));
+            const catByName = new Map(categories.map(c => [normalizeRecordName(c.name), c]));
+            (local.categories || []).forEach(c => {
+                const existing = catByName.get(normalizeRecordName(c.name));
+                if(!existing) {
+                    const copy = { name: c.name, subcats: Array.isArray(c.subcats) ? c.subcats.slice() : [] };
+                    categories.push(copy);
+                    catByName.set(normalizeRecordName(c.name), copy);
+                    return;
+                }
+                (c.subcats || []).forEach(sub => {
+                    if(!existing.subcats.some(s2 => normalizeRecordName(s2) === normalizeRecordName(sub))) existing.subcats.push(sub);
+                });
+            });
+            merged.categories = categories;
+            // Tags e compêndio: união por nome normalizado
+            const mergeNames = (remoteList, localList) => {
+                const out = Array.isArray(remoteList) ? remoteList.slice() : [];
+                const seen = new Set(out.map(normalizeRecordName));
+                (localList || []).forEach(name => {
+                    const key = normalizeRecordName(name);
+                    if(key && !seen.has(key)) { seen.add(key); out.push(name); }
+                });
+                return out;
+            };
+            merged.tags = mergeNames(remote.tags, local.tags);
+            merged.compendium = mergeNames(remote.compendium, local.compendium);
+            merged.settings = cloneData(remote.settings || {});
+            merged.lastUpdated = new Date().toISOString();
+            return { data: merged, warnings };
+        }
+        function savePreSyncBackup(data, label) {
+            const key = 'inv_backup_pre_sync_' + (label || 'local') + '_' + new Date().toISOString().replace(/[:.]/g, '-');
+            try {
+                localStorage.setItem(key, JSON.stringify(data || {}));
+                try { localStorage.setItem('inv_backup_pre_sync_latest', key); } catch(e) {}
+                return key;
+            } catch(e) { return ''; }
+        }
+        function askFirstSyncChoice(remote) {
+            return new Promise(resolve => {
+                const localCount = `${(appData.items || []).length} item(ns) e ${(appData.receipts || []).length} cupom(ns)`;
+                const remoteData = remote.data || {};
+                const remoteCount = `${(remoteData.items || []).length} item(ns) e ${(remoteData.receipts || []).length} cupom(ns)`;
+                const info = document.getElementById('firstSyncInfo');
+                if(info) info.textContent = `Neste aparelho há ${localCount}. Na nuvem da casa há ${remoteCount}. O que você quer fazer com os dados deste aparelho ao sincronizar?`;
+                pendingFirstSync = { remote, resolve, localSnapshot: cloneData(appData) };
+                openModal('firstSyncModal');
+            });
+        }
+        function chooseFirstSync(choice) {
+            closeModal('firstSyncModal');
+            if(pendingFirstSync) {
+                const resolve = pendingFirstSync.resolve;
+                pendingFirstSync = null;
+                resolve(choice);
+            }
+        }
+        function downloadPreSyncBackup() {
+            const snapshot = (pendingFirstSync && pendingFirstSync.localSnapshot) || appData;
+            downloadJSON(snapshot, `Backup_pre_sincronizacao_EMOHOUSE_${getFormattedDateString()}.json`);
+            toast('Cópia JSON deste aparelho baixada. Agora escolha o destino dos dados.', 'success');
+        }
+        async function applyFirstSyncChoice(choice, remote) {
+            const localBackupKey = savePreSyncBackup(appData, 'local');
+            const cloudBackupKey = savePreSyncBackup(remote.data, 'nuvem');
+            const backupNote = localBackupKey
+                ? ` Cópia recuperável guardada neste aparelho (${localBackupKey}${cloudBackupKey ? ' e ' + cloudBackupKey : ''}).`
+                : ' Não consegui guardar a cópia local (armazenamento cheio) — baixe o JSON em Arquivos e backup.';
+            if(choice === 'cloud') {
+                Sync.applyRemote(remote, false);
+                Sync.setStatus('sincronizado');
+                toast('Usando os dados da nuvem neste aparelho.' + backupNote, 'success');
+            } else if(choice === 'local') {
+                Sync.dirty = true;
+                await Sync.push();
+                toast('Dados deste aparelho enviados para a nuvem da casa.' + backupNote, 'success');
+            } else {
+                const result = mergeHouseData(appData, remote.data);
+                appData = migrateData(result.data);
+                try { localStorage.setItem('inv_data', JSON.stringify(appData)); } catch(e) {}
+                refreshAllUI();
+                Sync.dirty = true;
+                await Sync.push();
+                toast(`Registros mesclados e sincronizados.${result.warnings ? ' ' + result.warnings + ' registro(s) repetido(s) ficaram como estavam na nuvem, sem somar quantidades.' : ''}` + backupNote, 'success');
+            }
+        }
+
+        // ---- Armazenamento neste aparelho ----
+        function formatBytes(bytes) {
+            const n = Number(bytes) || 0;
+            if(n < 1024) return n + ' B';
+            if(n < 1024 * 1024) return (n / 1024).toFixed(1).replace('.', ',') + ' KB';
+            return (n / (1024 * 1024)).toFixed(2).replace('.', ',') + ' MB';
+        }
+        function storageUsage(data) {
+            const d = data || appData;
+            let json = '';
+            try { json = JSON.stringify(d) || ''; } catch(e) { json = ''; }
+            const totalBytes = new TextEncoder().encode(json).length;
+            let photoBytes = 0, photoCount = 0;
+            (d.receipts || []).forEach(r => {
+                if(r && r.photo) { photoBytes += String(r.photo).length; photoCount++; }
+            });
+            const limitBytes = Math.floor(3.5 * 1024 * 1024);
+            return { totalBytes, photoBytes, photoCount, limitBytes, warn: totalBytes > limitBytes };
+        }
+        function renderStorageMeter() {
+            const text = document.getElementById('storageMeterText');
+            if(!text) return;
+            const usage = storageUsage(appData);
+            text.innerHTML = `Base neste aparelho: <b>${esc(formatBytes(usage.totalBytes))}</b> · fotos de cupons: <b>${esc(formatBytes(usage.photoBytes))}</b> (${usage.photoCount} foto(s)) · o resto são itens, cupons e registros.`;
+            const bar = document.getElementById('storageMeterBar');
+            if(bar) {
+                const pct = Math.min(100, Math.round(usage.totalBytes / (5 * 1024 * 1024) * 100));
+                bar.style.width = pct + '%';
+                bar.className = 'h-full rounded-full transition-all ' + (usage.warn ? 'bg-amber-500' : 'bg-primary');
+            }
+            const warning = document.getElementById('storageMeterWarning');
+            if(warning) {
+                warning.classList.toggle('hidden', !usage.warn);
+                if(usage.warn) warning.textContent = '⚠️ A base passou de ~3,5 MB neste aparelho. Para não travar o salvamento, exporte um backup JSON (Arquivos e backup) e remova as fotos dos cupons — as chaves de acesso continuam guardadas.';
+            }
+            const btn = document.getElementById('btnRemoveAllPhotos');
+            if(btn) btn.disabled = usage.photoCount === 0;
+            return usage;
+        }
+        async function removeAllReceiptPhotos() {
+            const withPhoto = (appData.receipts || []).filter(r => r && r.photo);
+            if(!withPhoto.length) { toast('Nenhum cupom tem foto neste aparelho.', 'info'); return; }
+            const usage = storageUsage(appData);
+            if(!await confirmDialog(`Remover as fotos de ${withPhoto.length} cupom(ns), liberando cerca de ${formatBytes(usage.photoBytes)}?\nAs chaves de acesso de 44 dígitos e os itens continuam guardados — só as imagens saem.`, { title: 'Remover fotos dos cupons', okLabel: 'Remover fotos', danger: true })) return;
+            withPhoto.forEach(r => { r.photo = ''; });
+            manualSaveSilent();
+            renderStorageMeter();
+            if(typeof renderReceipts === 'function') { try { renderReceipts(); } catch(e) {} }
+            addLog('Cupons', `Fotos removidas em massa (${withPhoto.length} cupom(ns)); chaves mantidas.`);
+            toast(`Fotos removidas de ${withPhoto.length} cupom(ns). As chaves de acesso continuam guardadas.`, 'success');
+        }
+        function refreshSettingsAccess() {
+            renderStorageMeter();
+            loadHouseMembers(false);
         }
 
         // ================= UTILIDADES / SEGURANÇA (v3.0) =================
@@ -2795,25 +3461,27 @@ Outro item;;1;3,78;Alimentos</pre>
                     iniciarInterfacePrincipal();
                     Sync.initialSync(); Sync.startPolling();
                 }
-            } else if (currentUser) {
-                // Modo local clássico (sem conta): fluxo de sempre, com o
-                // lembrete de importação JSON.
-                iniciarInterfacePrincipal();
-                if(!sessionStorage.getItem('skipStartupModal')) openModal('startupModal');
-                sessionStorage.removeItem('skipStartupModal');
             } else {
+                // v5.2: sem sessão, a entrada é o login de verdade (conta ou
+                // convite). O nome antigo em inv_user não abre mais o app, e o
+                // lembrete de importação JSON não aparece — importar continua
+                // em Arquivos e backup. Quem está sem internet usa o botão
+                // discreto "Estou sem internet" (modo local rotulado).
                 showLoginScreen('auth');
             }
         };
 
         // ================= LOGIN & UI BASICS =================
-        function login() { const inp = document.getElementById('loginName'); if(!inp.value.trim()) return; inp.blur(); currentUser = inp.value.trim(); localStorage.setItem("inv_user", currentUser); Sync.setStatus('local'); iniciarInterfacePrincipal(); openModal('startupModal'); }
+        // v5.2: o pseudo-login local por nome foi removido (função e painel).
+        // Entrada sem sessão = conta/convite; offline
+        // sem conta = enterLocalMode(), rotulado e temporário.
         async function logout() {
             // Sair limpa sessão da conta, PIN antigo e PINs por pessoa deste aparelho.
             // A base local continua no aparelho (modo local segue disponível).
             await Sync.signOut();
             pinClear();
             peopleClearAll();
+            localOnlyMode = false;
             localStorage.removeItem("inv_user");
             location.reload();
         }
@@ -2826,6 +3494,8 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('displayUserName').innerText = currentUser;
             applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); restoreHomeGroups(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI(); setupVoiceSearch(); renderInstallHelp();
             Sync.setStatus(Sync.session ? Sync.status : 'local');
+            renderAccessBanner();
+            renderStorageMeter();
         }
 
 
@@ -2957,6 +3627,7 @@ Outro item;;1;3,78;Alimentos</pre>
             modalStack = modalStack.filter(m => m !== id);
             modalStack.push(id);
             restackModals();
+            if(id === 'settingsModal' && typeof refreshSettingsAccess === 'function') refreshSettingsAccess();
         }
         function closeModal(id) {
             const el = document.getElementById(id);
@@ -2966,7 +3637,7 @@ Outro item;;1;3,78;Alimentos</pre>
             restackModals();
             if(id === 'startupModal') sessionStorage.setItem('skipStartupModal', 'true');
         }
-        const MODALS_SEM_BACKDROP = new Set(['startupModal', 'confirmModal', 'promptModal']);
+        const MODALS_SEM_BACKDROP = new Set(['startupModal', 'confirmModal', 'promptModal', 'firstSyncModal']);
         function bindModalDismiss() {
             document.querySelectorAll('div[id$="Modal"]').forEach(m => {
                 // Só o modal do topo responde ao backdrop: clique fora fecha ele e
@@ -2984,7 +3655,7 @@ Outro item;;1;3,78;Alimentos</pre>
         // ================= DADOS E TEMPO =================
         function updateTimestampUI() { const el = document.getElementById('lastUpdatedText'); if(appData.lastUpdated) el.innerText = new Date(appData.lastUpdated).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}); else el.innerText = "Nunca"; }
         function manualSaveSilent() { appData.lastUpdated = new Date().toISOString(); saveData(false); updateTimestampUI(); }
-        function saveData() { try { localStorage.setItem("inv_data", JSON.stringify(appData)); } catch(e) { toast('Espaço de armazenamento do navegador cheio! Exporte o JSON e remova fotos de cupons antigos.', 'error'); } Sync.schedulePush(); }
+        function saveData() { try { localStorage.setItem("inv_data", JSON.stringify(appData)); } catch(e) { toast('Espaço de armazenamento do navegador cheio! Exporte o JSON e remova fotos de cupons antigos.', 'error'); } Sync.schedulePush(); const sm = document.getElementById('settingsModal'); if(sm && !sm.classList.contains('hidden')) renderStorageMeter(); }
         function addLog(action, details) { appData.logs.unshift({ date: new Date().toLocaleString('pt-BR'), user: currentUser, action, details }); if(appData.logs.length > 100) appData.logs.pop(); renderLogs(); }
         function getItemStatus(i) { if(!i.qty || i.qty.toString().trim() === "") return "none"; const num = parseFloat(i.qty.toString().replace(',','.')); if(isNaN(num)) return "none"; if(num <= (i.alertRed||1)) return "red"; if(num <= (i.alertOrange||3)) return "orange"; return "green"; }
 
