@@ -400,3 +400,35 @@ REGRAS PARA CONTINUIDADE (visual):
 • Manter a linguagem de casa: nada de tabelas duras/caixa-alta corporativa de volta; novos elementos nascem com cantos generosos, alvo ≥44px e sombra suave.
 • No celular, item novo na lista deve funcionar dentro do cartão (td empilhado); conferir ≤640px ao mexer em colunas.
 • Não importar fonte/ícone externo novo sem pensar no offline/PWA.
+
+---
+
+## Parte 4 — Script Tampermonkey "EMOHOUSE — Copiar cupom NFC-e" (2026-12-18)
+
+Arquivo: `emohouse-nfce.user.js` (na raiz do repositório; NÃO faz parte do app, não entra no sw.js/cache e não altera index.html). Instalação por link raw do GitHub no Lemur Browser (Android) com a extensão Tampermonkey; @downloadURL/@updateURL apontam para o raw, então correções futuras chegam como atualização do script.
+
+COMO FUNCIONA:
+• O Fábio abre a consulta da NFC-e na SEFAZ (QR Code do cupom ou botão "Consultar NFC-e" do app), passa a verificação de segurança ele mesmo e, com a nota aberta, toca no botão flutuante "🏠 Copiar cupom EMOHOUSE".
+• O script lê SOMENTE a página já aberta (innerText + tabelas do DOM): não faz requisição, não resolve captcha, não envia dado para lugar nenhum. Monta o bloco do contrato v3.6 ("Colar cupom inteiro"), copia para a área de transferência (GM_setClipboard, com fallback navigator.clipboard e textarea) e mostra painel com prévia, resumo, avisos e botão "Copiar de novo". Aí é colar no Novo Cupom, conferir e salvar — colar continua não salvando direto.
+• Categoria dos itens vai VAZIA (app usa Automática): o script não chuta categoria. Unidade vai como 6º campo (nome;código;qtd;preço;;unidade). Preço/total em formato brasileiro com vírgula; quantidade fracionária com vírgula (0,75). Chave só dígitos (extraída da URL do QR Code, agrupada 11×4 ou 44 dígitos seguidos). CNPJ do emitente vai em observacoes=.
+• Nunca inventa dado: campo não encontrado fica fora do bloco e o painel avisa o que faltou. Página sem nota (captcha/consulta): avisa e NÃO copia nada. Código de item só entra com cara de código de barras (8/12/13/14 dígitos); código interno curto da loja é omitido (com aviso) para não poluir a associação por código de barras da v3.5.
+
+EXTRAÇÃO (tolerante, múltiplas estratégias):
+• Itens estratégia A (padrão ENCAT/DANFE resumido): blocos de texto "NOME (Código: ...) Qtde.: X UN: Y Vl. Unit.: Z".
+• Itens estratégia B (tabela, ex. consulta SC): mapeia colunas pelo cabeçalho (código/descrição/qtde/un/valor unitário), ignora linha de total.
+• Cabeçalho por textos rotulados (razão social/emitente, emissão, valor total a pagar) com fallbacks (linha anterior ao CNPJ, primeira data com hora).
+• @match: SC (sat.sef.sc.gov.br + homologação), PR, RS (+SVRS), SP, RJ, MG, BA, GO, DF e Portal Nacional da NF-e — os mesmos domínios confirmados na v3.4. Nenhuma página real de nota pôde ser aberta no desenvolvimento (captcha); SC e ENCAT foram validados com páginas simuladas realistas em harness Node (bloco conferido campo a campo, qtd fracionária, preço com milhar, página sem nota). Primeira nota real do Fábio é o teste de verdade: se algum campo vier faltando, o painel avisa e o ajuste é no parser, sem mudar o contrato.
+
+INSTALAÇÃO (Lemur Browser + Tampermonkey):
+1. No Lemur, instalar a extensão Tampermonkey (menu de extensões do navegador).
+2. Abrir o link do script: https://raw.githubusercontent.com/Fabinhooh/Estoque_EMOHOUSE/main/emohouse-nfce.user.js
+3. O Tampermonkey mostra a tela de instalação: tocar em "Instalar".
+4. Abrir a consulta da NFC-e (QR Code do cupom), passar a verificação e esperar a nota aparecer.
+5. Tocar em "🏠 Copiar cupom EMOHOUSE", conferir a prévia.
+6. Abrir o EMOHOUSE → Adicionar cupom fiscal → colar no "Colar cupom inteiro" → conferir → Salvar.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• O script gera EXATAMENTE o contrato v3.6; mudar o bloco exige atualizar app, script e dossiê juntos. Acrescentar campo opcional no fim da linha de item é compatível; reordenar não é.
+• O script nunca resolve captcha nem faz requisição: quem abre e valida a consulta é o Fábio; o script só lê a página aberta.
+• Nova SEFAZ no @match só com domínio oficial confirmado (mesma regra das URLs da v3.4).
+• Ao corrigir o parser, subir a @version do script para o Tampermonkey oferecer atualização.
