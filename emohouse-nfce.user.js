@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         EMOHOUSE — Copiar cupom NFC-e
 // @namespace    https://fabinhooh.github.io/Estoque_EMOHOUSE/
-// @version      1.0.0
-// @description  Lê a página de consulta da NFC-e na SEFAZ e copia o cupom no formato do "Colar cupom inteiro" do Estoque EMOHOUSE.
+// @version      1.1.0
+// @description  Lê a página de consulta da NFC-e na SEFAZ e copia o cupom no formato do "Colar cupom inteiro" — o mesmo bloco serve para as Finanças (Soberania Financeira) e para a Despensa (Estoque EMOHOUSE).
 // @author       Dollinho para Fábio (FabiSSmart)
 // @match        *://sat.sef.sc.gov.br/*
 // @match        *://hom.sat.sef.sc.gov.br/*
@@ -38,7 +38,10 @@
  * "🏠 Copiar cupom EMOHOUSE". O script lê a página já aberta (não faz
  * nenhuma requisição, não resolve captcha, não envia nada para lugar
  * nenhum), monta o bloco do "Colar cupom inteiro" e copia para a área de
- * transferência. Aí é colar no Novo Cupom do EMOHOUSE, conferir e salvar.
+ * transferência. Aí é colar no "Colar cupom inteiro" das Finanças
+ * (Soberania Financeira) OU da Despensa (Estoque EMOHOUSE) — o bloco é o
+ * mesmo nos dois apps; no destino você escolhe Só Finanças, Só Despensa
+ * ou Ambos. Confira e salve.
  *
  * Contrato do bloco (v3.6 do app — não reordenar campos):
  *   estabelecimento=...
@@ -405,7 +408,7 @@
 
     var titulo = document.createElement('div');
     titulo.textContent = resultado.temNota
-      ? (copiou ? '🏠 Cupom copiado! Cole no EMOHOUSE' : '🏠 Cupom lido — toque em Copiar')
+      ? (copiou ? '🏠 Cupom copiado! Cole nas Finanças ou na Despensa' : '🏠 Cupom lido — toque em Copiar')
       : '🏠 Nenhuma nota encontrada nesta página';
     titulo.style.cssText = 'font-weight:700;font-size:17px;margin-bottom:8px;';
     painel.appendChild(titulo);
@@ -423,6 +426,10 @@
         (isFinite(d.total) ? ' · total R$ ' + fmtPreco(d.total) : '');
       resumo.style.cssText = 'font-size:14px;margin-bottom:8px;';
       painel.appendChild(resumo);
+      var destino = document.createElement('div');
+      destino.textContent = 'Cole este bloco no “Colar cupom inteiro” das Finanças ou da Despensa — serve para os dois apps; lá você escolhe Só Finanças, Só Despensa ou Ambos.';
+      destino.style.cssText = 'font-size:13px;margin-bottom:8px;opacity:.85;';
+      painel.appendChild(destino);
 
       var area = document.createElement('textarea');
       area.value = resultado.bloco;

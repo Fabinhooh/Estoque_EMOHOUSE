@@ -176,7 +176,7 @@
         <div class="bg-white/90 dark:bg-darkcard p-8 rounded-[2rem] shadow-2xl shadow-indigo-200/50 dark:shadow-black/40 w-full max-w-sm text-center border border-white dark:border-gray-700">
             <div class="mx-auto mb-4 w-16 h-16 rounded-3xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center"><i class="fa-solid fa-house-chimney text-3xl text-primary"></i></div>
             <h1 class="text-2xl font-bold mb-1">Estoque EMOHOUSE</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">A despensa da casa, organizada com carinho · v5.2</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">A despensa da casa, organizada com carinho · v5.3</p>
 
             <!-- Login com conta (sincronização Supabase, v3.2) -->
             <div id="authPanel">
@@ -279,7 +279,7 @@
                 </button>
                 <div class="relative">
                     <button onclick="toggleDropdown('profileMenu')" aria-label="Abrir menu do perfil" aria-haspopup="true" class="flex items-center gap-1 text-sm font-medium hover:text-primary transition bg-gray-100 dark:bg-gray-800 py-1.5 px-3 rounded-full">
-                        <i class="fa-regular fa-circle-user text-lg"></i>
+                        <span id="profileAvatar" class="shrink-0 inline-flex"><i class="fa-regular fa-circle-user text-lg"></i></span>
                         <span id="displayUserName" class="block truncate max-w-[80px] sm:max-w-[150px]">Usuário</span>
                     </button>
                     <!-- Dropdown Perfil -->
@@ -665,6 +665,30 @@
                     <h3 id="settingsPeople" class="font-semibold mb-2 text-sm uppercase text-gray-500">Pessoas e acesso</h3>
                     <p class="text-xs font-bold mb-1">Quem está na casa</p>
                     <div id="houseMembersList" class="flex flex-col gap-2 mb-2"><p class="text-xs text-gray-500">Entre na conta para ver quem está na casa.</p></div>
+                    <div id="myAvatarBox" class="mb-3 p-3 rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-900/20">
+                        <p class="text-xs font-bold mb-2">Minha foto <span class="font-medium text-gray-500">(opcional — sem foto, fica a inicial do nome)</span></p>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span id="myAvatarPreview" class="inline-flex shrink-0"></span>
+                            <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarFile(event)">
+                            <button type="button" id="btnChooseAvatar" onclick="document.getElementById('avatarFileInput').click()" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-camera mr-1" aria-hidden="true"></i> Escolher foto</button>
+                            <button type="button" id="btnRemoveAvatar" onclick="removeAvatarFlow()" class="px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Remover foto</button>
+                        </div>
+                        <div id="avatarCropBox" class="hidden mt-3">
+                            <p class="text-[11px] text-gray-500 mb-2">Enquadre o quadrado: ajuste zoom e posição. Só a versão reduzida (256×256) é guardada — a foto original nunca é salva.</p>
+                            <div id="avatarCropFrame" class="relative w-48 h-48 max-w-full overflow-hidden rounded-full border-2 border-primary bg-gray-200 dark:bg-gray-700 mx-auto"><img id="avatarCropImg" alt="Prévia do enquadramento da foto" class="absolute max-w-none select-none" draggable="false"></div>
+                            <label for="avatarZoom" class="text-[11px] font-bold block mt-3">Zoom</label>
+                            <input type="range" id="avatarZoom" min="1" max="3" step="0.01" value="1" oninput="renderAvatarCropPreview()" class="w-full">
+                            <label for="avatarPosX" class="text-[11px] font-bold block mt-1">Posição horizontal</label>
+                            <input type="range" id="avatarPosX" min="0" max="100" step="1" value="50" oninput="renderAvatarCropPreview()" class="w-full">
+                            <label for="avatarPosY" class="text-[11px] font-bold block mt-1">Posição vertical</label>
+                            <input type="range" id="avatarPosY" min="0" max="100" step="1" value="50" oninput="renderAvatarCropPreview()" class="w-full">
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <button type="button" id="btnSaveAvatar" onclick="saveAvatarFlow()" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold min-h-[2.75rem]">Salvar foto</button>
+                                <button type="button" onclick="cancelAvatarCrop()" class="px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Cancelar</button>
+                            </div>
+                        </div>
+                        <p id="avatarStatus" class="text-[11px] text-gray-500 mt-2" role="status"></p>
+                    </div>
                     <div class="flex flex-wrap gap-2 mb-3">
                         <button type="button" id="btnInvitePerson" onclick="invitePersonFlow()" class="px-3 py-2 bg-primary text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-user-plus mr-1" aria-hidden="true"></i> Convidar pessoa</button>
                         <button type="button" onclick="loadHouseMembers(true)" class="px-3 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium min-h-[2.75rem]">Atualizar lista</button>
@@ -914,6 +938,15 @@ Outro item;;1;3,78;Alimentos</pre>
             <p class="text-[11px] text-gray-500 mb-1 px-1">Abaixo de cada item fica a <b>Categoria deste item</b>: escolha uma existente ou <b>＋ Criar nova categoria</b> e digite o nome — ela nasce ao salvar o cupom. Item que já existe no estoque mantém a categoria dele.</p>
             <div id="receiptItemsRows" class="space-y-1"></div>
             <button type="button" onclick="addReceiptItemRow()" class="mt-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Adicionar item</button>
+            <fieldset class="mt-4 p-3 rounded border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/20">
+                <legend class="text-xs font-bold px-1">Destino do cupom</legend>
+                <div class="flex flex-wrap gap-2 text-sm">
+                    <label class="flex items-center gap-1.5 cursor-pointer bg-white dark:bg-gray-800 border dark:border-gray-600 rounded-full px-3 py-2 min-h-[2.75rem]"><input type="radio" name="receiptDestination" value="finance" onchange="saveReceiptDestination(this.value)" class="w-4 h-4 text-primary"> Só Finanças</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer bg-white dark:bg-gray-800 border dark:border-gray-600 rounded-full px-3 py-2 min-h-[2.75rem]"><input type="radio" name="receiptDestination" value="pantry" onchange="saveReceiptDestination(this.value)" class="w-4 h-4 text-primary"> Só Despensa</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer bg-white dark:bg-gray-800 border dark:border-gray-600 rounded-full px-3 py-2 min-h-[2.75rem]"><input type="radio" name="receiptDestination" value="both" onchange="saveReceiptDestination(this.value)" class="w-4 h-4 text-primary"> Ambos</label>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-1">“Ambos” lança na despensa e envia a despesa para as Finanças. A última escolha fica lembrada neste aparelho.</p>
+            </fieldset>
             <label class="flex items-center gap-2 mt-4 cursor-pointer text-sm bg-teal-50 dark:bg-teal-900/20 p-2 rounded border border-teal-100 dark:border-teal-800">
                 <input type="checkbox" id="receiptApplyStock" checked class="w-4 h-4 text-teal-600 rounded">
                 Somar as quantidades ao estoque (cria itens novos se não existirem)
@@ -922,6 +955,31 @@ Outro item;;1;3,78;Alimentos</pre>
             <div class="flex justify-end gap-2 mt-5">
                 <button onclick="closeModal('receiptModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
                 <button onclick="saveReceipt()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold">Salvar Cupom</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Enviar despesa para Finanças (v5.3, Parte 3) -->
+    <div id="financeSendModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('financeSendModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-money-bill-transfer text-emerald-600 mr-2" aria-hidden="true"></i>Enviar despesa para Finanças</h2>
+            <p id="financeSendSummary" class="text-sm text-gray-600 dark:text-gray-300 mb-4"></p>
+            <label for="financeMethod" class="text-xs text-gray-500 uppercase block mb-1">Pagamento (opcional)</label>
+            <select id="financeMethod" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-3">
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Boleto">Boleto</option>
+            </select>
+            <label for="financeBank" class="text-xs text-gray-500 uppercase block mb-1">Banco / instituição (opcional)</label>
+            <input type="text" id="financeBank" placeholder="Ex.: Nubank, Banco do Brasil…" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-3">
+            <label for="financeColor" class="text-xs text-gray-500 uppercase block mb-1">Categoria financeira (opcional)</label>
+            <select id="financeColor" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm mb-3"><option value="NONE">Sem categoria</option></select>
+            <p class="text-[11px] text-gray-500 mb-4">O responsável é quem está acessando agora. Pagamento, banco e categoria ficam lembrados neste aparelho para o próximo envio. Sem internet, o envio fica na fila e sai quando a rede voltar.</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('financeSendModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Cancelar</button>
+                <button type="button" id="btnConfirmFinanceSend" onclick="confirmFinanceSend()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold min-h-[2.75rem]">Enviar para Finanças</button>
             </div>
         </div>
     </div>
@@ -1023,10 +1081,10 @@ Outro item;;1;3,78;Alimentos</pre>
                     this.lastRemoteUpdatedAt = meta.lastRemoteUpdatedAt || null;
                     this.dirty = !!meta.pendingPush;
                 } catch(e) {}
-                window.addEventListener('online', () => { renderAccessBanner(); if(this.session) this.syncNow(false); });
+                window.addEventListener('online', () => { renderAccessBanner(); if(this.session) { this.syncNow(false); if(typeof processFinanceQueue === 'function') processFinanceQueue(true); } });
                 window.addEventListener('offline', () => { if(this.session) this.setStatus('offline'); renderAccessBanner(); });
-                document.addEventListener('visibilitychange', () => { if(!document.hidden && this.session) this.pull(); });
-                window.addEventListener('focus', () => { if(this.session) this.pull(); });
+                document.addEventListener('visibilitychange', () => { if(!document.hidden && this.session) { this.pull(); if(typeof processFinanceQueue === 'function') processFinanceQueue(false); } });
+                window.addEventListener('focus', () => { if(this.session) { this.pull(); if(typeof processFinanceQueue === 'function') processFinanceQueue(false); } });
                 this.setStatus(this.session ? (navigator.onLine ? 'sincronizando' : 'offline') : 'local');
             },
             saveMeta() {
@@ -1314,6 +1372,7 @@ Outro item;;1;3,78;Alimentos</pre>
         function refreshAllUI() {
             const nameEl = document.getElementById('displayUserName');
             if(nameEl && currentUser) nameEl.innerText = currentUser;
+            if(typeof renderProfileAvatar === 'function') renderProfileAvatar();
             applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete();
             renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
         }
@@ -1424,6 +1483,7 @@ Outro item;;1;3,78;Alimentos</pre>
             const prefs = loadPeoplePrefs(); prefs.lastPerson = name; savePeoplePrefs(prefs);
             const nameEl = document.getElementById('displayUserName');
             if(nameEl) nameEl.innerText = name;
+            if(typeof renderProfileAvatar === 'function') renderProfileAvatar();
             renderPeopleSettings();
         }
         function toggleRememberLast(on) {
@@ -1608,7 +1668,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 box.innerHTML = list.length ? list.map(p => {
                     const isCur = cur && cur.trim().toLowerCase() === p.name.trim().toLowerCase();
                     return `<div class="flex items-center justify-between gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2">
-                        <span class="text-sm font-medium"><i class="fa-regular fa-circle-user text-primary mr-1"></i>${esc(p.name)}${isCur ? ' <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você agora</span>' : ''}</span>
+                        <span class="text-sm font-medium inline-flex items-center gap-2">${avatarHtml(p.name, avatarForName(p.name), 'w-8 h-8 text-sm')}<span>${esc(p.name)}</span>${isCur ? ' <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você agora</span>' : ''}</span>
                         <span class="flex gap-1">
                             <button onclick="personPinChangeFlow('${encArg(p.name)}')" class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded-lg text-xs font-medium">Alterar PIN</button>
                             <button onclick="personRemoveFlow('${encArg(p.name)}')" class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-xs font-medium">Remover</button>
@@ -1633,7 +1693,7 @@ Outro item;;1;3,78;Alimentos</pre>
             const box = document.getElementById('peopleList');
             if(box) {
                 box.innerHTML = loadPeople().map(p =>
-                    `<button onclick="selectPerson('${encArg(p.name)}')" class="w-full p-3 bg-gray-100 dark:bg-gray-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 rounded-lg font-bold text-lg transition"><i class="fa-regular fa-circle-user text-primary mr-2"></i>${esc(p.name)}</button>`
+                    `<button onclick="selectPerson('${encArg(p.name)}')" class="w-full p-3 bg-gray-100 dark:bg-gray-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 rounded-lg font-bold text-lg transition flex items-center justify-center gap-3">${avatarHtml(p.name, avatarForName(p.name), 'w-11 h-11 text-lg')}<span>${esc(p.name)}</span></button>`
                 ).join('');
             }
             const prefs = loadPeoplePrefs();
@@ -2203,7 +2263,16 @@ Outro item;;1;3,78;Alimentos</pre>
                     box.innerHTML = '<p class="text-xs text-gray-500">Sua conta ainda não entrou na casa. Use um código de convite para entrar.</p>';
                     return;
                 }
-                const rows = await Sync.api(`/rest/v1/house_members?select=display_name,user_id&house_id=eq.${encodeURIComponent(Sync.houseId)}`);
+                let rows;
+                try {
+                    rows = await Sync.api(`/rest/v1/house_members?select=display_name,user_id,avatar_data&house_id=eq.${encodeURIComponent(Sync.houseId)}`);
+                    avatarServerReady = true;
+                } catch(e) {
+                    if(!isAvatarColumnMissing(e)) throw e;
+                    avatarServerReady = false;
+                    rows = await Sync.api(`/rest/v1/house_members?select=display_name,user_id&house_id=eq.${encodeURIComponent(Sync.houseId)}`);
+                }
+                cacheHouseAvatars(rows);
                 houseMembersCache = Array.isArray(rows) ? rows : [];
                 houseMembersFetchedAt = Date.now();
                 renderHouseMembers(houseMembersCache);
@@ -2211,7 +2280,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 // RLS pode deixar ver só o próprio vínculo: mostra o que der, sem erro.
                 const own = Sync.displayName || currentUser;
                 box.innerHTML = own
-                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div><p class="text-[11px] text-gray-500">Não consegui listar os demais membros agora.</p>`
+                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm">${avatarHtml(own, ownAvatarData(), 'w-8 h-8 text-sm')}<span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div><p class="text-[11px] text-gray-500">Não consegui listar os demais membros agora.</p>`
                     : '<p class="text-xs text-gray-500">Não consegui listar os membros agora.</p>';
             }
         }
@@ -2222,15 +2291,16 @@ Outro item;;1;3,78;Alimentos</pre>
             if(!rows.length) {
                 const own = Sync.displayName || currentUser;
                 box.innerHTML = own
-                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div>`
+                    ? `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm">${avatarHtml(own, ownAvatarData(), 'w-8 h-8 text-sm')}<span class="font-medium">${esc(own)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span></div>`
                     : '<p class="text-xs text-gray-500">Nenhum membro listado ainda.</p>';
                 return;
             }
             box.innerHTML = rows.map(r => {
                 const name = r.display_name || 'Pessoa da casa';
                 const isMe = myId && r.user_id === myId;
-                return `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm"><i class="fa-regular fa-circle-user text-primary"></i><span class="font-medium">${esc(name)}</span>${isMe ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span>' : ''}</div>`;
+                return `<div class="flex items-center gap-2 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-lg px-3 py-2 text-sm">${avatarHtml(name, r.avatar_data || avatarForName(name), 'w-8 h-8 text-sm')}<span class="font-medium">${esc(name)}</span>${isMe ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">você</span>' : ''}</div>`;
             }).join('');
+            if(typeof renderProfileAvatar === 'function') renderProfileAvatar();
         }
 
         // ---- Primeiro vínculo: destino dos dados locais ----
@@ -2541,7 +2611,7 @@ Outro item;;1;3,78;Alimentos</pre>
             if(!Array.isArray(data.receipts)) data.receipts = [];
             if(!Array.isArray(data.movements)) data.movements = [];
             data.items.forEach(i => { if(!Array.isArray(i.tags)) i.tags = []; i.barcode = String(i.barcode || '').replace(/\D/g,''); });
-            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; r.time = normalizeReceiptTime(r.time) || r.time || ''; r.items.forEach(i => { i.barcode = String(i.barcode || '').replace(/\D/g,''); i.cat = i.cat || ''; }); });
+            data.receipts.forEach(r => { if(!Array.isArray(r.items)) r.items = []; if(r.financeStatus===undefined) r.financeStatus=''; if(r.financeNoteId===undefined) r.financeNoteId=null; r.time = normalizeReceiptTime(r.time) || r.time || ''; r.items.forEach(i => { i.barcode = String(i.barcode || '').replace(/\D/g,''); i.cat = i.cat || ''; }); });
             if(!data.settings || typeof data.settings !== 'object') data.settings = {};
             const st = data.settings;
             delete st.useFolders; delete st.ghToken; delete st.ghRepo; delete st.ghPath; delete st.ghSha;
@@ -3153,6 +3223,7 @@ Outro item;;1;3,78;Alimentos</pre>
         function openReceipts() {
             const ref = document.getElementById('receiptPeriodRef'); if(ref && !ref.value) ref.value = new Date().toISOString().slice(0,10);
             renderReceipts(); openModal('receiptsModal');
+            if(typeof refreshFinanceBadges === 'function') refreshFinanceBadges(false);
         }
         function filteredReceipts() {
             const mode = document.getElementById('receiptPeriodMode').value;
@@ -3184,7 +3255,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 return `<article class="receipt-card ${tone} border border-gray-300 dark:border-gray-600 rounded-xl p-3 text-sm shadow-sm">
                     <div class="flex justify-between items-start gap-2">
                         <div class="min-w-0"><b>${esc(r.establishment||'Sem estabelecimento')}</b>
-                        <div class="text-xs text-gray-500 dark:text-gray-400">${r.date ? new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR') : '-'}${r.time ? ' às ' + esc(r.time) : ''} · ${(r.items||[]).length} item(ns)${r.appliedToStock ? ' · <span class="text-teal-700 dark:text-teal-300 font-bold">lançado no estoque</span>' : ''}</div></div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">${r.date ? new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR') : '-'}${r.time ? ' às ' + esc(r.time) : ''} · ${(r.items||[]).length} item(ns)${r.appliedToStock ? ' · <span class="text-teal-700 dark:text-teal-300 font-bold">lançado no estoque</span>' : ''} ${financeBadgeHtml(r)}</div></div>
                         <b class="shrink-0">${fmtMoney(r.total)}</b>
                     </div>
                     <button type="button" onclick="toggleReceiptDetails('${encArg(r.id)}', this)" aria-expanded="${expanded ? 'true' : 'false'}" aria-controls="${detailsId}" class="mt-2 min-h-[2.75rem] px-3 inline-flex items-center gap-1.5 rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/25 dark:hover:bg-teal-900/45 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 text-xs font-bold"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span class="receipt-details-label">${expanded ? 'Ocultar detalhes' : 'Detalhes'}</span><i class="receipt-details-icon fa-solid ${expanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]" aria-hidden="true"></i></button>
@@ -3195,6 +3266,7 @@ Outro item;;1;3,78;Alimentos</pre>
                         ${r.photo ? `<img src="${esc(r.photo)}" alt="Foto da nota fiscal" class="mt-2 max-h-40 rounded border dark:border-gray-700"><button type="button" onclick="removeReceiptPhoto('${encArg(r.id)}')" class="block mt-1 min-h-[2.75rem] text-xs text-red-500 underline">Remover foto (liberar espaço, mantém a chave)</button>` : ''}
                         <div class="flex flex-wrap gap-2 mt-2">
                             <button type="button" onclick="editReceipt('${encArg(r.id)}')" aria-label="Editar cupom de ${esc(r.establishment||'sem estabelecimento')}" class="min-h-[2.75rem] px-3 inline-flex items-center gap-1.5 rounded-full text-blue-700 dark:text-blue-300 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/25 dark:hover:bg-blue-900/45 border border-blue-200 dark:border-blue-800 text-xs font-bold"><i class="fa-solid fa-pen" aria-hidden="true"></i>Editar</button>
+                            ${financeSendButtonHtml(r)}
                             <button type="button" onclick="deleteReceipt('${encArg(r.id)}')" aria-label="Excluir cupom de ${esc(r.establishment||'sem estabelecimento')}" class="min-h-[2.75rem] px-3 inline-flex items-center gap-1.5 rounded-full text-red-700 dark:text-red-300 bg-red-50 hover:bg-red-100 dark:bg-red-900/25 dark:hover:bg-red-900/45 border border-red-200 dark:border-red-800 text-xs font-bold"><i class="fa-solid fa-trash" aria-hidden="true"></i>Excluir</button>
                         </div>
                     </div>
@@ -3261,6 +3333,7 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('receiptAppliedNote').classList.toggle('hidden', !applied);
             renderReceiptPhotoPreview();
             onAccessKeyInput();
+            setReceiptDestinationUI(loadFinancePrefs().destination || 'both');
             openModal('receiptModal');
         }
         function editReceipt(encId) { const r = (appData.receipts||[]).find(x=>x.id===decArg(encId)); if(r) openReceiptModal(r); }
@@ -3328,8 +3401,10 @@ Outro item;;1;3,78;Alimentos</pre>
             if(isNaN(total)) total = rows.reduce((s,i)=>s + i.qty*i.price, 0);
             const id = document.getElementById('receiptId').value || (Date.now().toString() + Math.random().toString(36).slice(2,7));
             const existing = (appData.receipts||[]).find(r=>r.id===id);
-            const receipt = { id, establishment, date, time: time || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, barcode: i.barcode || '', qty: i.qty, unit: i.unit, price: i.price, cat: i.cat || '' })), appliedToStock: existing ? !!existing.appliedToStock : false };
-            const apply = document.getElementById('receiptApplyStock').checked && !receipt.appliedToStock;
+            const destination = getReceiptDestinationUI();
+            saveReceiptDestination(destination);
+            const receipt = { id, establishment, date, time: time || '', total: Math.round(total*100)/100, accessKey, photo: receiptPhotoData || '', notes: document.getElementById('receiptNotes').value.trim(), items: rows.map(i=>({ itemId: '', name: i.name, barcode: i.barcode || '', qty: i.qty, unit: i.unit, price: i.price, cat: i.cat || '' })), appliedToStock: existing ? !!existing.appliedToStock : false, destination, financeStatus: existing ? (existing.financeStatus || '') : '', financeNoteId: existing ? (existing.financeNoteId ?? null) : null };
+            const apply = destination !== 'finance' && document.getElementById('receiptApplyStock').checked && !receipt.appliedToStock;
             if(apply) {
                 receipt.items.forEach(i => {
                     const r = upsertItemByName({ name: i.name, qty: i.qty, unit: i.unit, barcode: i.barcode || '' }, { source: 'cupom', receiptId: id, establishment, price: i.price || undefined, barcode: i.barcode || '', cat: i.cat || undefined });
@@ -3338,10 +3413,17 @@ Outro item;;1;3,78;Alimentos</pre>
                 receipt.appliedToStock = true;
             }
             const priorReceipts = (appData.receipts || []).filter(r => r.id !== id);
+            if(destination === 'finance' && !existing) {
+                addLog('Cupom Só Finanças', `${establishment} — ${fmtMoney(receipt.total)} (${rows.length} item(ns)) enviado às Finanças, sem lançar na despensa`);
+                renderItems(); renderReceipts(); closeModal('receiptModal');
+                sendReceiptToFinanceDirect(receipt, 'finance');
+                return;
+            }
             if(existing) appData.receipts[appData.receipts.indexOf(existing)] = receipt; else appData.receipts.unshift(receipt);
             addLog(existing ? 'Editou Cupom' : 'Novo Cupom', `${establishment} — ${fmtMoney(receipt.total)} (${rows.length} item(ns))${apply ? ' lançado no estoque' : ''}`);
             renderNameAutocomplete(); renderItems(); renderReceipts(); manualSaveSilent(); closeModal('receiptModal');
             toast(apply ? 'Cupom salvo e quantidades somadas ao estoque.' : 'Cupom salvo.', 'success');
+            if(destination === 'both' || destination === 'finance') sendReceiptToFinanceDirect(receipt, destination);
             if(!existing) {
                 const alerts = priceWatchAlerts(receipt, priorReceipts, appData.settings);
                 if(alerts.length) {
@@ -3374,6 +3456,576 @@ Outro item;;1;3,78;Alimentos</pre>
                 downloadCSV(rows, `Cupons_EMOHOUSE_${getFormattedDateString()}.csv`);
             }
             toast(`Recorte de cupons exportado em ${format.toUpperCase()} (${list.length} cupom(ns)).`, 'success');
+        }
+
+
+        // ================= FOTO DE PERFIL OPCIONAL (v5.3) =================
+        // Padrão: círculo com a primeira letra, cor consistente por pessoa.
+        // Com foto: house_members.avatar_data (JPEG quadrado 256x256 reduzido,
+        // nunca o original), lido junto dos membros e cacheado no aparelho
+        // (inv_avatar_cache) para aparecer offline e em "Quem está acessando?".
+        // Enquanto o SQL schema-supabase-avatar.sql não rodar, a coluna não
+        // existe: tudo falha com elegância e a inicial continua.
+        let avatarServerReady = null; // null=desconhecido, true/false após ler membros
+        let avatarCropState = null;   // {src, img} só em memória, nunca persistido
+        const AVATAR_COLORS = ['#4f46e5','#059669','#2563eb','#db2777','#d97706','#7c3aed','#0891b2','#dc2626','#65a30d','#9333ea'];
+        function avatarInitial(name) {
+            const t = String(name || '').trim();
+            return t ? t.charAt(0).toUpperCase() : '?';
+        }
+        function avatarColorFor(name) {
+            const t = normalizeRecordName(name) || '?';
+            let h = 0;
+            for(let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) >>> 0;
+            return AVATAR_COLORS[h % AVATAR_COLORS.length];
+        }
+        function isValidAvatarData(v) {
+            return typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v) && v.length < 200000;
+        }
+        function avatarHtml(name, avatarData, sizeClass) {
+            const size = sizeClass || 'w-8 h-8 text-sm';
+            if(isValidAvatarData(avatarData)) {
+                return `<img src="${esc(avatarData)}" alt="Foto de ${esc(name || 'pessoa da casa')}" class="${size} rounded-full object-cover shrink-0 border border-gray-200 dark:border-gray-700">`;
+            }
+            return `<span aria-hidden="true" class="${size} rounded-full shrink-0 inline-flex items-center justify-center font-bold text-white" style="background-color:${avatarColorFor(name)}">${esc(avatarInitial(name))}</span>`;
+        }
+        function loadAvatarCache() {
+            try {
+                const c = JSON.parse(localStorage.getItem('inv_avatar_cache') || '{}');
+                return { byName: (c && c.byName) || {}, byUserId: (c && c.byUserId) || {} };
+            } catch(e) { return { byName: {}, byUserId: {} }; }
+        }
+        function saveAvatarCache(cache) {
+            try { localStorage.setItem('inv_avatar_cache', JSON.stringify(cache)); } catch(e) {}
+        }
+        function cacheHouseAvatars(rows) {
+            if(!Array.isArray(rows)) return;
+            const cache = loadAvatarCache();
+            rows.forEach(r => {
+                const name = r.display_name || '';
+                const key = normalizeRecordName(name);
+                if(key) {
+                    if(isValidAvatarData(r.avatar_data)) cache.byName[key] = r.avatar_data;
+                    else delete cache.byName[key];
+                }
+                if(r.user_id) {
+                    if(isValidAvatarData(r.avatar_data)) cache.byUserId[r.user_id] = r.avatar_data;
+                    else delete cache.byUserId[r.user_id];
+                }
+            });
+            saveAvatarCache(cache);
+        }
+        function avatarForName(name) {
+            const cache = loadAvatarCache();
+            return cache.byName[normalizeRecordName(name)] || '';
+        }
+        function ownAvatarData() {
+            const cache = loadAvatarCache();
+            const uid = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            if(uid && cache.byUserId[uid]) return cache.byUserId[uid];
+            return avatarForName(currentPersonName() || Sync.displayName || currentUser);
+        }
+        function setOwnAvatarCache(avatarData) {
+            const cache = loadAvatarCache();
+            const uid = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            const name = Sync.displayName || currentPersonName() || currentUser;
+            const key = normalizeRecordName(name);
+            if(isValidAvatarData(avatarData)) {
+                if(uid) cache.byUserId[uid] = avatarData;
+                if(key) cache.byName[key] = avatarData;
+            } else {
+                if(uid) delete cache.byUserId[uid];
+                if(key) delete cache.byName[key];
+            }
+            saveAvatarCache(cache);
+        }
+        function isAvatarColumnMissing(e) {
+            const msg = String((e && (e.message || e.code)) || e || '').toLowerCase();
+            return msg.includes('avatar_data') || msg.includes('42703') || msg.includes('pgrst204') || msg.includes('could not find');
+        }
+        function renderProfileAvatar() {
+            const name = currentPersonName() || currentUser || Sync.displayName || 'Usuário';
+            const el = document.getElementById('profileAvatar');
+            if(el) el.innerHTML = avatarHtml(name, ownAvatarData(), 'w-7 h-7 text-xs');
+            const prev = document.getElementById('myAvatarPreview');
+            if(prev) prev.innerHTML = avatarHtml(name, ownAvatarData(), 'w-14 h-14 text-xl');
+            const status = document.getElementById('avatarStatus');
+            if(status && avatarServerReady === false) status.textContent = 'A foto ainda não foi ativada no servidor — por enquanto fica a inicial do nome. (Falta rodar o SQL da foto no Supabase.)';
+            else if(status && !avatarCropState) status.textContent = ownAvatarData() ? 'Foto ativa: aparece em “Quem está acessando?”, no topo e na lista da casa.' : 'Sem foto: aparece o círculo com a inicial do seu nome.';
+        }
+        // Corte quadrado puro (testável): zoom>=1 encolhe a janela; posição 0..100
+        // desliza a janela dentro da imagem. Padrão zoom=1/50/50 = corte central.
+        function computeAvatarCropRect(imgW, imgH, zoom, posX, posY) {
+            const w = Math.max(1, imgW || 1), h = Math.max(1, imgH || 1);
+            const z = Math.min(3, Math.max(1, parseFloat(zoom) || 1));
+            const side = Math.min(w, h) / z;
+            const px = Math.min(100, Math.max(0, parseFloat(posX) ?? 50)) / 100;
+            const py = Math.min(100, Math.max(0, parseFloat(posY) ?? 50)) / 100;
+            return { x: (w - side) * px, y: (h - side) * py, side };
+        }
+        function avatarDataUrlBytes(dataUrl) {
+            const b64 = String(dataUrl || '').split(',')[1] || '';
+            return Math.floor(b64.length * 3 / 4);
+        }
+        function handleAvatarFile(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if(!file) return;
+            if(!Sync.session) { toast('Entre na conta para salvar a sua foto na casa.', 'warning'); return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    avatarCropState = { src: reader.result, img };
+                    ['avatarZoom'].forEach(id => { const el = document.getElementById(id); if(el) el.value = '1'; });
+                    ['avatarPosX','avatarPosY'].forEach(id => { const el = document.getElementById(id); if(el) el.value = '50'; });
+                    const box = document.getElementById('avatarCropBox');
+                    if(box) box.classList.remove('hidden');
+                    renderAvatarCropPreview();
+                };
+                img.onerror = () => toast('Não consegui ler essa imagem.', 'error');
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function renderAvatarCropPreview() {
+            if(!avatarCropState || !avatarCropState.img) return;
+            const imgEl = document.getElementById('avatarCropImg');
+            const frame = document.getElementById('avatarCropFrame');
+            if(!imgEl || !frame) return;
+            const zoom = document.getElementById('avatarZoom').value;
+            const posX = document.getElementById('avatarPosX').value;
+            const posY = document.getElementById('avatarPosY').value;
+            const rect = computeAvatarCropRect(avatarCropState.img.width, avatarCropState.img.height, zoom, posX, posY);
+            const frameSize = frame.clientWidth || 192;
+            const scale = frameSize / rect.side;
+            imgEl.src = avatarCropState.src;
+            imgEl.style.width = (avatarCropState.img.width * scale) + 'px';
+            imgEl.style.height = (avatarCropState.img.height * scale) + 'px';
+            imgEl.style.left = (-rect.x * scale) + 'px';
+            imgEl.style.top = (-rect.y * scale) + 'px';
+        }
+        function cancelAvatarCrop() {
+            avatarCropState = null;
+            const box = document.getElementById('avatarCropBox');
+            if(box) box.classList.add('hidden');
+            renderProfileAvatar();
+        }
+        // Reduz para 256x256 JPEG ~0.8 mirando <40KB (baixa a qualidade se preciso).
+        function reduceAvatarImage(img, rect) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 256;
+            canvas.getContext('2d').drawImage(img, rect.x, rect.y, rect.side, rect.side, 0, 0, 256, 256);
+            let quality = 0.8;
+            let out = canvas.toDataURL('image/jpeg', quality);
+            while(avatarDataUrlBytes(out) > 40 * 1024 && quality > 0.4) {
+                quality = Math.round((quality - 0.15) * 100) / 100;
+                out = canvas.toDataURL('image/jpeg', quality);
+            }
+            return out;
+        }
+        async function patchOwnAvatar(avatarData) {
+            const uid = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            if(!uid) throw new Error('Entre na conta para mexer na foto.');
+            if(!Sync.houseId) await Sync.loadMembership();
+            const rows = await Sync.api(`/rest/v1/house_members?user_id=eq.${encodeURIComponent(uid)}${Sync.houseId ? '&house_id=eq.' + encodeURIComponent(Sync.houseId) : ''}`, {
+                method: 'PATCH',
+                headers: { 'Prefer': 'return=representation' },
+                body: JSON.stringify({ avatar_data: avatarData })
+            });
+            if(!rows || !rows.length) throw new Error('Não encontrei o seu vínculo com a casa para salvar a foto.');
+            return rows[0];
+        }
+        async function saveAvatarFlow() {
+            if(!avatarCropState || !avatarCropState.img) { toast('Escolha uma imagem primeiro.', 'warning'); return; }
+            if(!navigator.onLine) { toast('Sem internet agora: a foto salva quando a rede voltar. Nada foi guardado ainda.', 'warning'); return; }
+            const rect = computeAvatarCropRect(avatarCropState.img.width, avatarCropState.img.height,
+                document.getElementById('avatarZoom').value, document.getElementById('avatarPosX').value, document.getElementById('avatarPosY').value);
+            const reduced = reduceAvatarImage(avatarCropState.img, rect);
+            try {
+                await patchOwnAvatar(reduced);
+                avatarServerReady = true;
+                setOwnAvatarCache(reduced);
+                cancelAvatarCrop();
+                renderPeoplePanel(); renderPeopleSettings();
+                if(houseMembersCache.length) renderHouseMembers(houseMembersCache.map(r => (Sync.session && r.user_id === Sync.session.user.id) ? { ...r, avatar_data: reduced } : r));
+                toast(`Foto salva (${formatBytes(avatarDataUrlBytes(reduced))}). A original não foi guardada.`, 'success');
+            } catch(e) {
+                if(isAvatarColumnMissing(e)) {
+                    avatarServerReady = false;
+                    cancelAvatarCrop();
+                    toast('A foto ainda não foi ativada no servidor — por enquanto fica a inicial do nome.', 'warning');
+                } else {
+                    toast('Não consegui salvar a foto: ' + ((e && e.message) || e), 'error');
+                }
+            }
+        }
+        async function removeAvatarFlow() {
+            if(!Sync.session) { toast('Entre na conta para remover a foto.', 'warning'); return; }
+            if(!ownAvatarData()) { toast('Você já está com a inicial do nome, sem foto.', 'info'); return; }
+            if(!await confirmDialog('Remover a sua foto e voltar para o círculo com a inicial do nome?', { title: 'Minha foto', okLabel: 'Remover foto', danger: true })) return;
+            try {
+                await patchOwnAvatar(null);
+                avatarServerReady = true;
+                setOwnAvatarCache('');
+                renderProfileAvatar(); renderPeoplePanel(); renderPeopleSettings();
+                if(houseMembersCache.length) renderHouseMembers(houseMembersCache.map(r => (Sync.session && r.user_id === Sync.session.user.id) ? { ...r, avatar_data: null } : r));
+                toast('Foto removida. Voltou a inicial do nome.', 'success');
+            } catch(e) {
+                if(isAvatarColumnMissing(e)) {
+                    avatarServerReady = false;
+                    setOwnAvatarCache('');
+                    renderProfileAvatar(); renderPeoplePanel(); renderPeopleSettings();
+                    toast('A foto ainda não foi ativada no servidor — fica a inicial do nome.', 'warning');
+                } else {
+                    toast('Não consegui remover a foto: ' + ((e && e.message) || e), 'error');
+                }
+            }
+        }
+
+        // ================= PARTE 3: CUPONS DESPENSA -> FINANÇAS (v5.3) =================
+        // Contrato com o Soberania Financeira (mesma conta/casa, gaveta
+        // finance_state): nota em data.notes[] com os campos existentes do
+        // Soberania {id,date,store,val,key,method,bank,color,photos,user} +
+        // snapshot novo {time,items:[{name,barcode,qty,price,cat,unit,toPantry}],
+        // destination:'finance'|'both', pantryStatus:'sent'|'not-sent',
+        // sourceApp:'estoque', sourceReceiptId}. Chave de 44 dígitos barra
+        // duplicidade; sem chave, estabelecimento+data+total pede confirmação.
+        // Escrita segura: relê finance_state e grava com trava otimista
+        // (updated_at anterior); se mudou no meio, reaplica sobre o mais novo.
+        // Offline: fila persistida (inv_finance_queue) + selo "Envio pendente".
+        let financeSendReceiptId = '';
+        let financeColorOptions = [];
+        let financeBadgesFetchedAt = 0;
+        let financeQueueBusy = false;
+        function loadFinancePrefs() {
+            try {
+                const p = JSON.parse(localStorage.getItem('inv_finance_prefs') || '{}');
+                return {
+                    method: p.method || 'Cartão de Crédito',
+                    bank: p.bank || '',
+                    color: p.color || 'NONE',
+                    destination: ['finance','pantry','both'].includes(p.destination) ? p.destination : 'both'
+                };
+            } catch(e) { return { method: 'Cartão de Crédito', bank: '', color: 'NONE', destination: 'both' }; }
+        }
+        function saveFinancePrefs(patch) {
+            const prefs = { ...loadFinancePrefs(), ...(patch || {}) };
+            try { localStorage.setItem('inv_finance_prefs', JSON.stringify(prefs)); } catch(e) {}
+            return prefs;
+        }
+        function saveReceiptDestination(destination) {
+            if(['finance','pantry','both'].includes(destination)) saveFinancePrefs({ destination });
+        }
+        function getReceiptDestinationUI() {
+            const checked = document.querySelector('input[name="receiptDestination"]:checked');
+            return checked ? checked.value : (loadFinancePrefs().destination || 'both');
+        }
+        function setReceiptDestinationUI(destination) {
+            const value = ['finance','pantry','both'].includes(destination) ? destination : 'both';
+            document.querySelectorAll('input[name="receiptDestination"]').forEach(r => { r.checked = r.value === value; });
+        }
+        function loadFinanceQueue() {
+            try {
+                const q = JSON.parse(localStorage.getItem('inv_finance_queue') || '[]');
+                return Array.isArray(q) ? q.filter(x => x && x.receiptSnapshot) : [];
+            } catch(e) { return []; }
+        }
+        function saveFinanceQueue(queue) {
+            try { localStorage.setItem('inv_finance_queue', JSON.stringify(queue)); } catch(e) {}
+        }
+        function financeQueueHas(receiptId) {
+            return loadFinanceQueue().some(x => String(x.receiptId) === String(receiptId));
+        }
+        function loadFinanceKeysCache() {
+            try {
+                const c = JSON.parse(localStorage.getItem('inv_finance_keys_cache') || '{}');
+                return (c && c.keys) || {};
+            } catch(e) { return {}; }
+        }
+        function saveFinanceKeysCache(keys) {
+            try { localStorage.setItem('inv_finance_keys_cache', JSON.stringify({ keys, updatedAt: new Date().toISOString() })); } catch(e) {}
+        }
+        function financeStatusOf(receipt) {
+            if(!receipt) return '';
+            if(receipt.financeStatus === 'sent') return 'sent';
+            if(receipt.financeStatus === 'pending' || financeQueueHas(receipt.id)) return 'pending';
+            const key = accessKeyDigits(receipt.accessKey);
+            if(key && loadFinanceKeysCache()[key] !== undefined) return 'sent';
+            return '';
+        }
+        function financeBadgeHtml(receipt) {
+            const st = financeStatusOf(receipt);
+            if(st === 'sent') return '<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-[10px] font-bold">Nas finanças ✓</span>';
+            if(st === 'pending') return '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[10px] font-bold">Envio pendente</span>';
+            return '';
+        }
+        function financeSendButtonHtml(receipt) {
+            const st = financeStatusOf(receipt);
+            if(st === 'sent') return '';
+            const label = st === 'pending' ? 'Tentar enviar para Finanças' : 'Enviar despesa para Finanças';
+            return `<button type="button" onclick="openFinanceSend('${encArg(receipt.id)}')" aria-label="${label}: cupom de ${esc(receipt.establishment || 'sem estabelecimento')}" class="min-h-[2.75rem] px-3 inline-flex items-center gap-1.5 rounded-full text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/25 dark:hover:bg-emerald-900/45 border border-emerald-200 dark:border-emerald-800 text-xs font-bold"><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i>${label}</button>`;
+        }
+        function buildFinanceNoteFromReceipt(receipt, opts) {
+            opts = opts || {};
+            const destination = opts.destination || receipt.destination || 'both';
+            return {
+                id: opts.noteId || Date.now(),
+                date: receipt.date || '',
+                store: receipt.establishment || '',
+                val: (parseFloat(receipt.total) || 0).toFixed(2),
+                key: accessKeyDigits(receipt.accessKey),
+                method: opts.method || 'Cartão de Crédito',
+                bank: opts.bank || '',
+                color: opts.color || 'NONE',
+                photos: [],
+                user: opts.user || currentPersonName() || currentUser || Sync.displayName || '',
+                time: normalizeReceiptTime(receipt.time) || receipt.time || '',
+                items: (receipt.items || []).map(i => ({
+                    name: i.name || '', barcode: barcodeDigits(i.barcode), qty: parseQty(i.qty) || 0,
+                    price: parseFloat(i.price) || 0, cat: i.cat || '', unit: i.unit || 'un',
+                    toPantry: destination !== 'finance'
+                })),
+                destination,
+                pantryStatus: destination === 'finance' ? 'not-sent' : 'sent',
+                sourceApp: 'estoque',
+                sourceReceiptId: receipt.id || ''
+            };
+        }
+        function findFinanceDuplicate(notes, receipt) {
+            const list = Array.isArray(notes) ? notes : [];
+            const key = accessKeyDigits(receipt && receipt.accessKey);
+            if(key) {
+                const byKey = list.find(n => accessKeyDigits(n.key || n.accessKey || n.chave) === key);
+                if(byKey) return { type: 'key', note: byKey };
+                return null;
+            }
+            const store = normalizeRecordName(receipt && receipt.establishment);
+            const total = parseFloat(receipt && receipt.total) || 0;
+            const possible = list.find(n =>
+                normalizeRecordName(n.store) === store &&
+                String(n.date || '') === String((receipt && receipt.date) || '') &&
+                Math.abs((parseFloat(n.val) || 0) - total) < 0.005);
+            return possible ? { type: 'possible', note: possible } : null;
+        }
+        function ensureFinanceDataShape(data) {
+            const d = (data && typeof data === 'object' && !Array.isArray(data)) ? cloneData(data) : {};
+            ['notes','vouchers','reminders','fixedExpenses','colorLegends'].forEach(k => { if(!Array.isArray(d[k])) d[k] = []; });
+            if(!d.cfg || typeof d.cfg !== 'object') d.cfg = { budget: 2800.00, pay: true, useColors: true };
+            if(!d.profiles || typeof d.profiles !== 'object') d.profiles = {};
+            return d;
+        }
+        async function fetchFinanceState() {
+            if(!Sync.houseId) await Sync.loadMembership();
+            if(!Sync.houseId) throw new Error('Conta sem casa vinculada.');
+            const rows = await Sync.api(`/rest/v1/finance_state?select=house_id,data,updated_at,updated_by&house_id=eq.${encodeURIComponent(Sync.houseId)}`);
+            if(!rows || !rows.length) return { house_id: Sync.houseId, data: {}, updated_at: null, updated_by: null, missing: true };
+            return rows[0];
+        }
+        // Núcleo do envio (testável com Sync.api stubado). Retorna
+        // {status:'sent'|'already'|'possible-duplicate', noteId}.
+        // Sem allowDuplicate, possível duplicidade NÃO grava nada.
+        async function sendFinanceNote(receipt, opts) {
+            opts = opts || {};
+            for(let attempt = 0; attempt < 4; attempt++) {
+                const remote = await fetchFinanceState();
+                const data = ensureFinanceDataShape(remote.data);
+                const dup = findFinanceDuplicate(data.notes, receipt);
+                if(dup && dup.type === 'key') return { status: 'already', noteId: dup.note.id };
+                if(dup && dup.type === 'possible' && !opts.allowDuplicate) return { status: 'possible-duplicate', noteId: dup.note.id };
+                const note = buildFinanceNoteFromReceipt(receipt, opts);
+                if(data.notes.some(n => String(n.id) === String(note.id))) note.id = note.id + 1;
+                data.notes.push(note);
+                if(note.user && !data.profiles[note.user]) {
+                    const colors = { 'Fábio': '#10b981', 'Bruna': '#2563eb', 'Dollinho': '#7c3aed' };
+                    data.profiles[note.user] = { name: note.user, photo: null, color: colors[note.user] || '#10b981' };
+                }
+                const ts = new Date().toISOString();
+                data.lastUpdated = ts;
+                const payload = { data, updated_at: ts, updated_by: Sync.session && Sync.session.user ? Sync.session.user.id : null };
+                let rows;
+                if(remote.missing) {
+                    try {
+                        rows = await Sync.api('/rest/v1/finance_state', {
+                            method: 'POST', headers: { 'Prefer': 'return=representation' },
+                            body: JSON.stringify({ house_id: Sync.houseId, ...payload })
+                        });
+                    } catch(e) {
+                        if(attempt < 3 && /duplicate|conflict|23505/i.test(String((e && (e.message || e.code)) || ''))) continue;
+                        throw e;
+                    }
+                } else {
+                    // Trava otimista: só grava se ninguém mexeu desde a leitura.
+                    const lock = remote.updated_at ? `&updated_at=eq.${encodeURIComponent(remote.updated_at)}` : '';
+                    rows = await Sync.api(`/rest/v1/finance_state?house_id=eq.${encodeURIComponent(Sync.houseId)}${lock}`, {
+                        method: 'PATCH', headers: { 'Prefer': 'return=representation' },
+                        body: JSON.stringify(payload)
+                    });
+                    if(!rows || !rows.length) continue; // mudou no meio: relê e reaplica
+                }
+                const keys = loadFinanceKeysCache();
+                const key = accessKeyDigits(receipt.accessKey);
+                if(key) { keys[key] = note.id; saveFinanceKeysCache(keys); }
+                return { status: 'sent', noteId: note.id };
+            }
+            throw new Error('As Finanças mudaram várias vezes durante o envio. Tente de novo em instantes.');
+        }
+        function markReceiptFinance(receiptId, status, noteId) {
+            const r = (appData.receipts || []).find(x => String(x.id) === String(receiptId));
+            if(!r) return false;
+            let changed = false;
+            if(r.financeStatus !== status) { r.financeStatus = status; changed = true; }
+            if(noteId !== undefined && noteId !== null && String(r.financeNoteId ?? '') !== String(noteId)) { r.financeNoteId = noteId; changed = true; }
+            if(changed) { manualSaveSilent(); renderReceipts(); }
+            return changed;
+        }
+        function queueFinanceSend(receipt, opts) {
+            const queue = loadFinanceQueue().filter(x => String(x.receiptId) !== String(receipt.id));
+            queue.push({
+                id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+                receiptId: receipt.id,
+                receiptSnapshot: cloneData(receipt),
+                method: opts.method, bank: opts.bank, color: opts.color,
+                user: opts.user, destination: opts.destination,
+                allowDuplicate: !!opts.allowDuplicate,
+                queuedAt: new Date().toISOString()
+            });
+            saveFinanceQueue(queue);
+            markReceiptFinance(receipt.id, 'pending');
+        }
+        async function deliverFinanceSend(receipt, opts, interactive) {
+            if(!Sync.session) { toast('Entre na conta para enviar para as Finanças (mesma conta e casa).', 'warning'); return { status: 'no-session' }; }
+            if(!navigator.onLine) {
+                queueFinanceSend(receipt, opts);
+                toast('Sem internet: envio para as Finanças ficou na fila (selo “Envio pendente”) e sai quando a rede voltar.', 'warning');
+                return { status: 'queued' };
+            }
+            try {
+                let result = await sendFinanceNote(receipt, opts);
+                if(result.status === 'possible-duplicate') {
+                    if(!interactive) return result;
+                    const ok = await confirmDialog(`Já existe nas Finanças uma despesa parecida: ${receipt.establishment || ''} em ${receipt.date ? new Date(receipt.date + 'T12:00:00').toLocaleDateString('pt-BR') : ''} (${fmtMoney(receipt.total)}), sem chave de acesso para confirmar se é a mesma.\nEnviar mesmo assim, duplicando a despesa?`, { title: 'Possível duplicidade', okLabel: 'Enviar mesmo assim' });
+                    if(!ok) { toast('Envio cancelado. Nada foi duplicado nas Finanças.', 'info'); return { status: 'cancelled' }; }
+                    result = await sendFinanceNote(receipt, { ...opts, allowDuplicate: true });
+                }
+                if(result.status === 'sent' || result.status === 'already') {
+                    saveFinanceQueue(loadFinanceQueue().filter(x => String(x.receiptId) !== String(receipt.id)));
+                    markReceiptFinance(receipt.id, 'sent', result.noteId);
+                    addLog('Cupom nas Finanças', `${receipt.establishment || ''} — ${fmtMoney(receipt.total)}${result.status === 'already' ? ' (já estava lá, sem duplicar)' : ''}`);
+                    toast(result.status === 'already' ? 'Essa despesa já estava nas Finanças (mesma chave). Não dupliquei — selo atualizado.' : 'Despesa enviada para as Finanças ✓', 'success');
+                }
+                return result;
+            } catch(e) {
+                if(!navigator.onLine) {
+                    queueFinanceSend(receipt, opts);
+                    toast('A rede caiu durante o envio: ficou na fila e sai quando voltar.', 'warning');
+                    return { status: 'queued' };
+                }
+                toast('Não consegui enviar para as Finanças: ' + ((e && e.message) || e), 'error');
+                return { status: 'error', error: e };
+            }
+        }
+        function sendReceiptToFinanceDirect(receipt, destination) {
+            const prefs = loadFinancePrefs();
+            return deliverFinanceSend(receipt, {
+                method: prefs.method, bank: prefs.bank, color: prefs.color,
+                user: currentPersonName() || currentUser || Sync.displayName || '',
+                destination: destination || receipt.destination || 'both'
+            }, true);
+        }
+        async function processFinanceQueue(interactive) {
+            if(financeQueueBusy || !Sync.session || !navigator.onLine) return;
+            const queue = loadFinanceQueue();
+            if(!queue.length) return;
+            financeQueueBusy = true;
+            try {
+                for(const item of queue) {
+                    const receipt = (appData.receipts || []).find(r => String(r.id) === String(item.receiptId)) || item.receiptSnapshot;
+                    const result = await deliverFinanceSend(receipt, {
+                        method: item.method, bank: item.bank, color: item.color,
+                        user: item.user, destination: item.destination,
+                        allowDuplicate: item.allowDuplicate
+                    }, !!interactive);
+                    if(result.status === 'possible-duplicate' && !interactive) {
+                        // Sem interação agora: mantém na fila e avisa uma vez.
+                        toast('Um envio pendente para as Finanças parece duplicado. Abra Cupons Fiscais e toque em “Tentar enviar” para decidir.', 'warning');
+                        break;
+                    }
+                    if(result.status === 'error' || result.status === 'queued') break;
+                }
+            } finally { financeQueueBusy = false; }
+        }
+        async function openFinanceSend(encId) {
+            const receipt = (appData.receipts || []).find(r => String(r.id) === String(decArg(encId)));
+            if(!receipt) return;
+            if(financeStatusOf(receipt) === 'sent') { toast('Essa despesa já está nas Finanças ✓', 'info'); return; }
+            financeSendReceiptId = receipt.id;
+            const prefs = loadFinancePrefs();
+            document.getElementById('financeSendSummary').textContent =
+                `${receipt.establishment || 'Sem estabelecimento'} · ${receipt.date ? new Date(receipt.date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}${receipt.time ? ' às ' + receipt.time : ''} · ${fmtMoney(receipt.total)} · ${(receipt.items || []).length} item(ns) · responsável: ${currentPersonName() || currentUser || Sync.displayName || ''}`;
+            document.getElementById('financeMethod').value = prefs.method;
+            document.getElementById('financeBank').value = prefs.bank;
+            renderFinanceColorOptions(prefs.color);
+            openModal('financeSendModal');
+            // Categorias financeiras reais (colorLegends) sem bloquear a tela.
+            if(Sync.session && navigator.onLine) {
+                try {
+                    const remote = await fetchFinanceState();
+                    const data = ensureFinanceDataShape(remote.data);
+                    financeColorOptions = data.colorLegends || [];
+                    renderFinanceColorOptions(document.getElementById('financeColor').value || prefs.color);
+                } catch(e) {}
+            }
+        }
+        function renderFinanceColorOptions(selected) {
+            const sel = document.getElementById('financeColor');
+            if(!sel) return;
+            sel.innerHTML = '<option value="NONE">Sem categoria</option>' +
+                financeColorOptions.map(c => `<option value="${esc(c.color)}">${esc(c.label || c.color)}</option>`).join('');
+            sel.value = selected || 'NONE';
+            if(sel.value !== (selected || 'NONE')) sel.value = 'NONE';
+        }
+        async function confirmFinanceSend() {
+            const receipt = (appData.receipts || []).find(r => String(r.id) === String(financeSendReceiptId));
+            if(!receipt) { closeModal('financeSendModal'); return; }
+            const opts = {
+                method: document.getElementById('financeMethod').value,
+                bank: document.getElementById('financeBank').value.trim(),
+                color: document.getElementById('financeColor').value || 'NONE',
+                user: currentPersonName() || currentUser || Sync.displayName || '',
+                destination: receipt.destination === 'finance' ? 'finance' : 'both'
+            };
+            saveFinancePrefs({ method: opts.method, bank: opts.bank, color: opts.color });
+            closeModal('financeSendModal');
+            await deliverFinanceSend(receipt, opts, true);
+        }
+        // Selo sem custo alto: uma leitura das Finanças (cache de chaves),
+        // no máximo 1x/min ao abrir cupons; offline usa só o cache local.
+        async function refreshFinanceBadges(force) {
+            if(!Sync.session || !navigator.onLine) return;
+            if(!force && Date.now() - financeBadgesFetchedAt < 60000) return;
+            financeBadgesFetchedAt = Date.now();
+            try {
+                const remote = await fetchFinanceState();
+                const data = ensureFinanceDataShape(remote.data);
+                const keys = {};
+                (data.notes || []).forEach(n => {
+                    const k = accessKeyDigits(n.key || n.accessKey || n.chave);
+                    if(k) keys[k] = n.id;
+                });
+                saveFinanceKeysCache(keys);
+                financeColorOptions = data.colorLegends || [];
+                let changed = false;
+                (appData.receipts || []).forEach(r => {
+                    const k = accessKeyDigits(r.accessKey);
+                    if(k && keys[k] !== undefined && r.financeStatus !== 'sent') {
+                        r.financeStatus = 'sent'; r.financeNoteId = keys[k]; changed = true;
+                    }
+                });
+                if(changed) manualSaveSilent();
+                const modal = document.getElementById('receiptsModal');
+                if(modal && !modal.classList.contains('hidden')) renderReceipts();
+            } catch(e) { /* selo é enfeite: nunca bloqueia nem assusta */ }
         }
 
         // ================= HISTÓRICO E MOVIMENTAÇÕES: TELA (v3.0; fundida na v3.7) =================

@@ -644,3 +644,45 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Primeiro vínculo nunca substitui um lado sem cópia recuperável e, havendo dados reais dos dois lados, sem escolha explícita da pessoa.
 • Convite é o caminho de adicionar pessoa; enquanto o SQL de convites não rodar no Supabase, a mensagem é "Convites ainda não ativados no servidor", sem quebrar o resto.
 • Recuperação de senha sempre volta para o próprio app (`origin+pathname`); as Redirect URLs dos dois apps acima são parte do contrato com o painel do Supabase.
+
+---
+
+## Versão 5.3 — Foto de perfil opcional + Parte 3: cupons Despensa ↔ Finanças (2026-12-18)
+
+Lado ESTOQUE EMOHOUSE da Parte 3 (o lado Soberania Financeira segue o mesmo contrato, em paralelo). Mesma conta/casa Supabase; gavetas separadas `house_state` (despensa, `appData`) e `finance_state` (finanças, `db` do Soberania). Nenhum dado real alterado nos testes (stubs); `dados.json` intacto.
+
+FOTO DE PERFIL (opcional):
+• Padrão: círculo com a primeira letra do nome e cor consistente por pessoa (`avatarInitial`/`avatarColorFor`/`avatarHtml` — mesma cor em qualquer aparelho, derivada do nome normalizado).
+• Configurações → Pessoas e acesso → **Minha foto** (`myAvatarBox`): escolher imagem, enquadrar quadrado (corte central por padrão + zoom/posição por sliders, sem biblioteca; `computeAvatarCropRect`), reduzir para **256×256 JPEG ~0,8 mirando <40KB** (`reduceAvatarImage`, baixa a qualidade se passar) e salvar em `house_members.avatar_data` da **própria** linha (PATCH filtrado por `user_id` + `house_id`). **Nunca guarda a foto original.** Remover volta à inicial (`avatar_data = null`).
+• SQL no repositório: `schema-supabase-avatar.sql` (coluna `avatar_data` + policy "members can update own profile" + `grant update (display_name, avatar_data)`). **O Fábio ainda vai rodar esse SQL.** Enquanto a coluna não existir, o app falha com elegância: leitura de membros cai para o select sem `avatar_data` e salvar/remover avisa **“a foto ainda não foi ativada no servidor”**, mantendo a inicial — nada quebra.
+• A foto aparece em **Quem está acessando?** (`peopleList`), no **topo/perfil** (`profileAvatar`, ao lado do nome) e na **lista de membros** da casa e de Pessoas e PINs. `loadHouseMembers` lê `avatar_data` junto dos membros e cacheia no aparelho (`inv_avatar_cache`, por nome e por `user_id`) para aparecer offline.
+
+PARTE 3 — DESTINO E DUPLICIDADE (contrato comum dos dois apps):
+• Destino do cupom: **Só Finanças / Só Despensa / Ambos**, com **Ambos pré-marcado** e última escolha lembrada no aparelho (`inv_finance_prefs.destination`). No formulário do cupom, radios `receiptDestination`. “Só Finanças” (cupom novo) não lança na despensa nem guarda cupom aqui — só envia/ enfileira a despesa; editar cupom existente com “Só Finanças” salva a edição e envia, sem apagar o cupom da despensa. “Ambos” salva na despensa e envia com o pagamento lembrado.
+• **Chave de acesso de 44 dígitos** barra duplicidade nos dois lados: se a chave já existir nas Finanças, não duplica, avisa e marca o selo **“Nas finanças ✓”**. Sem chave, possível duplicidade por **estabelecimento + data + total** pede confirmação explícita antes de duplicar (confirmar envia, negar não grava nada).
+• Nota criada nas Finanças (`finance_state.data.notes[]`) usa os campos existentes do Soberania — `{id, date, store, val, key, method, bank, color, photos:[], user}` (`key` é a chave, `color` é a categoria financeira por cor, `user` é o responsável) — mais o snapshot novo: `time` (com segundos), `items:[{name,barcode,qty,price,cat,unit,toPantry}]`, `destination:'finance'|'both'`, `pantryStatus:'sent'|'not-sent'`, `sourceApp:'estoque'`, `sourceReceiptId`. Responsável = pessoa atual; perfil correspondente é criado em `db.profiles` se faltar.
+• Cupom no Estoque ganha `receipts[].financeStatus:'sent'|'pending'|''` e `financeNoteId` quando enviado (preservados em edição e migração).
+
+ENVIAR DESPESA PARA FINANÇAS (botão no detalhe do cupom):
+• `financeSendModal` pede só o que falta — pagamento/banco/categoria financeira (opcionais, padrão lembrado em `inv_finance_prefs`; categorias vêm de `colorLegends` das Finanças quando online) — e mostra estabelecimento/data/hora/total/itens/responsável.
+• **Escrita segura**: relê `finance_state` antes de gravar e grava com trava otimista (`PATCH ...&updated_at=eq.<lido>`); se outro aparelho gravou no meio (0 linhas), relê e reaplica a nota sobre o estado mais novo, sem sobrescrever alterações simultâneas (até 4 tentativas). Atualiza `updated_at`/`updated_by` e `data.lastUpdated`. Gaveta ausente é criada via POST.
+• **Offline**: envio entra em fila persistida (`inv_finance_queue`, com snapshot do cupom), selo **“Envio pendente”**, aviso claro; tenta de novo ao voltar a rede (`online`), ao focar/voltar à aba e pelo botão “Tentar enviar”. Possível duplicidade descoberta na fila só é decidida com interação (não duplica em silêncio).
+• **Selo ao listar**: abrir Cupons Fiscais consulta as chaves existentes nas Finanças no máximo 1×/min (`refreshFinanceBadges`, cache `inv_finance_keys_cache`), marca `financeStatus:'sent'` dos cupons com chave conhecida e nunca bloqueia a UI offline (usa o cache local).
+
+TAMPERMONKEY:
+• `emohouse-nfce.user.js` v1.1.0: botão continua **“🏠 Copiar cupom EMOHOUSE”** e o **contrato do bloco não muda**; descrição, comentário e painel deixam claro que o bloco serve para os dois apps — colar em **Finanças ou Despensa** e escolher o destino lá.
+
+VERSÃO E TESTES:
+• `sw.js` VERSION v5.3 (Supabase nunca é cacheado, como sempre); versão visível na tela de login (v5.3). Zero diálogos nativos.
+• Novos IDs: profileAvatar, myAvatarBox, myAvatarPreview, avatarFileInput, btnChooseAvatar, btnRemoveAvatar, avatarCropBox, avatarCropFrame, avatarCropImg, avatarZoom, avatarPosX, avatarPosY, btnSaveAvatar, avatarStatus, financeSendModal, financeSendSummary, financeMethod, financeBank, financeColor, btnConfirmFinanceSend. Novas funções: avatarInitial, avatarColorFor, isValidAvatarData, avatarHtml, loadAvatarCache, saveAvatarCache, cacheHouseAvatars, avatarForName, ownAvatarData, setOwnAvatarCache, isAvatarColumnMissing, renderProfileAvatar, computeAvatarCropRect, avatarDataUrlBytes, handleAvatarFile, renderAvatarCropPreview, cancelAvatarCrop, reduceAvatarImage, patchOwnAvatar, saveAvatarFlow, removeAvatarFlow, loadFinancePrefs, saveFinancePrefs, saveReceiptDestination, getReceiptDestinationUI, setReceiptDestinationUI, loadFinanceQueue, saveFinanceQueue, financeQueueHas, loadFinanceKeysCache, saveFinanceKeysCache, financeStatusOf, financeBadgeHtml, financeSendButtonHtml, buildFinanceNoteFromReceipt, findFinanceDuplicate, ensureFinanceDataShape, fetchFinanceState, sendFinanceNote, markReceiptFinance, queueFinanceSend, deliverFinanceSend, sendReceiptToFinanceDirect, processFinanceQueue, openFinanceSend, renderFinanceColorOptions, confirmFinanceSend, refreshFinanceBadges. Nenhum ID/função removido.
+• Testes (harness Node com stubs de DOM/rede, sem tocar dados reais): foto inicial/cor consistente, corte central e com zoom/posição, redução 256×256 <40KB, coluna ausente com mensagem elegante e inicial mantida, salvar e remover voltando à inicial; enviar despesa OK com snapshot completo, já enviada por chave sem duplicar, sem chave com duplicidade negada (nada grava) e confirmada (envia), offline enfileira com selo pendente e envia ao voltar, releitura com mudança simultânea simulada preservando a nota do outro aparelho, destino Ambos padrão e última escolha lembrada, selo por cache de chaves. `node --check` no script do app, no `sw.js` e no Tampermonkey; servidor local responde 200 em index/sw/script.
+
+ROTEIRO RESTANTE:
+• **Parte 4 — Refinamentos**: polimento dos dois apps a partir do uso real (prints do Fábio/Bruna), acessibilidade, desempenho e ajustes finos de interface nas duas áreas, mantendo o contrato de cupons/foto desta versão.
+• **Parte 5 — Unificação**: sistema único **EMOHOUSE** (novo repositório) com login único e áreas Casa, Finanças, Despensa, Automações e Mais. **O hub sempre mostra a escolha de área ao entrar — nunca volta direto para a última área usada.** Cupons/Vouchers dentro de Mais; Automações com cômodos/dispositivos/favoritos (webhooks SEQUEmatic sem abrir página); recuperação de senha com redirects de todas as áreas. Tudo por partes, sem deixar pendências.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• Foto de perfil é opcional e reduzida; original nunca é guardado, e sem a coluna no servidor a inicial é o comportamento correto (não é erro do usuário).
+• Cupom tem destino explícito (Só Finanças/Só Despensa/Ambos, Ambos padrão, última escolha lembrada); chave de 44 dígitos é a trava de duplicidade entre áreas e, sem chave, estabelecimento+data+total sempre confirma antes de duplicar.
+• Escrever na gaveta da outra área exige reler + trava otimista/reaplicar; nunca sobrescrever `finance_state` (nem `house_state`) com cópia velha. Offline enfileira com selo visível, nunca finge que enviou.
+• Na unificação (Parte 5), o hub sempre mostra a escolha de área ao entrar, nunca a última área.
