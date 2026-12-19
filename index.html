@@ -141,9 +141,6 @@
                 <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-800 dark:text-white">Estoque <span class="text-primary">EMOHOUSE</span></h1>
             </div>
             <div class="flex items-center gap-3">
-                <button onclick="toggleReadOnly()" id="btnReadOnly" aria-label="Alternar modo somente visualização" aria-pressed="false" class="text-xs font-bold px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded-lg transition hover:bg-gray-300 dark:hover:bg-gray-600" title="Alternar Modo de Visualização">
-                    <i class="fa-solid fa-eye text-gray-600 dark:text-gray-300"></i>
-                </button>
                 <button onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" class="text-gray-500 hover:text-primary transition">
                     <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
                 </button>
@@ -156,12 +153,9 @@
                     <div id="profileMenu" class="absolute right-0 mt-2 w-56 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-xl shadow-lg hidden transition-all z-50">
                         <a href="#" onclick="openModal('settingsModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-t-xl text-sm border-b dark:border-gray-700"><i class="fa-solid fa-gear w-5 text-gray-400"></i> Configurações</a>
                         <a href="#" id="menuSwitchPerson" onclick="toggleDropdown('profileMenu'); switchPersonFlow()" class="hidden px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-user-group w-5 text-gray-400"></i> Trocar de pessoa</a>
-                        <a href="#" onclick="openModal('logsModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-history w-5 text-gray-400"></i> Histórico</a>
+                        <a href="#" onclick="openHistory(); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-history w-5 text-gray-400"></i> Histórico e movimentações</a>
                         <a href="#" onclick="openReceipts(); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-receipt w-5 text-gray-400"></i> Cupons Fiscais</a>
-                        <a href="#" onclick="openMovements(); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-arrow-right-arrow-left w-5 text-gray-400"></i> Movimentações</a>
-                        <a href="#" onclick="openModal('importExportModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium text-sm border-b dark:border-gray-700"><i class="fa-solid fa-right-left w-5"></i> Importar / Exportar</a>
-                        <a href="#" onclick="openModal('reportModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-file-pdf w-5 text-gray-400"></i> Relatórios (PDF/CSV)</a>
-                        <a href="#" onclick="openModal('batchCsvModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-screwdriver-wrench w-5 text-gray-400"></i> Área Administrativa</a>
+                        <a href="#" onclick="openModal('filesModal'); toggleDropdown('profileMenu')" class="block px-4 py-3 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium text-sm border-b dark:border-gray-700"><i class="fa-solid fa-folder-open w-5"></i> Arquivos e backup</a>
                         <a href="#" onclick="logout()" class="block px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-b-xl text-sm"><i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Sair</a>
                     </div>
                 </div>
@@ -192,27 +186,26 @@
                 <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar item, categoria, estabelecimento ou código de barras..." class="w-full pl-10 pr-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none shadow-inner">
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2 admin-only">
-                <div class="flex gap-2 w-full sm:w-auto">
-                    <button onclick="manualSaveWithPrompt()" id="btnManualSave" class="flex-grow sm:flex-none bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold px-4 py-3 sm:py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Agora</button>
-                    <button onclick="openQuickAdd()" class="flex-grow sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-3 sm:py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-bolt mr-1"></i> Cadastro Rápido</button>
-                    <button onclick="openItemModal()" class="flex-grow sm:flex-none bg-primary hover:bg-indigo-600 text-white text-sm font-bold px-4 py-3 sm:py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Novo Item</button>
-                </div>
-                
-                <div class="relative w-full sm:w-auto">
-                    <button onclick="toggleDropdown('manageMenu')" class="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-3 sm:py-2 rounded-lg transition flex justify-center items-center"><i class="fa-solid fa-bars-progress mr-2"></i> Gerenciar <i class="fa-solid fa-chevron-down ml-2 text-xs"></i></button>
+            <!-- Ações do dia a dia (v3.7): cupom, cadastro rápido e lista em destaque -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-2"></i> Adicionar cupom fiscal</button>
+                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-bolt mr-2"></i> Cadastro Rápido</button>
+                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-cart-shopping mr-2"></i> Lista de Compras</button>
+            </div>
+            <!-- Ações secundárias -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="openItemModal()" class="flex-grow sm:flex-none bg-primary hover:bg-indigo-600 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1"></i> Novo Item</button>
+                <button onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium px-4 py-2 rounded-lg transition min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-2"></i> Cupons Fiscais</button>
+                <button onclick="openHistory()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-history mr-2"></i> Histórico e movimentações</button>
+                <button onclick="manualSaveWithPrompt()" id="btnManualSave" class="flex-grow sm:flex-none bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Agora</button>
+                <div class="relative flex-grow sm:flex-none">
+                    <button onclick="toggleDropdown('manageMenu')" aria-haspopup="true" class="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-bars-progress mr-2"></i> Gerenciar <i class="fa-solid fa-chevron-down ml-2 text-xs"></i></button>
                     <div id="manageMenu" class="absolute left-0 mt-2 w-full sm:w-48 bg-white dark:bg-darkcard border dark:border-gray-700 rounded-xl shadow-xl hidden transition-all z-20">
                         <a href="#" onclick="openModal('categoryModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm rounded-t-xl border-b dark:border-gray-700"><i class="fa-solid fa-folder-open w-5 text-yellow-500"></i> Categorias</a>
                         <a href="#" onclick="openModal('tagsModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm border-b dark:border-gray-700"><i class="fa-solid fa-tags w-5 text-blue-500"></i> Filtros (Tags)</a>
-                        <a href="#" onclick="openModal('compendiumModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm rounded-b-xl"><i class="fa-solid fa-book w-5 text-purple-500"></i> Dicionário</a>
+                        <a href="#" onclick="openModal('filesModal'); toggleDropdown('manageMenu')" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm rounded-b-xl"><i class="fa-solid fa-box-archive w-5 text-blue-500"></i> Arquivos e backup</a>
                     </div>
                 </div>
-
-                <button onclick="openShoppingList()" class="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium px-4 py-3 sm:py-2 rounded-lg transition shadow-sm flex justify-center items-center"><i class="fa-solid fa-cart-shopping mr-2"></i> Lista de Compras</button>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-                <button onclick="openReceipts()" class="flex-grow sm:flex-none bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-receipt mr-2"></i> Cupons Fiscais</button>
-                <button onclick="openMovements()" class="flex-grow sm:flex-none bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-arrow-right-arrow-left mr-2"></i> Movimentações</button>
             </div>
             
             <button id="btnToggleFilters" onclick="toggleFilters()" class="text-xs text-gray-500 hover:text-primary text-left font-medium mt-1 w-max"><i class="fa-solid fa-filter mr-1"></i> Exibir/Ocultar Filtros Rápidos</button>
@@ -408,67 +401,51 @@
         </div>
     </div>
 
-    <!-- Modal IMPORTAR / EXPORTAR JSON OFICIAL -->
-    <div id="importExportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('importExportModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="text-xl font-bold mb-4">Importar / Exportar</h2>
-            
-            <div class="mb-4 p-4 border border-blue-200 dark:border-blue-900 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-                <p class="text-xs text-blue-700 dark:text-blue-300 mb-2 font-medium">Restaurar / Atualizar Base (.json)</p>
+    <!-- Modal ARQUIVOS E BACKUP (v3.7): Backup JSON + Relatórios + Administrativo numa porta só.
+         Os fluxos de dados continuam separados; só a organização mudou. -->
+    <div id="filesModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md border dark:border-gray-700 shadow-2xl max-h-[95vh] overflow-y-auto"><button type="button" onclick="closeModal('filesModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 class="text-xl font-bold mb-1"><i class="fa-solid fa-box-archive text-blue-500 mr-2"></i>Arquivos e backup</h2>
+            <p class="text-xs text-gray-500 mb-4">Com a sincronização automática, estes arquivos são a rede de segurança da casa — não a rotina.</p>
+
+            <section aria-labelledby="filesBackupTitle" class="mb-4 p-4 border border-blue-200 dark:border-blue-900 rounded-xl bg-blue-50 dark:bg-blue-900/20">
+                <h3 id="filesBackupTitle" class="text-sm font-bold mb-1">Backup JSON</h3>
+                <p class="text-xs text-blue-700 dark:text-blue-300 mb-3">A base inteira num arquivo: exporte para guardar/compartilhar, importe para restaurar ou atualizar.</p>
                 <input type="file" id="jsonUpload" accept=".json" class="hidden" onchange="handleJSONUpload(event)">
-                <button onclick="document.getElementById('jsonUpload').click()" class="w-full px-4 py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-sm"><i class="fa-solid fa-file-arrow-up mr-1"></i> Importar JSON</button>
-            </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onclick="document.getElementById('jsonUpload').click()" class="px-4 py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-file-arrow-up mr-1"></i> Importar JSON</button>
+                    <button onclick="exportJSONInteractive(false)" class="px-4 py-3 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-database mr-1"></i> Exportar JSON</button>
+                </div>
+            </section>
 
-            <div class="mb-2 p-4 border border-emerald-200 dark:border-emerald-900 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
-                <p class="text-xs text-emerald-700 dark:text-emerald-300 mb-2 font-medium">Gerar Backup Atualizado para Compartilhar</p>
-                <button onclick="exportJSONInteractive(false)" class="w-full p-3 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition shadow-sm"><i class="fa-solid fa-database mr-1"></i> Exportar JSON</button>
-            </div>
-            
-            <button onclick="closeModal('importExportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium mt-2 btn-fechar">Fechar</button>
-        </div>
-    </div>
+            <section aria-labelledby="filesReportsTitle" class="mb-4 p-4 border border-gray-200 dark:border-gray-700 rounded-xl">
+                <h3 id="filesReportsTitle" class="text-sm font-bold mb-1">Relatórios</h3>
+                <p class="text-xs text-gray-500 mb-3">Versão simplificada para impressão ou leitura externa.</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="exportReport('pdf')" class="p-4 bg-red-100 text-red-600 dark:bg-red-900/30 rounded-xl text-sm font-bold hover:bg-red-200 transition min-h-[2.75rem]"><i class="fa-solid fa-file-pdf block text-2xl mb-2"></i> PDF</button>
+                    <button onclick="exportReport('csv')" class="p-4 bg-green-100 text-green-600 dark:bg-green-900/30 rounded-xl text-sm font-bold hover:bg-green-200 transition min-h-[2.75rem]"><i class="fa-solid fa-file-csv block text-2xl mb-2"></i> Planilha Simples</button>
+                </div>
+            </section>
 
-    <!-- Modal RELATÓRIOS SIMPLES -->
-    <div id="reportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('reportModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="text-xl font-bold mb-4">Relatórios</h2>
-            <p class="text-xs text-gray-500 mb-4">Baixe uma versão simplificada para impressão ou leitura externa.</p>
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <button onclick="exportReport('pdf')" class="p-4 bg-red-100 text-red-600 dark:bg-red-900/30 rounded-xl text-sm font-bold hover:bg-red-200 transition"><i class="fa-solid fa-file-pdf block text-2xl mb-2"></i> PDF</button>
-                <button onclick="exportReport('csv')" class="p-4 bg-green-100 text-green-600 dark:bg-green-900/30 rounded-xl text-sm font-bold hover:bg-green-200 transition"><i class="fa-solid fa-file-csv block text-2xl mb-2"></i> Planilha Simples</button>
-            </div>
-            <button onclick="closeModal('reportModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button>
-        </div>
-    </div>
+            <section aria-labelledby="filesAdminTitle" class="mb-2 p-4 border border-red-200 dark:border-red-900 rounded-xl bg-red-50/50 dark:bg-red-900/10">
+                <h3 id="filesAdminTitle" class="text-sm font-bold mb-1"><i class="fa-solid fa-screwdriver-wrench text-red-500 mr-1"></i>Administrativo</h3>
+                <p class="text-xs text-gray-500 mb-3">⚠️ <b>Atenção:</b> manipulação em massa por CSV. Só altere se souber o que estiver fazendo. Para backup, use a seção Backup JSON acima.</p>
+                <div class="flex flex-col gap-3">
+                    <button onclick="exportBatchCSV()" class="w-full p-3 bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-download mr-1"></i> Baixar CSV Estrutural (Lote)</button>
+                    <input type="file" id="csvUpload" accept=".csv" class="hidden" onchange="handleBatchCSVUpload(event)">
+                    <button onclick="promptCsvUpload()" class="w-full p-3 bg-gray-800 text-white dark:bg-gray-600 rounded-lg text-sm font-bold hover:bg-gray-900 dark:hover:bg-gray-500 transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-upload mr-1"></i> Upload de dados CSV (Em lote)</button>
+                    <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+                    <button onclick="clearDatabase()" class="w-full p-3 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition shadow-sm min-h-[2.75rem]"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Zerar Base de Dados</button>
+                </div>
+            </section>
 
-    <!-- Modal ADMIN: BASE LOTE CSV -->
-    <div id="batchCsvModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md border dark:border-gray-700 shadow-2xl text-center"><button type="button" onclick="closeModal('batchCsvModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="text-xl font-bold mb-2"><i class="fa-solid fa-screwdriver-wrench text-red-500 mr-2"></i> Área Administrativa</h2>
-            <p class="text-xs text-gray-500 mb-6 font-medium text-left bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
-                ⚠️ <b>Atenção:</b> Área crítica para manipulação de dados do sistema (CSV). Só altere se souber o que estiver fazendo. Para importar ou exportar backups com a Bruna, use a aba <a href="#" onclick="closeModal('batchCsvModal'); openModal('importExportModal')" class="text-blue-500 underline">Importar/Exportar</a>.
-            </p>
-            
-            <div class="flex flex-col gap-3 mb-4">
-                <button onclick="exportBatchCSV()" class="w-full p-3 bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition shadow-sm"><i class="fa-solid fa-download mr-1"></i> Baixar CSV Estrutural (Lote)</button>
-                
-                <input type="file" id="csvUpload" accept=".csv" class="hidden" onchange="handleBatchCSVUpload(event)">
-                <button onclick="promptCsvUpload()" class="w-full p-3 bg-gray-800 text-white dark:bg-gray-600 rounded-lg text-sm font-bold hover:bg-gray-900 dark:hover:bg-gray-500 transition shadow-sm"><i class="fa-solid fa-upload mr-1"></i> Upload de dados CSV (Em lote)</button>
-
-                <div class="border-t border-gray-200 dark:border-gray-700 my-2"></div>
-                
-                <button onclick="clearDatabase()" class="w-full p-3 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition shadow-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Zerar Base de Dados</button>
-            </div>
-            
-            <button onclick="closeModal('batchCsvModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium btn-fechar">Fechar</button>
+            <button onclick="closeModal('filesModal')" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-medium mt-2 btn-fechar">Fechar</button>
         </div>
     </div>
 
     <!-- Modais Genéricos Simples (Com Lápis de Edição) -->
     <div id="tagsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><button type="button" onclick="closeModal('tagsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Gerenciar Tags</h2><div class="flex gap-2 mb-4"><label for="newTagName" class="sr-only">Nova tag</label><input type="text" id="newTagName" placeholder="Nova tag" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addTag()" aria-label="Adicionar tag" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="tagsList" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('tagsModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
-    <div id="compendiumModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-sm"><button type="button" onclick="closeModal('compendiumModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Dicionário</h2><div class="flex gap-2 mb-4"><label for="newCompName" class="sr-only">Novo nome no dicionário</label><input type="text" id="newCompName" placeholder="Novo nome" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCompendium()" aria-label="Adicionar ao dicionário" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="compendiumListUI" class="max-h-60 overflow-y-auto space-y-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('compendiumModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
     <div id="categoryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-md"><button type="button" onclick="closeModal('categoryModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Categorias</h2><div class="flex gap-2 mb-4"><label for="newCatName" class="sr-only">Nova categoria</label><input type="text" id="newCatName" placeholder="Nova categoria" class="w-full p-2 border rounded-lg text-sm dark:bg-gray-800 focus:ring-primary outline-none"><button onclick="addCategory()" aria-label="Adicionar categoria" class="bg-primary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-plus"></i></button></div><div id="categoriesList" class="max-h-60 overflow-y-auto space-y-2 p-2"></div><div class="flex justify-end mt-4"><button onclick="closeModal('categoryModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-sm font-bold btn-fechar">Fechar</button></div></div></div>
-    <div id="logsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 animate-fade"><div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-xl"><button type="button" onclick="closeModal('logsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><h2 class="text-xl font-bold mb-4">Histórico</h2><div id="logsContainer" class="max-h-[60vh] overflow-y-auto space-y-3 p-2 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-900"></div><div class="flex justify-end mt-4"><button onclick="closeModal('logsModal')" class="btn-fechar">Fechar</button></div></div></div>
 
     <!-- Toasts -->
     <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
@@ -530,7 +507,7 @@
                 <div class="flex gap-2 flex-wrap">
                     <button onclick="exportReceiptsFiltered('csv')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
                     <button onclick="exportReceiptsFiltered('json')" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
-                    <button onclick="openReceiptModal()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold admin-only min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1"></i>Novo Cupom</button>
+                    <button onclick="openReceiptModal()" class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-plus mr-1"></i>Novo Cupom</button>
                 </div>
                 <button onclick="closeModal('receiptsModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
@@ -582,7 +559,7 @@ Outro item;;1;3,78;Alimentos</pre>
             </div>
             <h3 class="font-bold text-sm mt-5 mb-2">Itens do cupom</h3>
             <div class="grid grid-cols-12 gap-1 text-[10px] uppercase text-gray-500 mb-1 px-1"><span class="col-span-4">Nome</span><span class="col-span-3">Cód. barras</span><span class="col-span-1">Qtd</span><span class="col-span-1">Un.</span><span class="col-span-2">Preço un. (R$)</span><span class="col-span-1"></span></div>
-            <p class="text-[11px] text-gray-500 mb-1 px-1">Cada item tem categoria própria abaixo do nome — existente ou nova, criada na hora ao salvar. Item que já existe no estoque mantém a categoria dele.</p>
+            <p class="text-[11px] text-gray-500 mb-1 px-1">Abaixo de cada item fica a <b>Categoria deste item</b>: escolha uma existente ou <b>＋ Criar nova categoria</b> e digite o nome — ela nasce ao salvar o cupom. Item que já existe no estoque mantém a categoria dele.</p>
             <div id="receiptItemsRows" class="space-y-1"></div>
             <button type="button" onclick="addReceiptItemRow()" class="mt-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Adicionar item</button>
             <label class="flex items-center gap-2 mt-4 cursor-pointer text-sm bg-teal-50 dark:bg-teal-900/20 p-2 rounded border border-teal-100 dark:border-teal-800">
@@ -597,10 +574,15 @@ Outro item;;1;3,78;Alimentos</pre>
         </div>
     </div>
 
-    <!-- Modal Movimentações -->
-    <div id="movementsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]"><button type="button" onclick="closeModal('movementsModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-arrow-right-arrow-left text-slate-500 mr-2"></i>Movimentações</h2>
+    <!-- Modal Histórico e movimentações (v3.7): movimentações + log de ações numa tela só, em abas -->
+    <div id="historyModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
+        <div class="relative bg-white dark:bg-darkcard p-6 rounded-2xl w-full max-w-2xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]"><button type="button" onclick="closeModal('historyModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 class="text-xl font-bold mb-3"><i class="fa-solid fa-history text-slate-500 mr-2"></i>Histórico e movimentações</h2>
+            <div class="grid grid-cols-2 gap-2 mb-3" role="tablist" aria-label="Tipo de histórico">
+                <button type="button" id="tabMovements" role="tab" aria-selected="true" onclick="showHistoryTab('movements')" class="px-3 py-2 rounded-lg text-sm font-bold bg-slate-600 text-white min-h-[2.75rem]"><i class="fa-solid fa-arrow-right-arrow-left mr-1"></i>Movimentações</button>
+                <button type="button" id="tabLogs" role="tab" aria-selected="false" onclick="showHistoryTab('logs')" class="px-3 py-2 rounded-lg text-sm font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 min-h-[2.75rem]"><i class="fa-solid fa-list-check mr-1"></i>Histórico de ações</button>
+            </div>
+            <div id="historyMovementsPanel">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2 text-xs">
                 <div><label for="movementPeriodMode" class="text-gray-500 uppercase block mb-1">Período</label>
                     <select id="movementPeriodMode" onchange="renderMovements()" class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white"><option value="all">Todos</option><option value="month">Mês</option><option value="cycle">Ciclo de orçamento</option><option value="day">Dia</option></select></div>
@@ -610,13 +592,18 @@ Outro item;;1;3,78;Alimentos</pre>
                 <div><label for="movementSearch" class="text-gray-500 uppercase block mb-1">Item</label><input type="text" id="movementSearch" oninput="renderMovements()" placeholder="Buscar item..." class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white"></div>
             </div>
             <div id="movementsTotals" class="text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg p-2 mb-2"></div>
-            <div id="movementsList" class="flex-grow overflow-y-auto space-y-1 border border-gray-100 dark:border-gray-700 p-2 rounded-lg mb-4 bg-gray-50 dark:bg-gray-900/30"></div>
+            <div id="movementsList" class="overflow-y-auto space-y-1 border border-gray-100 dark:border-gray-700 p-2 rounded-lg mb-4 bg-gray-50 dark:bg-gray-900/30 max-h-[45vh]"></div>
+            </div>
+            <div id="historyLogsPanel" class="hidden">
+                <p class="text-xs text-gray-500 mb-2">Quem fez o quê no estoque: cadastros, edições, cupons, importações e exportações.</p>
+                <div id="logsContainer" class="overflow-y-auto space-y-3 p-2 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-900 max-h-[55vh] mb-4"></div>
+            </div>
             <div class="flex flex-col sm:flex-row sm:justify-between gap-2">
-                <div class="flex gap-2">
+                <div id="historyExportActions" class="flex gap-2">
                     <button onclick="exportMovementsFiltered('csv')" class="flex-1 sm:flex-none px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-csv mr-1"></i>CSV do recorte</button>
                     <button onclick="exportMovementsFiltered('json')" class="flex-1 sm:flex-none px-3 py-2 bg-gray-100 dark:bg-gray-800 border dark:border-gray-600 rounded-lg text-sm min-h-[2.75rem]"><i class="fa-solid fa-file-code mr-1"></i>JSON do recorte</button>
                 </div>
-                <button onclick="closeModal('movementsModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
+                <button onclick="closeModal('historyModal')" class="btn-fechar w-full sm:w-auto">Fechar</button>
             </div>
         </div>
     </div>
@@ -643,7 +630,7 @@ Outro item;;1;3,78;Alimentos</pre>
         let currentUser = ""; let sortCol = "name"; let sortAsc = true;
         let activeTagFilters = []; let activeCatFilters = []; let activeSubcatFilters = []; let activeStatusFilters = [];
         let shopActiveTags = []; let shopActiveCats = []; let shopActiveSubcats = []; let shopActiveStatus = [];
-        let isReadOnly = false; let draggedCol = null;
+        let draggedCol = null;
 
 
         // ================= SINCRONIZAÇÃO SUPABASE (v3.2) =================
@@ -923,7 +910,7 @@ Outro item;;1;3,78;Alimentos</pre>
         function refreshAllUI() {
             const nameEl = document.getElementById('displayUserName');
             if(nameEl && currentUser) nameEl.innerText = currentUser;
-            applySettingsUI(); renderCategories(); renderTagsList(); renderCompendium();
+            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete();
             renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
         }
 
@@ -1782,7 +1769,6 @@ Outro item;;1;3,78;Alimentos</pre>
             return { name: raw, qty: 1, unit: inferUnit(raw) };
         }
         function openQuickAdd() {
-            if(isReadOnly) { toast('Modo somente visualização: cadastro desativado.', 'warning'); return; }
             const sel = document.getElementById('quickAddCat');
             sel.innerHTML = '<option value="">Automática (inferir pelo nome)</option>' + appData.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
             document.getElementById('quickAddText').value = '';
@@ -1831,7 +1817,7 @@ Outro item;;1;3,78;Alimentos</pre>
                 const r = upsertItemByName(p, { cat: cat || undefined }); r.created ? created++ : summed++; });
             if(unknownCodes.length) toast(`Código(s) ainda não associado(s) a nenhum item: ${unknownCodes.join(', ')}. Cadastre o item com esse código uma vez e depois é só colar o código.`, 'warning');
             addLog('Cadastro Rápido', `${created} novo(s), ${summed} somado(s) ao estoque.`);
-            renderCompendium(); renderItems(); manualSaveSilent(); closeModal('quickAddModal');
+            renderNameAutocomplete(); renderItems(); manualSaveSilent(); closeModal('quickAddModal');
             toast(`Pronto: ${created} item(ns) novo(s) e ${summed} somado(s) ao estoque.`, 'success');
         }
 
@@ -2199,19 +2185,21 @@ Outro item;;1;3,78;Alimentos</pre>
                         <div><b>${esc(r.establishment||'Sem estabelecimento')}</b>
                         <div class="text-xs text-gray-500">${r.date ? new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR') : '-'}${r.time ? ' às ' + esc(r.time) : ''} · ${(r.items||[]).length} item(ns)${r.appliedToStock ? ' · <span class="text-teal-600 font-bold">lançado no estoque</span>' : ''}</div></div>
                         <div class="text-right"><b>${fmtMoney(r.total)}</b>
-                        <div class="mt-1 ${isReadOnly ? 'hidden' : ''}"><button onclick="editReceipt('${encArg(r.id)}')" aria-label="Editar cupom" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteReceipt('${encArg(r.id)}')" aria-label="Excluir cupom" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div></div>
+                        <div class="mt-1"><button onclick="editReceipt('${encArg(r.id)}')" aria-label="Editar cupom" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteReceipt('${encArg(r.id)}')" aria-label="Excluir cupom" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div></div>
                     </div>
                     ${itemsTxt ? `<div class="text-xs text-gray-600 dark:text-gray-400 mt-1">${itemsTxt}</div>` : ''}
                     ${r.accessKey ? receiptKeyHtml(r) : ''}
                     ${r.notes ? `<div class="text-xs text-gray-500 mt-1">${esc(r.notes)}</div>` : ''}
-                    ${r.photo ? `<img src="${esc(r.photo)}" alt="Foto da nota fiscal" class="mt-2 max-h-40 rounded border dark:border-gray-700">${isReadOnly ? '' : `<button type="button" onclick="removeReceiptPhoto('${encArg(r.id)}')" class="block mt-1 text-xs text-red-500 underline">Remover foto (liberar espaço, mantém a chave)</button>`}` : ''}
+                    ${r.photo ? `<img src="${esc(r.photo)}" alt="Foto da nota fiscal" class="mt-2 max-h-40 rounded border dark:border-gray-700"><button type="button" onclick="removeReceiptPhoto('${encArg(r.id)}')" class="block mt-1 text-xs text-red-500 underline">Remover foto (liberar espaço, mantém a chave)</button>` : ''}
                 </div>`;
             }).join('');
         }
         function onReceiptCatChange(sel) {
             const row = sel.closest('.receipt-item-row'); if(!row) return;
+            const wrap = row.querySelector('.ri-cat-new-wrap');
             const input = row.querySelector('.ri-cat-new');
-            if(input) { input.classList.toggle('hidden', sel.value !== '__new__'); if(sel.value === '__new__') input.focus(); }
+            if(wrap) wrap.classList.toggle('hidden', sel.value !== '__new__');
+            if(sel.value === '__new__' && input) input.focus();
         }
         function addReceiptItemRow(data={}) {
             const wrap = document.getElementById('receiptItemsRows');
@@ -2227,19 +2215,24 @@ Outro item;;1;3,78;Alimentos</pre>
                 <select aria-label="Unidade" class="ri-unit col-span-1 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">${units.map(u=>`<option value="${u}" ${data.unit===u?'selected':''}>${u}</option>`).join('')}</select>
                 <input type="number" step="0.01" min="0" aria-label="Preço unitário" placeholder="R$" value="${esc(data.price ?? '')}" class="ri-price col-span-2 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
                 <button type="button" aria-label="Remover item do cupom" class="col-span-1 text-red-500" onclick="this.closest('.receipt-item-row').remove()"><i class="fa-solid fa-trash"></i></button></div>
-                <div class="grid grid-cols-12 gap-1 items-center">
-                <label class="col-span-3 sm:col-span-2 text-[10px] uppercase text-gray-500 px-1">Categoria</label>
-                <select aria-label="Categoria do item do cupom" onchange="onReceiptCatChange(this)" class="ri-cat col-span-9 sm:col-span-5 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
-                    <option value="" ${catValue===''?'selected':''}>Automática (inferir pelo nome)</option>
-                    ${appData.categories.map(c=>`<option value="${esc(c.name)}" ${catValue===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}
-                    <option value="__new__" ${catValue==='__new__'?'selected':''}>＋ Nova categoria…</option>
-                </select>
-                <input type="text" aria-label="Nome da nova categoria" placeholder="Nome da nova categoria" value="${esc(catExists ? '' : cat)}" class="ri-cat-new col-span-12 sm:col-span-5 p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm ${catValue==='__new__' ? '' : 'hidden'}">
+                <div class="bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-lg p-2 space-y-2">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-folder-open text-yellow-500 mr-1"></i>Categoria deste item</label>
+                        <select aria-label="Categoria deste item" onchange="onReceiptCatChange(this)" class="ri-cat w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm">
+                            <option value="" ${catValue===''?'selected':''}>Automática (inferir pelo nome)</option>
+                            ${appData.categories.map(c=>`<option value="${esc(c.name)}" ${catValue===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}
+                            <option value="__new__" ${catValue==='__new__'?'selected':''}>＋ Criar nova categoria…</option>
+                        </select>
+                    </div>
+                    <div class="ri-cat-new-wrap ${catValue==='__new__' ? '' : 'hidden'}">
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-1">Nome da nova categoria</label>
+                        <input type="text" aria-label="Nome da nova categoria" placeholder="Ex.: Utilidades" value="${esc(catExists ? '' : cat)}" class="ri-cat-new w-full p-2 border-2 border-teal-400 dark:border-teal-600 rounded-lg dark:bg-gray-800 dark:text-white text-sm">
+                        <p class="text-[11px] text-gray-500 mt-1">Ela será criada ao salvar o cupom e já entra neste item.</p>
+                    </div>
                 </div>`;
             wrap.appendChild(row);
         }
         function openReceiptModal(receipt=null) {
-            if(isReadOnly) { toast('Modo somente visualização: edição de cupons desativada.', 'warning'); return; }
             receiptPhotoData = receipt && receipt.photo ? receipt.photo : '';
             document.getElementById('receiptModalTitle').textContent = receipt ? 'Editar Cupom Fiscal' : 'Novo Cupom Fiscal';
             document.getElementById('receiptId').value = receipt ? receipt.id : '';
@@ -2338,7 +2331,7 @@ Outro item;;1;3,78;Alimentos</pre>
             }
             if(existing) appData.receipts[appData.receipts.indexOf(existing)] = receipt; else appData.receipts.unshift(receipt);
             addLog(existing ? 'Editou Cupom' : 'Novo Cupom', `${establishment} — ${fmtMoney(receipt.total)} (${rows.length} item(ns))${apply ? ' lançado no estoque' : ''}`);
-            renderCompendium(); renderItems(); renderReceipts(); manualSaveSilent(); closeModal('receiptModal');
+            renderNameAutocomplete(); renderItems(); renderReceipts(); manualSaveSilent(); closeModal('receiptModal');
             toast(apply ? 'Cupom salvo e quantidades somadas ao estoque.' : 'Cupom salvo.', 'success');
         }
         async function deleteReceipt(encId) {
@@ -2363,10 +2356,22 @@ Outro item;;1;3,78;Alimentos</pre>
             toast(`Recorte de cupons exportado em ${format.toUpperCase()} (${list.length} cupom(ns)).`, 'success');
         }
 
-        // ================= MOVIMENTAÇÕES: TELA (v3.0) =================
-        function openMovements() {
+        // ================= HISTÓRICO E MOVIMENTAÇÕES: TELA (v3.0; fundida na v3.7) =================
+        function openHistory(tab = 'movements') {
             const ref = document.getElementById('movementPeriodRef'); if(ref && !ref.value) ref.value = new Date().toISOString().slice(0,10);
-            renderMovements(); openModal('movementsModal');
+            renderMovements(); renderLogs(); showHistoryTab(tab); openModal('historyModal');
+        }
+        function openMovements() { openHistory('movements'); }
+        function showHistoryTab(tab) {
+            const isMov = tab !== 'logs';
+            document.getElementById('historyMovementsPanel').classList.toggle('hidden', !isMov);
+            document.getElementById('historyLogsPanel').classList.toggle('hidden', isMov);
+            document.getElementById('historyExportActions').classList.toggle('hidden', !isMov);
+            const tm = document.getElementById('tabMovements'), tl = document.getElementById('tabLogs');
+            tm.setAttribute('aria-selected', String(isMov)); tl.setAttribute('aria-selected', String(!isMov));
+            tm.className = 'px-3 py-2 rounded-lg text-sm font-bold min-h-[2.75rem] ' + (isMov ? 'bg-slate-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300');
+            tl.className = 'px-3 py-2 rounded-lg text-sm font-bold min-h-[2.75rem] ' + (!isMov ? 'bg-slate-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300');
+            if(!isMov) renderLogs();
         }
         function filteredMovements() {
             const mode = document.getElementById('movementPeriodMode').value;
@@ -2399,6 +2404,9 @@ Outro item;;1;3,78;Alimentos</pre>
 
         // ================= INICIALIZAÇÃO =================
         window.onload = () => {
+            // v3.7: modo somente leitura saiu da interface (login+PIN substituíram).
+            // Limpa qualquer flag antiga para ninguém ficar preso nele.
+            try { ['inv_read_only','inv_readonly','readOnly','readonly'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch(e) {}
             currentUser = localStorage.getItem("inv_user");
             const localData = localStorage.getItem("inv_data");
             if (localData) {
@@ -2462,16 +2470,10 @@ Outro item;;1;3,78;Alimentos</pre>
             document.getElementById('loginScreen').classList.replace('flex', 'hidden');
             document.getElementById('mainHeader').classList.remove('hidden'); document.getElementById('mainContent').classList.remove('hidden');
             document.getElementById('displayUserName').innerText = currentUser;
-            applySettingsUI(); renderCategories(); renderTagsList(); renderCompendium(); renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
+            applySettingsUI(); renderCategories(); renderTagsList(); renderNameAutocomplete(); renderTableHeaders(); renderItems(); renderExpiryPanel(); renderLogs(); updateTimestampUI();
             Sync.setStatus(Sync.session ? Sync.status : 'local');
         }
 
-        function toggleReadOnly() {
-            isReadOnly = !isReadOnly; const btn = document.getElementById('btnReadOnly'); btn.setAttribute('aria-pressed', String(isReadOnly));
-            if(isReadOnly) { btn.classList.replace('bg-gray-200', 'bg-blue-500'); btn.classList.replace('dark:bg-gray-700', 'dark:bg-blue-600'); btn.innerHTML = '<i class="fa-solid fa-eye text-white"></i>'; document.querySelectorAll('.admin-only').forEach(e => e.classList.add('hidden')); } 
-            else { btn.classList.replace('bg-blue-500', 'bg-gray-200'); btn.classList.replace('dark:bg-blue-600', 'dark:bg-gray-700'); btn.innerHTML = '<i class="fa-solid fa-eye text-gray-600 dark:text-gray-300"></i>'; document.querySelectorAll('.admin-only').forEach(e => e.classList.remove('hidden')); }
-            renderTableHeaders(); renderItems();
-        }
 
         function toggleDropdown(id) { const menu = document.getElementById(id); if(menu.classList.contains('hidden')) { document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); menu.classList.remove('hidden'); } else { menu.classList.add('hidden'); } }
         document.addEventListener('click', (e) => { if(!e.target.closest('.relative')) document.querySelectorAll('.absolute.z-20, .absolute.z-50').forEach(m => m.classList.add('hidden')); });
@@ -2545,17 +2547,23 @@ Outro item;;1;3,78;Alimentos</pre>
         function toggleShopCat(c) { shopActiveCats.includes(c) ? shopActiveCats=shopActiveCats.filter(x=>x!==c) : shopActiveCats.push(c); renderShoppingList(); }
         function toggleShopSubcat(s) { shopActiveSubcats.includes(s) ? shopActiveSubcats=shopActiveSubcats.filter(x=>x!==s) : shopActiveSubcats.push(s); renderShoppingList(); }
 
-        // ================= GERENCIADORES (Tags, Dicionario, Categorias) =================
+        // ================= GERENCIADORES (Tags, Categorias) =================
         function getModalSelectedTags() { return Array.from(document.querySelectorAll('.item-tag-cb:checked')).map(c=>c.value); }
         function renderTagsList() { const lt=document.getElementById('tagsList'); lt.innerHTML=""; appData.tags.forEach((t,i) => { lt.innerHTML += `<div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-800 rounded mb-1 text-sm font-medium"><span>${esc(t)}</span><div><button onclick="editTag(${i})" aria-label="Editar tag ${esc(t)}" class="text-blue-500 mr-3"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="removeTag(${i})" aria-label="Remover tag ${esc(t)}" class="text-red-500"><i class="fa-solid fa-trash text-xs"></i></button></div></div>`; }); renderQuickFilters(); }
         function addTag() { const v=document.getElementById('newTagName').value.trim(); if(v && !appData.tags.includes(v)){ appData.tags.push(v); addLog("Criou Tag", v); document.getElementById('newTagName').value=""; const sel = document.getElementById('itemModal').classList.contains('flex') ? getModalSelectedTags() : []; renderTagsList(); if(document.getElementById('itemModal').classList.contains('flex')) renderItemTagsCheckbox(sel); manualSaveSilent(); renderItems(); } }
         async function editTag(i) { const old = appData.tags[i]; const n = await promptDialog("Editar Tag (Filtro):", old); if(n && n.trim() && n.trim() !== old) { const newVal = n.trim(); appData.tags[i] = newVal; appData.items.forEach(item => { if(item.tags && item.tags.includes(old)) item.tags[item.tags.indexOf(old)] = newVal; }); if(activeTagFilters.includes(old)) activeTagFilters[activeTagFilters.indexOf(old)] = newVal; const sel = document.getElementById('itemModal').classList.contains('flex') ? getModalSelectedTags() : []; if(sel.includes(old)) sel[sel.indexOf(old)] = newVal; addLog("Editou Tag", `${old} -> ${newVal}`); renderTagsList(); if(document.getElementById('itemModal').classList.contains('flex')) renderItemTagsCheckbox(sel); renderItems(); manualSaveSilent(); } }
         function removeTag(i) { const sel = document.getElementById('itemModal').classList.contains('flex') ? getModalSelectedTags() : []; appData.tags.splice(i,1); renderTagsList(); if(document.getElementById('itemModal').classList.contains('flex')) renderItemTagsCheckbox(sel.filter(t=>appData.tags.includes(t))); renderItems(); manualSaveSilent(); }
         
-        function renderCompendium() { const dl=document.getElementById('compendiumList'); const lt=document.getElementById('compendiumListUI'); dl.innerHTML=""; lt.innerHTML=""; appData.compendium.forEach((c,i)=>{ dl.innerHTML+=`<option value="${esc(c)}">`; lt.innerHTML+=`<div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-800 rounded mb-1 text-sm font-medium"><span>${esc(c)}</span><div><button onclick="editCompendium(${i})" aria-label="Editar ${esc(c)} no dicionário" class="text-blue-500 mr-3"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="removeCompendium(${i})" aria-label="Remover ${esc(c)} do dicionário" class="text-red-500"><i class="fa-solid fa-trash text-xs"></i></button></div></div>`; }); }
-        function addCompendium() { const v=document.getElementById('newCompName').value.trim(); if(v && !appData.compendium.includes(v)){appData.compendium.push(v); document.getElementById('newCompName').value=""; renderCompendium(); manualSaveSilent();} }
-        async function editCompendium(i) { const old = appData.compendium[i]; const n = await promptDialog("Editar nome no dicionário:", old); if(n && n.trim() && n.trim() !== old) { appData.compendium[i] = n.trim(); addLog("Editou Dicionário", `${old} -> ${n.trim()}`); renderCompendium(); manualSaveSilent(); } }
-        function removeCompendium(i) { appData.compendium.splice(i,1); renderCompendium(); manualSaveSilent(); }
+        // Autocomplete de nomes (v3.7): a tela de Dicionário saiu da interface,
+        // mas appData.compendium continua nos dados (compatibilidade) e segue
+        // alimentando as sugestões junto com os nomes dos itens existentes.
+        function renderNameAutocomplete() {
+            const dl = document.getElementById('compendiumList'); if(!dl) return;
+            const names = new Set();
+            (appData.compendium || []).forEach(n => { if(n) names.add(String(n)); });
+            (appData.items || []).forEach(i => { if(i && i.name) names.add(i.name); });
+            dl.innerHTML = Array.from(names).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n => `<option value="${esc(n)}">`).join('');
+        }
 
         function renderCategories() { const cL=document.getElementById('categoriesList'); const sC=document.getElementById('itemCat'); cL.innerHTML=""; sC.innerHTML='<option value="">Nenhuma</option>'; appData.categories.forEach((c,i)=>{ cL.innerHTML+=`<div class="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-2 rounded text-sm mb-1"><span class="font-bold">${esc(c.name)}</span><div><button onclick="editCategory(${i})" aria-label="Editar categoria ${esc(c.name)}" class="text-blue-500 mr-2 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="addSubcatPrompt(${i})" aria-label="Adicionar subcategoria em ${esc(c.name)}" class="text-emerald-600 dark:text-emerald-400 mr-2 text-xs"><i class="fa-solid fa-plus"></i> Sub</button><button onclick="removeCategory(${i})" aria-label="Remover categoria ${esc(c.name)}" class="text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button></div></div>`; if(c.subcats.length>0) { let sH = '<div class="pl-4 pr-1 pb-2 space-y-1">'; c.subcats.forEach((s, sIdx) => { sH += `<div class="flex justify-between items-center text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-900 p-1.5 rounded border border-gray-100 dark:border-gray-700"><span>${esc(s)}</span><div><button onclick="editSubcat(${i}, ${sIdx})" aria-label="Editar subcategoria ${esc(s)}" class="text-blue-500 mr-3"><i class="fa-solid fa-pen"></i></button><button onclick="removeSubcat(${i}, ${sIdx})" aria-label="Remover subcategoria ${esc(s)}" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`; }); sH += '</div>'; cL.innerHTML += sH; } sC.innerHTML+=`<option value="${esc(c.name)}">${esc(c.name)}</option>`; }); renderQuickFilters(); }
         function addCategory() { const n=document.getElementById('newCatName').value.trim(); if(n){appData.categories.push({name:n,subcats:[]}); addLog("Criou Categoria", n); renderCategories(); manualSaveSilent();} }
@@ -2571,7 +2579,7 @@ Outro item;;1;3,78;Alimentos</pre>
         // ================= TABELA DINÂMICA (DRAG & DROP) =================
         function updateVisibility() { colDefs.expiry.show = appData.settings.showExpiry; colDefs.establishment.show = appData.settings.showEstablishment; colDefs.price.show = appData.settings.showPrice; }
         function toggleExtraColumns() { ['expiry', 'establishment', 'price'].forEach(c => { const show = appData.settings[`show${c.charAt(0).toUpperCase() + c.slice(1)}`]; document.querySelectorAll(`.col-${c}`).forEach(el => { if(show) el.classList.remove('hidden'); else el.classList.add('hidden'); }); }); }
-        function renderTableHeaders() { updateVisibility(); const thead = document.getElementById('tableHead'); let tr = '<tr>'; appData.settings.colOrder.forEach(colKey => { const def = colDefs[colKey]; if(def.show && (!isReadOnly || colKey !== 'actions')) { const sortHtml = def.sort ? ` <i class="fa-solid fa-sort ml-1"></i>` : ''; const cursor = def.sort ? 'cursor-pointer hover:text-primary transition' : ''; const onclick = def.sort ? `onclick="sortBy('${colKey}')"` : ''; const drag = `draggable="true" ondragstart="handleDragStart(event, '${colKey}')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${colKey}')" class="p-3 ${cursor} draggable"`; tr += `<th ${drag} ${onclick}>${colKey === 'cat' ? 'Categoria / Tags' : def.label}${sortHtml}</th>`; } }); tr += '</tr>'; thead.innerHTML = tr; }
+        function renderTableHeaders() { updateVisibility(); const thead = document.getElementById('tableHead'); let tr = '<tr>'; appData.settings.colOrder.forEach(colKey => { const def = colDefs[colKey]; if(def.show) { const sortHtml = def.sort ? ` <i class="fa-solid fa-sort ml-1"></i>` : ''; const cursor = def.sort ? 'cursor-pointer hover:text-primary transition' : ''; const onclick = def.sort ? `onclick="sortBy('${colKey}')"` : ''; const drag = `draggable="true" ondragstart="handleDragStart(event, '${colKey}')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${colKey}')" class="p-3 ${cursor} draggable"`; tr += `<th ${drag} ${onclick}>${colKey === 'cat' ? 'Categoria / Tags' : def.label}${sortHtml}</th>`; } }); tr += '</tr>'; thead.innerHTML = tr; }
         function handleDragStart(e, colKey) { draggedCol = colKey; e.dataTransfer.effectAllowed = 'move'; }
         function handleDragOver(e) { e.preventDefault(); e.target.closest('th').classList.add('over'); return false; }
         function handleDragLeave(e) { e.target.closest('th').classList.remove('over'); }
@@ -2596,7 +2604,7 @@ Outro item;;1;3,78;Alimentos</pre>
                     const statColor = getItemStatus(i) === 'red' ? 'text-red-500 font-bold' : getItemStatus(i) === 'orange' ? 'text-orange-500 font-bold' : getItemStatus(i) === 'green' ? 'text-emerald-500 font-bold' : 'text-gray-500';
                     appData.settings.colOrder.forEach(colKey => {
                         const def = colDefs[colKey];
-                        if(def.show && (!isReadOnly || colKey !== 'actions')) {
+                        if(def.show) {
                             colsHtml += `<td class="p-3">`;
                             if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; colsHtml += `<span class="font-medium">${esc(i.name)}</span>${badge}${dupBadge}${bcTxt}`; }
                             else if(colKey === 'qty') colsHtml += `<span class="${statColor}">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
@@ -2604,7 +2612,7 @@ Outro item;;1;3,78;Alimentos</pre>
                             else if(colKey === 'expiry') colsHtml += i.expiry ? new Date(i.expiry).toLocaleDateString('pt-BR') : '-';
                             else if(colKey === 'establishment') colsHtml += esc(i.establishment || '-');
                             else if(colKey === 'price') colsHtml += i.price ? 'R$ '+parseFloat(i.price).toFixed(2) : '-';
-                            else if(colKey === 'actions' && !isReadOnly) colsHtml += `<div class="text-right"><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div>`;
+                            else if(colKey === 'actions') colsHtml += `<div class="text-right"><button onclick="editItem(decArg('${encArg(i.id)}'))" aria-label="Editar ${esc(i.name)}" class="text-blue-500 p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded mr-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteItem(decArg('${encArg(i.id)}'))" aria-label="Excluir ${esc(i.name)}" class="text-red-500 p-1.5 bg-red-50 dark:bg-red-900/20 rounded"><i class="fa-solid fa-trash"></i></button></div>`;
                             colsHtml += `</td>`;
                         }
                     }); tr.innerHTML = colsHtml; tb.appendChild(tr);
@@ -2623,7 +2631,7 @@ Outro item;;1;3,78;Alimentos</pre>
             const idx=appData.items.findIndex(x=>x.id===item.id); 
             if(idx===-1) { appData.items.push(item); recordQtyMovement(null, item); addLog("Add Item", `${item.name} (${item.qty||0} ${item.unit})`); } 
             else { const old = appData.items[idx]; let chg = []; if(old.qty != item.qty) chg.push(`Qtd: ${old.qty||0} ➔ ${item.qty||0}`); if(old.name != item.name) chg.push(`Nome ➔ ${item.name}`); if(old.cat != item.cat) chg.push(`Cat: ${old.cat||'-'} ➔ ${item.cat||'-'}`); if(old.price != item.price) chg.push(`R$ ${old.price||0} ➔ ${item.price||0}`); recordQtyMovement(old, item); appData.items[idx] = item; addLog("Editou", `${item.name} ${chg.length>0 ? `(${chg.join(', ')})` : ''}`); }
-            if(!appData.compendium.includes(n)){appData.compendium.push(n); renderCompendium();}
+            if(!appData.compendium.includes(n)){appData.compendium.push(n); renderNameAutocomplete();}
             closeModal('itemModal'); renderItems(); renderExpiryPanel(); manualSaveSilent();
             const bv = validateBarcode(item.barcode); const bdup = duplicateBarcodeItems(item.barcode, item.id);
             if(bdup.length) toast(`Item salvo. Atenção: o código ${item.barcode} também está em ${bdup.map(x=>x.name).join(', ')} — eles serão associados nos cupons.`, 'warning');
@@ -2657,11 +2665,11 @@ Outro item;;1;3,78;Alimentos</pre>
         // ================= CONFIGS E RELATÓRIOS SIMPLES =================
         function applySettingsUI() { document.getElementById('setExpiry').checked=appData.settings.showExpiry; document.getElementById('setEstablishment').checked=appData.settings.showEstablishment; document.getElementById('setPrice').checked=appData.settings.showPrice; document.getElementById('setEnableQuickFilters').checked=appData.settings.enableQuickFilters; document.getElementById('setEnableCatFilters').checked=appData.settings.enableCatFilters; document.getElementById('setBudgetCycleDay').value=appData.settings.budgetCycleDay ?? 1; document.getElementById('setDefaultAlertRed').value=appData.settings.defaultAlertRed ?? 1; document.getElementById('setDefaultAlertOrange').value=appData.settings.defaultAlertOrange ?? 3; toggleExtraColumns(); }
         function updateSettings() { appData.settings.showExpiry=document.getElementById('setExpiry').checked; appData.settings.showEstablishment=document.getElementById('setEstablishment').checked; appData.settings.showPrice=document.getElementById('setPrice').checked; appData.settings.enableQuickFilters=document.getElementById('setEnableQuickFilters').checked; appData.settings.enableCatFilters=document.getElementById('setEnableCatFilters').checked; appData.settings.budgetCycleDay=Math.min(28,Math.max(1,parseInt(document.getElementById('setBudgetCycleDay').value)||1)); appData.settings.defaultAlertRed=parseFloat(document.getElementById('setDefaultAlertRed').value)||0; appData.settings.defaultAlertOrange=parseFloat(document.getElementById('setDefaultAlertOrange').value)||0; renderTableHeaders(); renderQuickFilters(); renderItems(); manualSaveSilent(); }
-        function renderLogs() { const el=document.getElementById('logsContainer'); if(!el) return; el.innerHTML = (appData.logs||[]).map(l=>`<div class="border-b dark:border-gray-700 pb-2 text-sm"><div class="text-[10px] text-gray-500">${esc(l.date)} - <b class="text-gray-800 dark:text-gray-300">${esc(l.user)}</b></div><div><span class="font-semibold text-primary">${esc(l.action)}:</span> ${esc(l.details)}</div></div>`).join(''); }
+        function renderLogs() { const el=document.getElementById('logsContainer'); if(!el) return; if(!(appData.logs||[]).length) { el.innerHTML = '<p class="text-sm text-gray-500 p-4 text-center">Nenhuma ação registrada ainda.</p>'; return; } el.innerHTML = (appData.logs||[]).map(l=>`<div class="border-b dark:border-gray-700 pb-2 text-sm"><div class="text-[10px] text-gray-500">${esc(l.date)} - <b class="text-gray-800 dark:text-gray-300">${esc(l.user)}</b></div><div><span class="font-semibold text-primary">${esc(l.action)}:</span> ${esc(l.details)}</div></div>`).join(''); }
         function exportReport(format) {
             if(format==='csv') downloadCSV([['Nome','Quantidade','Unidade','Categoria','Estabelecimento','Preco','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.establishment||'',i.price||0,i.barcode||''])), `Relatorio_EMOHOUSE_${getFormattedDateString()}.csv`);
             else if(format==='pdf') { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.text("Estoque EMOHOUSE", 14, 15); doc.autoTable({head:[['Item','Qtd','Cat']], body:appData.items.map(i=>[i.name, `${i.qty||0} ${i.unit}`, i.cat||''])}); doc.save(`PDF_EMOHOUSE_${getFormattedDateString()}.pdf`); }
-            addLog("Exportação", `Relatório em ${format.toUpperCase()}`); closeModal('reportModal');
+            addLog("Exportação", `Relatório em ${format.toUpperCase()}`); closeModal('filesModal');
         }
 
         // ================= SISTEMA DE IMPORTAR / EXPORTAR JSON =================
@@ -2675,7 +2683,7 @@ Outro item;;1;3,78;Alimentos</pre>
                     if(await confirmDialog("O backup JSON foi baixado!\n\nDeseja compartilhar esse arquivo com outra pessoa agora mesmo? (WhatsApp, Drive, etc)", {title:'Compartilhar backup', okLabel:'Compartilhar'})) {
                         try { const file = new File([blob], filename, { type: "application/json" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Backup Estoque EMOHOUSE', text: 'Aqui está o arquivo atualizado do estoque!' }); } else { toast("Seu aparelho não suporta o compartilhamento automático por aqui. Procure o arquivo nos Downloads e envie manualmente.", 'warning'); } } catch(e) {}
                     }
-                    closeModal('importExportModal');
+                    closeModal('filesModal');
                 }, 1000);
             }, 500);
         }
@@ -2695,7 +2703,7 @@ Outro item;;1;3,78;Alimentos</pre>
         }
 
         // ================= ADMINISTRAÇÃO LOTE (CSV EXCEL COMPLETO) =================
-        function exportBatchCSV() { downloadCSV([['Nome','Quantidade','Unidade','Categoria','Subcategoria','AlertaVermelho','AlertaLaranja','Validade','Estabelecimento','Preco','Tags','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.subcat||'',i.alertRed??1,i.alertOrange??3,i.expiry||'',i.establishment||'',i.price||0,(i.tags||[]).join(';'),i.barcode||''])), `BaseLote_EMOHOUSE_${getFormattedDateString()}.csv`); closeModal('batchCsvModal'); }
+        function exportBatchCSV() { downloadCSV([['Nome','Quantidade','Unidade','Categoria','Subcategoria','AlertaVermelho','AlertaLaranja','Validade','Estabelecimento','Preco','Tags','CodigoBarras']].concat(appData.items.map(i=>[i.name,i.qty||'',i.unit||'',i.cat||'',i.subcat||'',i.alertRed??1,i.alertOrange??3,i.expiry||'',i.establishment||'',i.price||0,(i.tags||[]).join(';'),i.barcode||''])), `BaseLote_EMOHOUSE_${getFormattedDateString()}.csv`); closeModal('filesModal'); }
         
         async function clearDatabase() {
             if(await confirmDialog("⚠️ AVISO CRÍTICO!\nIsso apagará TODOS os itens da sua base de dados atual.\nTem certeza que deseja continuar?", {title:'Zerar Base de Dados', danger:true, okLabel:'Continuar'})) {
@@ -2728,7 +2736,7 @@ Outro item;;1;3,78;Alimentos</pre>
                     }
                 });
                 addMovement('ajuste', { id:'', name:'Importação CSV em lote' }, count, 'importacao'); toast(`${count} itens injetados via lote CSV!`, 'success'); addLog("Admin Lote CSV", `${count} itens injetados na base.`);
-                renderCategories(); renderTagsList(); renderCompendium(); renderItems(); renderExpiryPanel(); manualSaveSilent(); closeModal('batchCsvModal');
+                renderCategories(); renderTagsList(); renderNameAutocomplete(); renderItems(); renderExpiryPanel(); manualSaveSilent(); closeModal('filesModal');
             }; reader.readAsText(file); e.target.value = '';
         }
 

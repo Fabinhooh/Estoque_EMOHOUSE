@@ -357,3 +357,32 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Colar nunca salva direto nem cria categoria: preenche o formulário para conferência; categoria nova só nasce no Salvar.
 • Categoria do cupom nunca sobrescreve a categoria de item já existente no estoque.
 • Horário sem segundos continua válido para sempre (bases antigas).
+
+---
+
+## Versão 3.7 — Limpeza de interface (2026-12-18)
+
+Limpeza aprovada pelo Fábio depois de testar a v3.6 ("Funcionou"): categoria nova no cupom pouco intuitiva, botão de cupom escondido, Dicionário sem uso e redundâncias apontadas pelo Dollinho. É reorganização de INTERFACE: nenhum dado do usuário foi apagado — compendium, logs e movements continuam intactos nos dados, no sync e no JSON.
+
+CATEGORIA CLARA NO CUPOM:
+• Cada linha do formulário de cupom ganhou um bloco próprio com rótulo visível "Categoria deste item" e seletor em largura total. A opção virou "＋ Criar nova categoria…"; ao escolhê-la aparece, logo abaixo, o campo rotulado "Nome da nova categoria" (com exemplo e a explicação de que ela nasce ao salvar), já focado. Categoria vinda de fora (colar/edição) que ainda não existe abre com esse campo visível e preenchido. Comportamento da v3.6 mantido: categoria nova só é criada ao salvar; item existente mantém a categoria dele.
+
+BOTÃO DE CUPOM E HIERARQUIA DA TELA PRINCIPAL:
+• Linha de destaque com as ações do dia a dia: "Adicionar cupom fiscal" (abre direto o Novo Cupom, com a área de colar), "Cadastro Rápido" e "Lista de Compras" — os dois caminhos de entrada (cupom e rápido) permanecem.
+• Linha secundária: Novo Item, Cupons Fiscais (lista), Histórico e movimentações, Salvar Agora e menu Gerenciar (Categorias, Filtros/Tags, Arquivos e backup).
+• Menu do perfil enxuto: Configurações, Trocar de pessoa, Histórico e movimentações, Cupons Fiscais, Arquivos e backup, Sair.
+
+O QUE SAIU DA INTERFACE:
+• Dicionário: modal e botões removidos. appData.compendium NÃO é apagado (compatibilidade com bases antigas) e continua alimentando o autocomplete de nomes, agora junto com os nomes dos itens existentes (renderNameAutocomplete; datalist #compendiumList mantido). Funções removidas: addCompendium/editCompendium/removeCompendium/renderCompendium.
+• Modo somente leitura: botão olhinho e modo removidos (login+PIN substituíram). Flags antigas de read-only são limpas na abertura para ninguém ficar preso; coluna de ações e botões de edição sempre visíveis para quem entrou. Função removida: toggleReadOnly (e a classe admin-only).
+
+O QUE FUNDIU:
+• Histórico + Movimentações = "Histórico e movimentações" (#historyModal, openHistory/showHistoryTab), com abas Movimentações | Histórico de ações. Filtros de período/tipo/item e exportações CSV/JSON do recorte de movimentações mantidos (botões de exportação só na aba Movimentações); log de ações (#logsContainer) na outra aba, com estado vazio. logs[] e movements[] intactos. openMovements() virou apelido de openHistory('movements').
+• Importar/Exportar + Relatórios + Área Administrativa = "Arquivos e backup" (#filesModal), com seções Backup JSON (importar/exportar), Relatórios (PDF/CSV) e Administrativo (CSV em lote + Zerar Base, ainda exigindo digitar ZERAR). Todas as funções e proteções mantidas; só a porta de entrada fundiu — os fluxos de dados continuam separados.
+• IDs removidos (só das telas eliminadas/fundidas): compendiumModal, compendiumListUI, newCompName, btnReadOnly, logsModal, movementsModal, importExportModal, reportModal, batchCsvModal. IDs novos: historyModal, tabMovements, tabLogs, historyMovementsPanel, historyLogsPanel, historyExportActions, filesModal (+ títulos das seções).
+• sw.js VERSION v3.7.
+
+REGRAS PARA CONTINUIDADE (somam-se às anteriores):
+• compendium continua existindo nos dados mesmo sem tela: nunca apagar na migração nem no zerar; autocomplete nasce de itens + compendium.
+• Não reintroduzir modo somente leitura nem Dicionário sem pedido explícito do Fábio.
+• Arquivos e backup é uma porta só, mas os três fluxos (JSON, relatórios, CSV administrativo) não se misturam; zerar continua exigindo ZERAR.
