@@ -471,3 +471,20 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • Detalhe do produto é consulta: não editar item nem cupom a partir dele além de abrir o cupom existente.
 • Seleção de compartilhamento nunca grava no appData; se um dia virar lista salva, é decisão nova do Fábio.
 • Mudança na lógica de associação item↔cupom vale para lançamento (v3.5) e detalhe (v3.9) juntos: manter as duas coerentes.
+
+---
+
+## Versão 3.9.1 — Filtros compactos na Visualização rápida (2026-12-18)
+
+Pedido do Fábio, com screenshot no celular: os campos de filtro ocupavam mais da metade da tela e empurravam os itens para baixo; ele pediu tudo muito reduzido, com foco nos itens e os campos menos exagerados.
+
+COMO FICOU:
+• Ao abrir a Visualização rápida, os filtros vêm RECOLHIDOS. No topo ficam só título curto, pesquisa compacta e uma faixa enxuta com chip "Filtros", ordenação compacta ao lado, contador "N de M itens" e "Limpar" apenas quando há pesquisa, filtro ou ordenação fora do padrão.
+• O chip mostra a quantidade de filtros ativos (ex.: "Filtros • 2") e fica destacado; ao reabrir a tela, ela volta recolhida, mas o contador e o recorte filtrado permanecem. Tocar no chip expande/recolhe a grade com animação discreta (respeita prefers-reduced-motion), aria-expanded/aria-controls e painel inert quando fechado.
+• Seletores expandidos mais densos: 40px de altura, fonte menor, rótulos de 10px e grade apertada (2 colunas no celular, 4 no desktop), sem perder legibilidade nem alvo de toque razoável.
+• A folha da Visualização rápida usa altura de até 93dvh e a lista flexível ocupa o espaço restante, dominando a tela desde a abertura. Seleção/compartilhamento e tocar no produto para ver notas continuam como na v3.9; todos os filtros/ordenações da v3.8 foram mantidos e o estado segue isolado.
+• sw.js VERSION v3.9.1.
+
+REGRA PARA CONTINUIDADE (soma-se às anteriores):
+• Na Visualização rápida, controle novo nasce recolhido/compacto ou no chip de filtros; a lista de itens é a protagonista da tela, principalmente no celular.
+

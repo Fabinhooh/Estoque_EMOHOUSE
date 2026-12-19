@@ -115,9 +115,44 @@
             button[class] { transition: none; }
             button[class]:active { transform: none; }
         }
-        /* Visualização rápida (v3.8): conferir sem editar, no mercado/cozinha */
+        /* Visualização rápida (v3.8): conferir sem editar, no mercado/cozinha.
+           v3.9.1: filtros recolhidos e compactos; a lista domina a tela. */
+        #quickViewModal > div { height: min(93dvh, 52rem); overflow: hidden; }
+        #quickViewSearch { min-height: 2.5rem; }
+        #quickViewList { min-height: 0; }
         #quickViewList .quick-view-item { min-height: 4rem; }
-        #quickViewFilters select { width: 100%; }
+        #quickViewFiltersToggle.has-active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+        #quickViewClearFilters { display: inline-flex; }
+        #quickViewClearFilters.hidden { display: none; }
+        #quickViewFiltersToggle[aria-expanded="true"] .quick-view-chevron { transform: rotate(180deg); }
+        #quickViewFiltersToggle .quick-view-chevron { transition: transform .18s ease; }
+        #quickViewFilters {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            visibility: hidden;
+            transition: grid-template-rows .2s ease, opacity .16s ease, visibility 0s linear .2s, margin .2s ease;
+        }
+        #quickViewFilters.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            visibility: visible;
+            margin-bottom: .5rem;
+            transition: grid-template-rows .2s ease, opacity .16s ease, visibility 0s, margin .2s ease;
+        }
+        #quickViewFilters > div { min-height: 0; overflow: hidden; }
+        #quickViewFilters select, #quickViewSort {
+            width: 100%;
+            min-height: 2.5rem;
+            height: 2.5rem;
+            padding: .4rem 1.55rem .4rem .55rem;
+            border-radius: .8rem;
+            font-size: .75rem;
+            line-height: 1.15;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #quickViewFilters, #quickViewFiltersToggle .quick-view-chevron { transition: none; }
+        }
         /* Item de menu que aparece só com pessoas cadastradas (v3.3) */
         #menuSwitchPerson:not(.hidden) { display: block; }
     </style>
@@ -411,43 +446,53 @@
         </div>
     </div>
 
-    <!-- Modal Visualização Rápida (v3.8): somente leitura, para conferir no mercado/cozinha -->
+    <!-- Modal Visualização Rápida (v3.8; filtros compactos v3.9.1): somente leitura, para conferir no mercado/cozinha -->
     <div id="quickViewModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center backdrop-blur-sm p-4 animate-fade">
-        <div class="relative bg-white dark:bg-darkcard p-5 sm:p-6 rounded-2xl w-full max-w-3xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]" role="document" aria-labelledby="quickViewTitle"><button type="button" onclick="closeModal('quickViewModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 id="quickViewTitle" class="text-xl font-bold mb-1"><i class="fa-solid fa-eye text-indigo-600 dark:text-indigo-300 mr-2" aria-hidden="true"></i> Visualização rápida</h2>
-            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">Só para conferir o que tem em casa. Nada aqui edita ou apaga itens.</p>
+        <div class="relative bg-white dark:bg-darkcard p-4 sm:p-5 rounded-2xl w-full max-w-3xl border dark:border-gray-700 shadow-2xl flex flex-col max-h-[95vh]" role="document" aria-labelledby="quickViewTitle"><button type="button" onclick="closeModal('quickViewModal')" aria-label="Fechar" title="Fechar" class="modal-x"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <h2 id="quickViewTitle" class="text-lg sm:text-xl font-bold leading-tight"><i class="fa-solid fa-eye text-indigo-600 dark:text-indigo-300 mr-2" aria-hidden="true"></i> Visualização rápida</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2.5">Só para conferir o que tem em casa.</p>
 
-            <div class="relative w-full mb-3">
-                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+            <div class="relative w-full mb-2">
+                <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true"></i>
                 <label for="quickViewSearch" class="sr-only">Pesquisar por nome ou código de barras</label>
-                <input type="search" id="quickViewSearch" oninput="renderQuickView()" placeholder="Pesquisar nome ou código de barras..." autocomplete="off" class="w-full pl-11 pr-4 py-3 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
+                <input type="search" id="quickViewSearch" oninput="renderQuickView()" placeholder="Pesquisar nome ou código de barras..." autocomplete="off" class="w-full pl-10 pr-3 py-2 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
             </div>
 
-            <div id="quickViewFilters" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3" aria-label="Filtros da visualização rápida">
-                <div><label for="quickViewCat" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Categoria</label><select id="quickViewCat" onchange="setQuickViewFilter('cat', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
-                <div><label for="quickViewSubcat" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Subcategoria</label><select id="quickViewSubcat" onchange="setQuickViewFilter('subcat', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
-                <div><label for="quickViewTag" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Tag</label><select id="quickViewTag" onchange="setQuickViewFilter('tag', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
-                <div><label for="quickViewStatus" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Estoque</label><select id="quickViewStatus" onchange="setQuickViewFilter('status', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                    <option value="">Todos os estados</option><option value="red">🔴 Crítico</option><option value="orange">🟠 Atenção</option><option value="green">🟢 Normal</option><option value="none">⚪ Sem quantidade</option>
-                </select></div>
-                <div><label for="quickViewExpiry" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Validade</label><select id="quickViewExpiry" onchange="setQuickViewFilter('expiry', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                    <option value="">Todas as validades</option><option value="expired">Vencido</option><option value="7">Vence em até 7 dias</option><option value="30">Vence em até 30 dias</option><option value="none">Sem validade</option>
-                </select></div>
-                <div><label for="quickViewEstablishment" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Estabelecimento</label><select id="quickViewEstablishment" onchange="setQuickViewFilter('establishment', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
-                <div><label for="quickViewBarcode" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Código de barras</label><select id="quickViewBarcode" onchange="setQuickViewFilter('barcode', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                    <option value="">Com ou sem código</option><option value="with">Com código</option><option value="without">Sem código</option>
-                </select></div>
-                <div><label for="quickViewSort" class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-1">Ordenar por</label><select id="quickViewSort" onchange="setQuickViewFilter('sort', this.value)" class="p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                    <option value="name">Nome</option><option value="qtyAsc">Quantidade: menor primeiro</option><option value="qtyDesc">Quantidade: maior primeiro</option><option value="expiry">Validade mais próxima</option><option value="category">Categoria</option>
-                </select></div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2" aria-label="Filtros e ordenação da visualização rápida">
+                <button type="button" id="quickViewFiltersToggle" onclick="toggleQuickViewFilters()" aria-expanded="false" aria-controls="quickViewFilters" class="h-10 px-3 inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/25 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-800 rounded-full text-xs font-bold">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span id="quickViewFiltersLabel">Filtros</span>
+                    <i class="fa-solid fa-chevron-down quick-view-chevron text-[10px]" aria-hidden="true"></i>
+                </button>
+                <label for="quickViewSort" class="sr-only">Ordenar por</label>
+                <select id="quickViewSort" onchange="setQuickViewFilter('sort', this.value)" aria-label="Ordenar itens" class="flex-1 min-w-[8.75rem] max-w-[13rem] border border-indigo-100 dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="name">Ordenar: nome</option><option value="qtyAsc">Qtd: menor primeiro</option><option value="qtyDesc">Qtd: maior primeiro</option><option value="expiry">Validade mais próxima</option><option value="category">Ordenar: categoria</option>
+                </select>
+                <p id="quickViewCount" class="ml-auto text-xs font-bold text-gray-600 dark:text-gray-300 whitespace-nowrap" role="status" aria-live="polite"></p>
+                <button type="button" id="quickViewClearFilters" onclick="clearQuickViewFilters()" class="hidden h-10 px-2.5 items-center gap-1 bg-white hover:bg-indigo-50 dark:bg-gray-800 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-full text-xs font-bold"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpar</button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <p id="quickViewCount" class="text-sm font-bold text-gray-700 dark:text-gray-200" role="status" aria-live="polite"></p>
-                <button type="button" onclick="clearQuickViewFilters()" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/25 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-800 rounded-lg text-sm font-bold min-h-[2.75rem]"><i class="fa-solid fa-filter-circle-xmark mr-1" aria-hidden="true"></i> Limpar filtros</button>
+            <div id="quickViewFilters" aria-label="Filtros da visualização rápida" aria-hidden="true" inert>
+                <div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-x-1.5 gap-y-2 p-2 rounded-2xl bg-indigo-50/60 dark:bg-gray-900/35 border border-indigo-100/80 dark:border-gray-700">
+                        <div><label for="quickViewCat" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Categoria</label><select id="quickViewCat" onchange="setQuickViewFilter('cat', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                        <div><label for="quickViewSubcat" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Subcategoria</label><select id="quickViewSubcat" onchange="setQuickViewFilter('subcat', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                        <div><label for="quickViewTag" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Tag</label><select id="quickViewTag" onchange="setQuickViewFilter('tag', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                        <div><label for="quickViewStatus" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Estoque</label><select id="quickViewStatus" onchange="setQuickViewFilter('status', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="">Todos os estados</option><option value="red">🔴 Crítico</option><option value="orange">🟠 Atenção</option><option value="green">🟢 Normal</option><option value="none">⚪ Sem quantidade</option>
+                        </select></div>
+                        <div><label for="quickViewExpiry" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Validade</label><select id="quickViewExpiry" onchange="setQuickViewFilter('expiry', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="">Todas as validades</option><option value="expired">Vencido</option><option value="7">Vence em até 7 dias</option><option value="30">Vence em até 30 dias</option><option value="none">Sem validade</option>
+                        </select></div>
+                        <div><label for="quickViewEstablishment" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Estabelecimento</label><select id="quickViewEstablishment" onchange="setQuickViewFilter('establishment', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"></select></div>
+                        <div><label for="quickViewBarcode" class="text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 block mb-0.5">Código de barras</label><select id="quickViewBarcode" onchange="setQuickViewFilter('barcode', this.value)" class="border dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="">Com ou sem código</option><option value="with">Com código</option><option value="without">Sem código</option>
+                        </select></div>
+                    </div>
+                </div>
             </div>
 
-            <div id="quickViewList" class="flex-grow overflow-y-auto space-y-2 border border-indigo-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-4 bg-indigo-50/40 dark:bg-gray-900/30" aria-label="Itens do estoque"></div>
+            <div id="quickViewList" class="flex-grow overflow-y-auto space-y-2 border border-indigo-100 dark:border-gray-700 p-2 sm:p-3 rounded-3xl mb-2 bg-indigo-50/40 dark:bg-gray-900/30" aria-label="Itens do estoque"></div>
 
             <!-- Seleção e compartilhamento (v3.9): sem seleção, compartilha o recorte filtrado -->
             <div class="flex flex-wrap items-center gap-2 mb-2" aria-label="Seleção de produtos para compartilhar">
@@ -2809,6 +2854,36 @@ Outro item;;1;3,78;Alimentos</pre>
         // não faz nada de propósito — editar continua na tela principal.
         const QUICK_VIEW_NONE = '__none__';
         let quickViewState = { query:'', cat:'', subcat:'', tag:'', status:'', expiry:'', establishment:'', barcode:'', sort:'name' };
+        let quickViewFiltersOpen = false; // v3.9.1: recolhidos ao abrir; itens em foco
+        function quickViewActiveFilterCount(state) {
+            const st = state || quickViewState;
+            return ['cat','subcat','tag','status','expiry','establishment','barcode']
+                .filter(key => !!st[key]).length;
+        }
+        function updateQuickViewFilterChrome() {
+            const active = quickViewActiveFilterCount();
+            const toggle = document.getElementById('quickViewFiltersToggle');
+            const label = document.getElementById('quickViewFiltersLabel');
+            const panel = document.getElementById('quickViewFilters');
+            const clear = document.getElementById('quickViewClearFilters');
+            if(label) label.textContent = active ? `Filtros • ${active}` : 'Filtros';
+            if(toggle) {
+                toggle.setAttribute('aria-expanded', quickViewFiltersOpen ? 'true' : 'false');
+                toggle.classList.toggle('has-active', active > 0);
+            }
+            if(panel) {
+                panel.classList.toggle('open', quickViewFiltersOpen);
+                panel.setAttribute('aria-hidden', quickViewFiltersOpen ? 'false' : 'true');
+                panel.inert = !quickViewFiltersOpen;
+            }
+            const hasRefinement = active > 0 || !!String(quickViewState.query || '').trim() || quickViewState.sort !== 'name';
+            if(clear) clear.classList.toggle('hidden', !hasRefinement);
+        }
+        function toggleQuickViewFilters(force) {
+            quickViewFiltersOpen = typeof force === 'boolean' ? force : !quickViewFiltersOpen;
+            updateQuickViewFilterChrome();
+            return quickViewFiltersOpen;
+        }
         function normalizeQuickViewText(value) {
             return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
         }
@@ -2946,6 +3021,7 @@ Outro item;;1;3,78;Alimentos</pre>
             const list = getQuickViewItems(appData.items || [], quickViewState);
             lastQuickViewItems = list; updateShareUI();
             countEl.textContent = `${list.length} de ${total} ${total === 1 ? 'item' : 'itens'}`;
+            updateQuickViewFilterChrome();
             if(!list.length) {
                 listEl.innerHTML = `<div class="p-8 text-center text-gray-500 dark:text-gray-400"><i class="fa-solid fa-eye-slash text-3xl mb-2 text-indigo-300 dark:text-indigo-700" aria-hidden="true"></i><p class="text-sm font-bold">Nenhum item neste recorte.</p><p class="text-xs mt-1">Tente outra pesquisa ou limpe os filtros.</p></div>`;
                 return;
@@ -2973,8 +3049,10 @@ Outro item;;1;3,78;Alimentos</pre>
             }).join('');
         }
         function openQuickView() {
+            quickViewFiltersOpen = false;
             renderQuickViewFilters();
             renderQuickView();
+            updateQuickViewFilterChrome();
             openModal('quickViewModal');
             setTimeout(() => { const search = document.getElementById('quickViewSearch'); if(search) search.focus(); }, 50);
         }
