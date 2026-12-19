@@ -488,3 +488,22 @@ COMO FICOU:
 REGRA PARA CONTINUIDADE (soma-se às anteriores):
 • Na Visualização rápida, controle novo nasce recolhido/compacto ou no chip de filtros; a lista de itens é a protagonista da tela, principalmente no celular.
 
+
+---
+
+## Versão 3.9.2 — Correção do empilhamento de modais (2026-12-18)
+
+Bug relatado pelo Fábio com screenshot: no detalhe do produto, "Abrir cupom" abria o cupom POR TRÁS do modal do detalhe, e ele só aparecia ao fechar o detalhe.
+
+CAUSA: z-index fixo nas classes — detalhe do produto, confirmação e prompt nasceram com z-[60] e os demais modais com z-50. Quem abria depois não necessariamente ficava na frente; dependia da classe, não da ordem de abertura.
+
+CORREÇÃO (geral, vale para qualquer par empilhável):
+• Quem manda agora é a pilha (modalStack): openModal/closeModal chamam restackModals(), que dá a cada modal aberto z-index inline crescente conforme a profundidade (base 50, +10 por nível). O topo fica sempre na frente e o backdrop dele escurece o de baixo. Ao fechar, o z inline é limpo e os restantes são renumerados. Toasts (z-100) continuam acima de tudo.
+• Reabrir um modal já aberto o move para o topo da pilha, sem duplicar.
+• O modal de baixo nunca é desmontado: rolagem e estado ficam preservados ao revelar. Esc/X fecham só o topo (regra da v3.3.2 mantida, inclusive confirmação/prompt com handler próprio e backdrop que não cancela).
+• Backdrop só responde no modal do topo; clique fora nunca fecha a pilha inteira nem modal coberto.
+• Pares auditados: cupom sobre detalhe do produto, detalhe sobre Visualização rápida, cupom sobre lista de cupons, confirmação/prompt sobre formulário, tags sobre item. Todos seguem a mesma regra da pilha.
+• sw.js VERSION v3.9.2.
+
+REGRA PARA CONTINUIDADE (soma-se às anteriores):
+• Modal novo não ganha z-index próprio "para ficar na frente": abrir por openModal já empilha certo. Classe z-* no HTML é só valor inicial antes do primeiro restack.

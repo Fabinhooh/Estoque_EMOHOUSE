@@ -2668,12 +2668,42 @@ Outro item;;1;3,78;Alimentos</pre>
         // closeConfirm/closePrompt) e startup (backdrop não decide por você; X/Esc =
         // "Não, Continuar"). Fechar nunca salva edição em andamento nem apaga dados salvos.
         let modalStack = [];
-        function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); if(!modalStack.includes(id)) modalStack.push(id); }
-        function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); modalStack = modalStack.filter(m => m !== id); if(id === 'startupModal') sessionStorage.setItem('skipStartupModal', 'true'); }
+        // Empilhamento (v3.9.2): z-index fixo nas classes (z-50, z-[60]) fazia um
+        // modal aberto sobre outro nascer atrás dele (ex.: cupom z-50 aberto do
+        // detalhe do produto z-[60] só aparecia ao fechar o detalhe). Agora quem
+        // manda é a pilha: cada modal aberto recebe z-index crescente conforme a
+        // profundidade em modalStack, então o topo fica sempre na frente, com o
+        // backdrop escurecendo o de baixo. Ao fechar, o inline é limpo e os
+        // restantes são renumerados; o modal de baixo nunca é desmontado, então
+        // rolagem e estado dele ficam preservados. Toasts (z-100) seguem acima.
+        const MODAL_Z_BASE = 50;
+        function restackModals() {
+            modalStack.forEach((id, i) => {
+                const el = document.getElementById(id);
+                if(el) el.style.zIndex = String(MODAL_Z_BASE + i * 10);
+            });
+        }
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.replace('hidden', 'flex');
+            modalStack = modalStack.filter(m => m !== id);
+            modalStack.push(id);
+            restackModals();
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.replace('flex', 'hidden');
+            el.style.zIndex = '';
+            modalStack = modalStack.filter(m => m !== id);
+            restackModals();
+            if(id === 'startupModal') sessionStorage.setItem('skipStartupModal', 'true');
+        }
         const MODALS_SEM_BACKDROP = new Set(['startupModal', 'confirmModal', 'promptModal']);
         function bindModalDismiss() {
             document.querySelectorAll('div[id$="Modal"]').forEach(m => {
-                m.addEventListener('mousedown', e => { if(e.target === m && !MODALS_SEM_BACKDROP.has(m.id)) closeModal(m.id); });
+                // Só o modal do topo responde ao backdrop: clique fora fecha ele e
+                // revela o de baixo intacto, sem fechar a pilha inteira.
+                m.addEventListener('mousedown', e => { if(e.target === m && !MODALS_SEM_BACKDROP.has(m.id) && modalStack[modalStack.length - 1] === m.id) closeModal(m.id); });
             });
             document.addEventListener('keydown', e => {
                 if(e.key !== 'Escape') return;
