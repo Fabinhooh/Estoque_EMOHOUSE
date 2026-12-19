@@ -18,7 +18,7 @@
         tailwind.config = {
             darkMode: 'class',
             theme: {
-                extend: { colors: { primary: '#4f46e5', darkbg: '#111827', darkcard: '#1f2937' } }
+                extend: { colors: { primary: '#4f46e5', darkbg: '#14161f', darkcard: '#20222f' } }
             }
         }
     </script>
@@ -59,19 +59,76 @@
         .dark button.btn-fechar { background: #374151; color: #f3f4f6; }
         .dark button.btn-fechar:hover { background: #4b5563; }
         div[id$="Modal"] > div:not(.text-center) > h2 { padding-right: 2.75rem; }
+
+        /* ===== Identidade visual doméstica (v3.7) =====
+           Cara de aplicativo móvel de casa: cantos generosos, respiro,
+           cores suaves sobre o indigo EMOHOUSE, cartões no celular e
+           micro-interações discretas. Sem biblioteca nova: só CSS próprio
+           sobre o Tailwind de sempre. */
+        body {
+            font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(180deg, #eef2ff 0%, #f7f5ff 220px, #faf9fc 100%);
+            color: #2b2b3a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html.dark body { background: linear-gradient(180deg, #1b1e2e 0%, #14161f 260px, #101218 100%); color: #eceaf4; }
+        h1, h2, h3 { letter-spacing: -0.01em; }
+        /* Toque confortável e cantos macios em tudo que se toca/digita */
+        button[class] { border-radius: 1rem; transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+        button[class]:active { transform: scale(.98); }
+        input[class], select[class], textarea[class] { border-radius: 1rem; min-height: 2.75rem; }
+        input[type="checkbox"][class] { min-height: 0; border-radius: .35rem; }
+        input[type="file"][class] { min-height: 0; }
+        /* Cartões principais respirando */
+        #mainContent > div { border-radius: 1.5rem; }
+        #mainHeader { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: rgba(99,102,241,.10); }
+        html.dark #mainHeader { background: rgba(23,25,35,.85); border-bottom-color: rgba(129,140,248,.14); }
+        /* Modais como folhas suaves; no celular, sobem de baixo (bottom sheet) */
+        div[id$="Modal"] > div { border-radius: 1.75rem; box-shadow: 0 24px 60px rgba(49,46,129,.22); }
+        button.modal-x { border-radius: 9999px; background: rgba(99,102,241,.08); }
+        button.btn-fechar { border-radius: 1rem; }
+        @media (max-width: 640px) {
+            div[id$="Modal"] { align-items: flex-end; padding: 0; }
+            div[id$="Modal"] > div { width: 100%; max-width: 100%; max-height: 93dvh; overflow-y: auto; border-radius: 1.75rem 1.75rem 0 0; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+        }
+        /* Lista de itens: tabela macia no desktop... */
+        #tableHead th { padding: .85rem; font-weight: 600; }
+        #itemsTableBody td { padding: 1rem .85rem; vertical-align: middle; }
+        #itemsTableBody tr { transition: background-color .15s ease; }
+        /* ...e cartões no celular, sem tabela dura de escritório */
+        @media (max-width: 640px) {
+            #itemsTableBody tr { display: block; margin: .75rem; border: 1px solid rgba(99,102,241,.12); border-radius: 1.25rem; background: rgba(255,255,255,.65); box-shadow: 0 4px 14px rgba(49,46,129,.06); padding: .35rem .25rem; }
+            html.dark #itemsTableBody tr { background: rgba(255,255,255,.03); border-color: rgba(129,140,248,.16); }
+            #itemsTableBody td { display: block; padding: .3rem .9rem; white-space: normal; }
+            #itemsTableBody td:first-child { padding-top: .7rem; font-size: 1rem; }
+            #itemsTableBody td:last-child { padding-bottom: .7rem; }
+            #tableHead { display: none; }
+        }
+        /* Filtros em pílulas tocáveis */
+        #quickTagsFilter button, #shoppingQuickFilters button { min-height: 2.75rem; padding-left: 1rem; padding-right: 1rem; }
+        .toast { border-radius: 1.25rem; box-shadow: 0 16px 40px rgba(49,46,129,.28); }
+        #toastContainer { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+        .animate-fade { animation: fadeSlide .22s ease-out; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade { animation: none; }
+            button[class] { transition: none; }
+            button[class]:active { transform: none; }
+        }
         /* Item de menu que aparece só com pessoas cadastradas (v3.3) */
         #menuSwitchPerson:not(.hidden) { display: block; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 dark:bg-darkbg dark:text-gray-100 min-h-screen flex flex-col font-sans">
+<body class="text-gray-800 dark:text-gray-100 min-h-screen flex flex-col font-sans">
 
     <datalist id="compendiumList"></datalist>
 
     <!-- TELA DE LOGIN -->
-    <div id="loginScreen" class="fixed inset-0 bg-gray-50 dark:bg-darkbg z-50 flex items-center justify-center animate-fade p-4">
-        <div class="bg-white dark:bg-darkcard p-8 rounded-2xl shadow-xl w-full max-w-sm text-center border border-gray-100 dark:border-gray-700">
-            <i class="fa-solid fa-house-chimney text-4xl text-primary mb-4"></i>
-            <h1 class="text-2xl font-bold mb-2">Estoque EMOHOUSE</h1>
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center animate-fade p-4">
+        <div class="bg-white/90 dark:bg-darkcard p-8 rounded-[2rem] shadow-2xl shadow-indigo-200/50 dark:shadow-black/40 w-full max-w-sm text-center border border-white dark:border-gray-700">
+            <div class="mx-auto mb-4 w-16 h-16 rounded-3xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center"><i class="fa-solid fa-house-chimney text-3xl text-primary"></i></div>
+            <h1 class="text-2xl font-bold mb-1">Estoque EMOHOUSE</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">A despensa da casa, organizada com carinho</p>
 
             <!-- Login com conta (sincronização Supabase, v3.2) -->
             <div id="authPanel">
@@ -137,8 +194,9 @@
     <header id="mainHeader" class="hidden bg-white dark:bg-darkcard shadow-sm border-b border-gray-200 dark:border-gray-800 p-4 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-box-open text-primary text-2xl hidden sm:block"></i>
-                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-800 dark:text-white">Estoque <span class="text-primary">EMOHOUSE</span></h1>
+                <span class="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center shrink-0"><i class="fa-solid fa-house-chimney text-primary text-lg"></i></span>
+                <span><h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-800 dark:text-white leading-tight">Estoque <span class="text-primary">EMOHOUSE</span></h1>
+                <span class="hidden sm:block text-[11px] text-gray-500 dark:text-gray-400 leading-tight">a despensa da casa</span></span>
             </div>
             <div class="flex items-center gap-3">
                 <button onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" class="text-gray-500 hover:text-primary transition">
@@ -167,7 +225,7 @@
     <main id="mainContent" class="hidden flex-grow max-w-6xl w-full mx-auto p-2 sm:p-4">
         
         <!-- Indicador de Versão do Banco -->
-        <div class="mb-3 px-2 flex justify-between items-center bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg border border-blue-100 dark:border-blue-800/50">
+        <div class="mb-3 px-4 flex justify-between items-center bg-white/70 dark:bg-white/5 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-900/50">
             <span class="text-xs text-blue-700 dark:text-blue-300 font-medium">
                 <i class="fa-solid fa-database mr-1"></i> Base Atualizada: <span id="lastUpdatedText" class="font-bold">Nunca</span>
                 <span id="syncStatus" class="ml-2 font-bold" role="status" aria-label="Estado da sincronização"></span>
@@ -179,18 +237,18 @@
         <div id="expiryPanel" class="hidden mb-3 px-3 py-2 rounded-lg border text-xs font-medium"></div>
 
         <!-- Barra de Ações -->
-        <div class="bg-white dark:bg-darkcard p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 mb-4 flex flex-col gap-3">
+        <div class="bg-white/85 dark:bg-darkcard p-4 sm:p-5 rounded-3xl shadow-lg shadow-indigo-100/60 dark:shadow-black/20 border border-white dark:border-gray-800 mb-4 flex flex-col gap-3">
             
             <div class="relative w-full">
-                <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400"></i>
-                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar item, categoria, estabelecimento ou código de barras..." class="w-full pl-10 pr-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none shadow-inner">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <label for="searchInput" class="sr-only">Buscar item</label><input type="text" id="searchInput" oninput="renderItems()" placeholder="Buscar na despensa: item, categoria ou código de barras..." class="w-full pl-11 pr-4 py-3 border border-indigo-100 rounded-full bg-indigo-50/50 dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm focus:ring-2 focus:ring-primary outline-none">
             </div>
 
             <!-- Ações do dia a dia (v3.7): cupom, cadastro rápido e lista em destaque -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-receipt mr-2"></i> Adicionar cupom fiscal</button>
-                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-bolt mr-2"></i> Cadastro Rápido</button>
-                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-4 py-3 rounded-lg transition shadow-sm flex justify-center items-center min-h-[2.75rem]"><i class="fa-solid fa-cart-shopping mr-2"></i> Lista de Compras</button>
+                <button onclick="openReceiptModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-teal-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-receipt mr-2 text-lg"></i> Adicionar cupom fiscal</button>
+                <button onclick="openQuickAdd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-emerald-600/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-bolt mr-2 text-lg"></i> Cadastro Rápido</button>
+                <button onclick="openShoppingList()" class="bg-orange-500 hover:bg-orange-600 text-white text-[15px] font-bold px-4 py-4 rounded-2xl transition shadow-md shadow-orange-500/25 flex justify-center items-center min-h-[3.25rem]"><i class="fa-solid fa-cart-shopping mr-2 text-lg"></i> Lista de Compras</button>
             </div>
             <!-- Ações secundárias -->
             <div class="flex flex-wrap gap-2">
@@ -217,10 +275,10 @@
         </div>
 
         <!-- Tabela -->
-        <div class="bg-white dark:bg-darkcard rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden relative">
+        <div class="bg-white/85 dark:bg-darkcard rounded-3xl shadow-lg shadow-indigo-100/60 dark:shadow-black/20 border border-white dark:border-gray-800 overflow-hidden relative">
             <div class="overflow-x-auto max-w-full">
                 <table class="w-full text-left text-xs sm:text-sm whitespace-nowrap">
-                    <thead id="tableHead" class="bg-gray-50 dark:bg-gray-800/50 border-b dark:border-gray-700 uppercase text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+                    <thead id="tableHead" class="bg-indigo-50/70 dark:bg-gray-800/50 border-b border-indigo-100 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
                         <!-- Gerado via JS para Drag & Drop -->
                     </thead>
                     <tbody id="itemsTableBody" class="divide-y divide-gray-100 dark:divide-gray-800">
@@ -229,8 +287,9 @@
                 </table>
             </div>
             <div id="emptyState" class="hidden p-8 text-center text-gray-500 dark:text-gray-400">
-                <i class="fa-solid fa-box-open text-3xl mb-2 opacity-50"></i>
-                <p class="text-sm">Nenhum item encontrado.</p>
+                <i class="fa-solid fa-house-chimney text-3xl mb-2 text-indigo-300 dark:text-indigo-700"></i>
+                <p class="text-sm font-medium">Nada por aqui ainda.</p>
+                <p class="text-xs mt-1">Adicione um cupom fiscal ou cadastre um item para começar a despensa.</p>
             </div>
         </div>
     </main>
@@ -2606,9 +2665,9 @@ Outro item;;1;3,78;Alimentos</pre>
                         const def = colDefs[colKey];
                         if(def.show) {
                             colsHtml += `<td class="p-3">`;
-                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; colsHtml += `<span class="font-medium">${esc(i.name)}</span>${badge}${dupBadge}${bcTxt}`; }
-                            else if(colKey === 'qty') colsHtml += `<span class="${statColor}">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
-                            else if(colKey === 'cat') colsHtml += `<span class="text-xs text-gray-500"><span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.cat||'-')}</span>${i.subcat?` <span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.subcat)}</span>`:''}<div class="mt-1 flex flex-wrap gap-1">${(i.tags||[]).map(t=>`<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[9px] px-1 rounded">${esc(t)}</span>`).join('')}</div></span>`;
+                            if(colKey === 'name') { const ed = expiryDays(i); const badge = ed===null ? '' : ed<0 ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold">vencido</span>' : ed<=7 ? ` <span class="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ed<=30 ? ` <span class="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300 text-[9px] px-1 rounded font-bold">vence em ${ed}d</span>` : ''; const dupBadge = i.barcode && duplicateBarcodeItems(i.barcode, i.id).length ? ' <span class="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-[9px] px-1 rounded font-bold" title="Outro item tem o mesmo código de barras">código duplicado</span>' : ''; const bcTxt = i.barcode ? ` <span class="text-[10px] text-gray-400">${esc(i.barcode)}</span>` : ''; colsHtml += `<span class="font-semibold text-[15px]">${esc(i.name)}</span>${badge}${dupBadge}${bcTxt}`; }
+                            else if(colKey === 'qty') colsHtml += `<span class="${statColor} inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-gray-800">${esc(i.qty||'-')} <span class="text-[10px] text-gray-500 font-normal">${esc(i.unit||'')}</span></span>`;
+                            else if(colKey === 'cat') colsHtml += `<span class="text-xs text-gray-500"><span class="bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 px-2 py-0.5 rounded-full font-medium">${esc(i.cat||'-')}</span>${i.subcat?` <span class="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">${esc(i.subcat)}</span>`:''}<div class="mt-1 flex flex-wrap gap-1">${(i.tags||[]).map(t=>`<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[9px] px-1 rounded">${esc(t)}</span>`).join('')}</div></span>`;
                             else if(colKey === 'expiry') colsHtml += i.expiry ? new Date(i.expiry).toLocaleDateString('pt-BR') : '-';
                             else if(colKey === 'establishment') colsHtml += esc(i.establishment || '-');
                             else if(colKey === 'price') colsHtml += i.price ? 'R$ '+parseFloat(i.price).toFixed(2) : '-';

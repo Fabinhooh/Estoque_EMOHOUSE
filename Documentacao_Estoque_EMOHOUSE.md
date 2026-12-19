@@ -386,3 +386,17 @@ REGRAS PARA CONTINUIDADE (somam-se às anteriores):
 • compendium continua existindo nos dados mesmo sem tela: nunca apagar na migração nem no zerar; autocomplete nasce de itens + compendium.
 • Não reintroduzir modo somente leitura nem Dicionário sem pedido explícito do Fábio.
 • Arquivos e backup é uma porta só, mas os três fluxos (JSON, relatórios, CSV administrativo) não se misturam; zerar continua exigindo ZERAR.
+
+IDENTIDADE VISUAL DOMÉSTICA (pedido do Fábio junto da limpeza: "modernizar a interface para uma cara mais de interface de aplicativo móvel e convidativo, com elegância minimalista e não parecendo um aplicativo de gestão empresarial, algo mais amigável para usar em casa"):
+• Direção: app móvel de casa, não sistema de escritório. Fundo em gradiente suave indigo/creme (escuro quente no tema escuro: darkbg #14161f, darkcard #20222f), identidade EMOHOUSE/indigo mantida, tipografia arredondada do sistema (ui-rounded + pilha nativa, sem fonte externa para não pesar nem quebrar o offline).
+• Cantos generosos e respiro: cartões principais rounded-3xl, modais 1.75rem, botões/campos 1rem com alvo mínimo de 44px, sombras macias tingidas de indigo. Cabeçalho translúcido com blur e casinha em quadrado macio + subtítulo "a despensa da casa"; login com casinha em selo arredondado e a mesma frase.
+• Ações do dia a dia grandes e tocáveis (cupom/cadastro rápido/lista, 52px, sombra colorida suave); busca em pílula arredondada ("Buscar na despensa...").
+• Lista de itens: no desktop, tabela macia (cabeçalho indigo claro sem caixa-alta de relatório, linhas respiradas, quantidade em pílula, categoria em chip indigo); no celular (≤640px), cada item vira um CARTÃO (nome em destaque, quantidade/categoria/ações empilhados) — o cabeçalho de colunas some nessa largura, busca e filtros continuam. Estado vazio amigável com casinha.
+• Modais no celular viram folha inferior (bottom sheet): sobem de baixo, largura total, cantos superiores generosos, respiro para a safe-area. Toasts mais redondos e acima da safe-area.
+• Micro-interações discretas: toque com leve escala (.98), abertura com fade+subida curta; tudo desligado com prefers-reduced-motion. Foco visível e contraste mantidos; tema escuro mantido.
+• Implementação: camada de CSS próprio no <style> (seletores com especificidade acima das utilidades) + ajustes pontuais de classes; Tailwind via CDN continua a única biblioteca de estilo, arquivo único, nenhum ID/função novo ou removido nesta etapa visual.
+
+REGRAS PARA CONTINUIDADE (visual):
+• Manter a linguagem de casa: nada de tabelas duras/caixa-alta corporativa de volta; novos elementos nascem com cantos generosos, alvo ≥44px e sombra suave.
+• No celular, item novo na lista deve funcionar dentro do cartão (td empilhado); conferir ≤640px ao mexer em colunas.
+• Não importar fonte/ícone externo novo sem pensar no offline/PWA.
